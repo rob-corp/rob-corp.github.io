@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f172a">
+<title>Cuenta Palabras</title>
+<link rel="icon" type="image/svg+xml" href="iconos/union.svg">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          navyBg: '#0f172a',
+          navyCard: '#1e293b',
+          navyBorder: '#334155',
+          cyanAccent: '#3b82f6',
+          emeraldGlow: '#34d399',
+          amberGlow: '#f0a070',
+          purpleGlow: '#a855f7',
+        },
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          mono: ['JetBrains Mono', 'Consolas', 'Monaco', 'monospace'],
+        }
+      }
+    }
+  };
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  
+  :focus { outline: none; }
+  :focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+    border-radius: 12px; 
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+  /* Estilos específicos para el textarea */
+  textarea {
+    resize: vertical;
+    min-height: 250px;
+  }
+</style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ESQB0M5W6R');
+</script>
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
+
+<header class="bg-[#0f172a] border-b border-[#334155] sticky top-0 z-50 px-4 py-3.5 sm:px-8 shadow-lg shadow-black/30">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <a href="/index.html" class="inline-flex items-center gap-3.5 group">
+      <div class="w-10 h-10 flex items-center justify-center bg-[#1e293b] border border-[#3b82f6]/60 rounded-xl p-1.5 transition-colors group-hover:border-[#3b82f6]">
+        <img src="iconos/union.svg" alt="" class="w-full h-full object-contain" aria-hidden="true" width="40" height="40">
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white group-hover:text-[#60a5fa] transition-colors">
+        Cuenta Palabras
+      </h1>
+    </a>
+  </div>
+</header>
+
+<main class="flex-grow w-full max-w-[1400px] mx-auto px-4 py-8 sm:px-8 flex flex-col items-center">
+
+  <div class="w-full bg-[#1e293b] border border-[#334155] rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/40 flex flex-col gap-6">
+    
+    <!-- Header interno -->
+    <div class="flex flex-col gap-2 justify-center items-center border-b border-[#334155] pb-6 text-center">
+      <h2 class="text-sm font-bold text-slate-400 uppercase tracking-widest">Análisis de Texto</h2>
+      <p class="text-xs text-slate-500">Métricas calculadas en tiempo real sin enviar datos al servidor.</p>
+    </div>
+
+    <!-- Grid de Métricas -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      
+      <!-- Palabras -->
+      <div class="bg-[#0f172a] border border-[#34d399]/40 rounded-2xl p-4 flex flex-col items-center text-center shadow-[0_0_15px_rgba(52,211,153,0.05)]">
+        <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1"><i class="fa-solid fa-file-word text-[#34d399] mr-1"></i> Palabras</span>
+        <span id="stat-words" class="text-3xl font-mono font-black text-white tracking-tight">0</span>
+      </div>
+
+      <!-- Caracteres -->
+      <div class="bg-[#0f172a] border border-[#3b82f6]/40 rounded-2xl p-4 flex flex-col items-center text-center">
+        <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1"><i class="fa-solid fa-font text-[#3b82f6] mr-1"></i> Caracteres</span>
+        <span id="stat-chars" class="text-3xl font-mono font-black text-white tracking-tight">0</span>
+      </div>
+
+      <!-- Sin espacios -->
+      <div class="bg-[#0f172a] border border-[#334155] rounded-2xl p-4 flex flex-col items-center text-center">
+        <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Sin Espacios</span>
+        <span id="stat-chars-no-space" class="text-3xl font-mono font-black text-slate-300 tracking-tight">0</span>
+      </div>
+
+      <!-- Párrafos -->
+      <div class="bg-[#0f172a] border border-[#a855f7]/40 rounded-2xl p-4 flex flex-col items-center text-center">
+        <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1"><i class="fa-solid fa-paragraph text-[#a855f7] mr-1"></i> Párrafos</span>
+        <span id="stat-paragraphs" class="text-3xl font-mono font-black text-white tracking-tight">0</span>
+      </div>
+
+      <!-- Oraciones -->
+      <div class="bg-[#0f172a] border border-[#334155] rounded-2xl p-4 flex flex-col items-center text-center">
+        <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">Oraciones</span>
+        <span id="stat-sentences" class="text-3xl font-mono font-black text-slate-300 tracking-tight">0</span>
+      </div>
+
+      <!-- Tiempo de lectura -->
+      <div class="bg-[#0f172a] border border-[#f0a070]/40 rounded-2xl p-4 flex flex-col items-center text-center">
+        <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1"><i class="fa-solid fa-clock text-[#f0a070] mr-1"></i> Lectura</span>
+        <div class="flex items-baseline gap-1">
+          <span id="stat-time" class="text-3xl font-mono font-black text-white tracking-tight">0</span>
+          <span class="text-xs font-bold text-slate-500">min</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Área de Texto -->
+    <div class="relative w-full flex-grow mt-2">
+      <textarea id="text-input" placeholder="Escribe o pega tu texto aquí..." spellcheck="false" class="w-full h-80 bg-[#0f172a] border border-[#334155] rounded-2xl p-5 text-slate-200 font-sans text-base leading-relaxed focus:border-[#3b82f6] transition-colors outline-none shadow-inner placeholder:text-slate-600"></textarea>
+      
+      <!-- Botón limpiar -->
+      <button id="btn-clear" class="absolute top-4 right-4 bg-[#1e293b] hover:bg-[#334155] text-slate-400 hover:text-rose-400 border border-[#334155] rounded-lg p-2 transition-colors flex items-center gap-2 group" title="Limpiar texto">
+        <i class="fa-solid fa-trash-can"></i>
+      </button>
+    </div>
+
+  </div>
+</main>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script>
+(() => {
+  'use strict';
+
+  // Elementos DOM
+  const textInput = document.getElementById('text-input');
+  const btnClear = document.getElementById('btn-clear');
+  
+  const outWords = document.getElementById('stat-words');
+  const outChars = document.getElementById('stat-chars');
+  const outCharsNoSpace = document.getElementById('stat-chars-no-space');
+  const outParagraphs = document.getElementById('stat-paragraphs');
+  const outSentences = document.getElementById('stat-sentences');
+  const outTime = document.getElementById('stat-time');
+
+  // Velocidad de lectura promedio (palabras por minuto)
+  const WPM = 238; 
+
+  function analyzeText() {
+    const text = textInput.value;
+    const textTrimmed = text.trim();
+
+    // 1. Caracteres (con espacios)
+    const charCount = text.length;
+    outChars.textContent = charCount;
+
+    // Si está vacío, resetear contadores y salir temprano para optimizar
+    if (charCount === 0 || textTrimmed === '') {
+      outWords.textContent = '0';
+      outCharsNoSpace.textContent = '0';
+      outParagraphs.textContent = '0';
+      outSentences.textContent = '0';
+      outTime.textContent = '0';
+      return;
+    }
+
+    // 2. Caracteres (sin espacios ni saltos de línea)
+    const charNoSpaceCount = text.replace(/\s+/g, '').length;
+    outCharsNoSpace.textContent = charNoSpaceCount;
+
+    // 3. Palabras (separadas por cualquier tipo de espacio en blanco)
+    const wordsMatch = textTrimmed.split(/\s+/);
+    const wordCount = wordsMatch.length;
+    outWords.textContent = wordCount;
+
+    // 4. Párrafos (bloques de texto separados por uno o más saltos de línea)
+    const paragraphsMatch = text.split(/\n+/).filter(p => p.trim().length > 0);
+    const paragraphCount = paragraphsMatch.length;
+    outParagraphs.textContent = paragraphCount;
+
+    // 5. Oraciones (separadas por punto, exclamación o interrogación)
+    // Se filtra para evitar contar strings vacíos generados por puntuación final
+    const sentencesMatch = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+    const sentenceCount = sentencesMatch.length;
+    outSentences.textContent = sentenceCount;
+
+    // 6. Tiempo de lectura (redondeado hacia arriba, mínimo 1 si hay palabras)
+    const readingTime = Math.ceil(wordCount / WPM);
+    outTime.textContent = readingTime;
+  }
+
+  // Listeners
+  textInput.addEventListener('input', analyzeText);
+
+  btnClear.addEventListener('click', () => {
+    textInput.value = '';
+    analyzeText();
+    textInput.focus(); // Devuelve el cursor al área de texto
+  });
+
+  // Init
+  analyzeText();
+
+})();
+</script>
+</body>
+</html>
