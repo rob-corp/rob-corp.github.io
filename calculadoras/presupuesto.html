@@ -97,15 +97,7 @@
   }
 </style>
 </head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-ESQB0M5W6R');
-</script><body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-cyan-500 selection:text-white flex flex-col">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-cyan-500 selection:text-white flex flex-col">
 
 <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-[4rem] py-2 flex items-center justify-between gap-2">
@@ -425,7 +417,8 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 const CONFIG = {
   STORAGE_KEY: 'presupuestos_db',
-  DOLLAR_FALLBACK_KEY: 'dollarFallback',
+  DOLLAR_CACHE_KEY: 'dolar_blue_cache_v1',
+  DOLLAR_CACHE_TTL: 60 * 60 * 1000, // 1 hora de caché para ahorrar peticiones a la API
   DOLLAR_FALLBACK_DEFAULT: 1300,
   DOLLAR_API: 'https://dolarapi.com/v1/dolares/blue',
   DOLLAR_RETRIES: 3,
@@ -514,7 +507,7 @@ const getSortKey = (q) => {
 
 const getDollarFallback = () => {
   try {
-    const v = parseFloat(localStorage.getItem(CONFIG.DOLLAR_FALLBACK_KEY));
+    const v = parseFloat(localStorage.getItem('dollarFallback')); // Usamos fallback viejo si existe
     return Number.isFinite(v) && v > 0 ? v : CONFIG.DOLLAR_FALLBACK_DEFAULT;
   } catch { return CONFIG.DOLLAR_FALLBACK_DEFAULT; }
 };
@@ -580,7 +573,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 // =========================================================
-// DESPLEGABLES PERSONALIZADOS (mismo tamaño que los inputs)
+// DESPLEGABLES PERSONALIZADOS
 // =========================================================
 function closeAllCustomMenus() {
   document.querySelectorAll('[id^="dd-"][id$="-menu"]').forEach(m => m.classList.add('hidden'));
@@ -682,18 +675,39 @@ function updateSessionState(session) {
   }
 }
 
+// CORRECCIÓN: Caché del Dólar Blue para evitar llamadas API excesivas
 async function fetchDollar(attempt = 1) {
   const { price, status, dot } = dom.dollar;
+
+  // Verificamos si existe en caché y si no está expirado
+  try {
+    const cached = JSON.parse(localStorage.getItem(CONFIG.DOLLAR_CACHE_KEY));
+    if (cached && cached.timestamp && (Date.now() - cached.timestamp < CONFIG.DOLLAR_CACHE_TTL)) {
+      dollarRate = cached.value;
+      price.textContent = formatARS(dollarRate);
+      status.textContent = 'Dólar Blue (Caché local)';
+      dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
+      calculate();
+      renderHistory();
+      return;
+    }
+  } catch(e) { console.warn('Error leyendo caché del dólar', e); }
+
   try {
     const res = await fetch(CONFIG.DOLLAR_API, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const venta = Number(data?.venta);
     if (!Number.isFinite(venta) || venta <= 0) throw new Error('Precio inválido');
+    
     dollarRate = venta;
     price.textContent = formatARS(dollarRate);
     status.textContent = 'Dólar Blue en tiempo real';
     dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+
+    // Guardamos en caché
+    localStorage.setItem(CONFIG.DOLLAR_CACHE_KEY, JSON.stringify({ value: dollarRate, timestamp: Date.now() }));
+    
   } catch (err) {
     if (attempt < CONFIG.DOLLAR_RETRIES) {
       await sleep(CONFIG.DOLLAR_RETRY_DELAY * attempt);
@@ -937,6 +951,15 @@ function renderHistory() {
     amount.className = 'text-xs font-mono font-bold text-emerald-400';
     amount.textContent = formatARS(q.totals?.totalARS || 0);
 
+    // CORRECCIÓN UX: Botón de Duplicar
+    const btnDup = document.createElement('button');
+    btnDup.type = 'button';
+    btnDup.className = 'p-1.5 text-slate-400 hover:text-emerald-400 text-xs';
+    btnDup.title = 'Duplicar Presupuesto';
+    btnDup.setAttribute('aria-label', 'Duplicar presupuesto');
+    btnDup.dataset.action = 'duplicate';
+    btnDup.innerHTML = '<i class="fa-solid fa-copy" aria-hidden="true"></i>';
+
     const btnEdit = document.createElement('button');
     btnEdit.type = 'button';
     btnEdit.className = 'p-1.5 text-slate-400 hover:text-cyan-400 text-xs';
@@ -953,7 +976,7 @@ function renderHistory() {
     btnDel.dataset.action = 'delete';
     btnDel.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
 
-    actions.append(amount, btnEdit, btnDel);
+    actions.append(amount, btnDup, btnEdit, btnDel);
     row.append(info, actions);
     frag.appendChild(row);
   });
@@ -969,6 +992,7 @@ dom.history.addEventListener('click', (e) => {
   if (actionBtn) {
     e.stopPropagation();
     if (actionBtn.dataset.action === 'edit') loadQuoteIntoForm(id);
+    else if (actionBtn.dataset.action === 'duplicate') duplicateQuote(id); // Evento para duplicar
     else if (actionBtn.dataset.action === 'delete') {
       pendingDeleteId = id;
       openModal('modal-confirm-delete');
@@ -985,6 +1009,41 @@ dom.history.addEventListener('keydown', (e) => {
   e.preventDefault();
   loadQuoteIntoForm(row.dataset.id);
 });
+
+// Función para Duplicar
+function duplicateQuote(id) {
+  const quotes = (_supabase && currentUser) ? userQuotes : getLocalQuotes();
+  const q = quotes.find(item => String(item.id) === String(id));
+  if (!q) return;
+
+  editingId = null; // Crucial: Setear como null para que se guarde como nuevo
+  dom.client.value = (q.client || '') + ' (Copia)';
+  dom.jobDetail.value = q.jobDetail || q.job_detail || '';
+  dom.estimatedHours.value = q.totals?.hours || '';
+  dom.materialCost.value = q.totals?.materialCostARS || '';
+
+  if (q.difficulty === 'custom' && q.totals?.hourlyRateUSD) {
+    const customOpt = dom.difficulty.querySelector('option[value="custom"]');
+    if (customOpt) customOpt.textContent = `Personalizada ($${q.totals.hourlyRateUSD} USD/hs)`;
+  }
+  dom.difficulty.value = q.difficulty || '10';
+  dom.hourlyRate.value = q.totals?.hourlyRateUSD || '10';
+  dom.margin.value = q.totals?.marginPercent ?? '15';
+
+  $('modal-phone').value = q.phone || '';
+  $('modal-startDate').value = new Date().toISOString().split('T')[0]; // Fecha actual para la copia
+  $('modal-notes').value = q.notes || '';
+
+  if (difficultyDD) difficultyDD.sync();
+  if (marginDD) marginDD.sync();
+
+  dom.btnSaveTrigger.querySelector('span').textContent = 'Guardar Presupuesto';
+  dom.btnCancelEdit.classList.remove('hidden');
+
+  calculate();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showAlertModal('Presupuesto Duplicado', 'Se han cargado los datos. Haz clic en "Guardar Presupuesto" cuando termines de ajustar los valores.');
+}
 
 function loadQuoteIntoForm(id) {
   const quotes = (_supabase && currentUser) ? userQuotes : getLocalQuotes();

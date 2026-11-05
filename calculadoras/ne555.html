@@ -66,15 +66,7 @@
   .tab-inactive:hover { background-color: #334155; color: #f8fafc; }
 </style>
 </head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-ESQB0M5W6R');
-</script><body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
 
 <header class="bg-[#0f172a] border-b border-[#334155] sticky top-0 z-50 px-4 py-3.5 sm:px-8 shadow-lg shadow-black/30">
   <div class="max-w-7xl mx-auto flex items-center justify-between">
@@ -389,6 +381,14 @@
               <span id="out-tl" class="text-lg font-mono font-bold text-[#60a5fa] mt-1">0.693 ms</span>
             </div>
           </div>
+          
+          <!-- Contenedor de Advertencias Técnicas -->
+          <div id="astable-warning" class="hidden mt-1 bg-rose-500/10 border border-rose-500/30 rounded-xl p-3 flex items-start gap-2">
+            <svg class="w-4 h-4 text-rose-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            <span id="astable-warning-text" class="text-[10.5px] text-rose-300 font-medium leading-tight"></span>
+          </div>
         </div>
 
         <!-- Panel de Resultados (Monoestable) -->
@@ -416,7 +416,8 @@
   const e12Base = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
   
   function getClosestE12Val(val) {
-    if (!val || val <= 0 || !isFinite(val)) return 0;
+    // CORRECCIÓN: Límite inferior estricto (1e-12) para evitar errores de coma flotante
+    if (!val || val <= 1e-12 || !isFinite(val)) return 0;
     let mag = Math.pow(10, Math.floor(Math.log10(val)));
     let norm = val / mag;
     
@@ -458,6 +459,9 @@
   
   const resultsAstable = document.getElementById('results-astable');
   const resultsMono = document.getElementById('results-mono');
+  
+  const warningBox = document.getElementById('astable-warning');
+  const warningText = document.getElementById('astable-warning-text');
 
   // Input Elements
   const valR1 = document.getElementById('val-r1');
@@ -485,6 +489,7 @@
   const outTpulse = document.getElementById('out-tpulse');
 
   let currentMode = 'astable';
+  let isAutoGenerating = false; // Bandera para evitar bucle de sincronización
 
   // Referencias a los desplegables personalizados
   let freqUnitDD = null;
@@ -529,11 +534,41 @@
         outDuty.textContent = duty.toFixed(1) + ' %';
         outTh.textContent = formatTime(tHigh);
         outTl.textContent = formatTime(tLow);
+        
+        // CORRECCIÓN UX: Sincronización bidireccional del panel de diseño de frecuencia
+        if (!isAutoGenerating) {
+            if (freq >= 1000) {
+                targetFreqInput.value = parseFloat((freq / 1000).toFixed(3));
+                targetFreqUnit.value = "1000";
+            } else {
+                targetFreqInput.value = parseFloat(freq.toFixed(2));
+                targetFreqUnit.value = "1";
+            }
+            if (freqUnitDD) freqUnitDD.sync();
+        }
+
+        // CORRECCIÓN INGENIERÍA: Panel de advertencias técnicas
+        let warnings = [];
+        if (freq > 500000) {
+            warnings.push("⚠️ Frecuencias > 500 kHz pueden causar inestabilidad térmica y pérdida de precisión en un NE555 estándar.");
+        }
+        if (c1 > 10e-6) {
+            warnings.push("⚠️ Capacitores grandes (como electrolíticos > 10µF) presentan corrientes de fuga que alteran significativamente el ciclo de trabajo.");
+        }
+
+        if (warnings.length > 0) {
+            warningText.innerHTML = warnings.join("<br><br>");
+            warningBox.classList.remove('hidden');
+        } else {
+            warningBox.classList.add('hidden');
+        }
+
       } else {
         outFreq.textContent = '--';
         outDuty.textContent = '--';
         outTh.textContent = '--';
         outTl.textContent = '--';
+        warningBox.classList.add('hidden');
       }
     } 
     else if (currentMode === 'mono') {
@@ -552,6 +587,8 @@
     let fMult = parseFloat(targetFreqUnit.value);
     
     if(isNaN(tFreq) || tFreq <= 0) return;
+    
+    isAutoGenerating = true; // Prevenir retroalimentación circular
     
     let f = tFreq * fMult;
     let c1_base;
@@ -577,12 +614,13 @@
     valR2.value = parseFloat(rFmt.val.toFixed(3));
     unitR2.value = rFmt.mult;
 
-    // Sincronizar desplegables personalizados con los nuevos valores de unidad
+    // Sincronizar desplegables personalizados
     if (r1UnitDD) r1UnitDD.sync();
     if (r2UnitDD) r2UnitDD.sync();
     if (c1UnitDD) c1UnitDD.sync();
 
     calculate();
+    isAutoGenerating = false;
   }
 
   // Cambiar Modos
@@ -624,7 +662,7 @@
   }
 
   // =========================================================
-  // DESPLEGABLES PERSONALIZADOS (bordes redondeados)
+  // DESPLEGABLES PERSONALIZADOS
   // =========================================================
   function closeAllCustomMenus() {
     document.querySelectorAll('[id^="dd-"][id$="-menu"]').forEach(m => m.classList.add('hidden'));
@@ -701,7 +739,6 @@
     });
   }
 
-  // Cierra menús al hacer clic fuera
   document.addEventListener('click', closeAllCustomMenus);
 
   // =========================================================

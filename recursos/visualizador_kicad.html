@@ -46,15 +46,7 @@
   }
 </style>
 </head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-ESQB0M5W6R');
-</script><body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col overflow-hidden">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col overflow-hidden">
 
 <!-- HEADER -->
 <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30 flex-shrink-0">
@@ -66,9 +58,16 @@
       <h1 class="text-xl font-extrabold text-white tracking-tight group-hover:text-cyan-300 transition-colors">Lector KiCad</h1>
     </a>
 
-    <div class="hidden sm:flex items-center space-x-2 text-xs text-slate-400 bg-slate-950/60 px-3 py-1.5 rounded-full border border-slate-800">
-      <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-      <span class="font-medium text-slate-300">Motor WebGL Activo</span>
+    <div class="hidden sm:flex items-center space-x-4">
+      <button id="btn-close-file" class="hidden items-center space-x-2 text-xs font-semibold text-rose-400 hover:text-white hover:bg-rose-500/20 px-3 py-1.5 rounded-lg transition-colors border border-rose-500/30">
+        <i class="fa-solid fa-xmark"></i>
+        <span>Cerrar Archivo</span>
+      </button>
+      
+      <div class="flex items-center space-x-2 text-xs text-slate-400 bg-slate-950/60 px-3 py-1.5 rounded-full border border-slate-800">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span class="font-medium text-slate-300">Motor WebGL Activo</span>
+      </div>
     </div>
   </div>
 </header>
@@ -83,25 +82,33 @@
       <!-- ZONA DE CARGA -->
       <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 shadow-inner">
         <h2 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Cargar Archivo</h2>
-        <label id="drop-zone" class="border-2 border-dashed border-slate-700 hover:border-cyan-500 bg-slate-900 hover:bg-slate-800 transition-all rounded-lg min-h-[100px] flex flex-col items-center justify-center p-4 cursor-pointer group">
+        <label id="drop-zone" class="border-2 border-dashed border-slate-700 hover:border-cyan-500 bg-slate-900 hover:bg-slate-800 transition-all rounded-lg min-h-[100px] flex flex-col items-center justify-center p-4 cursor-pointer group relative overflow-hidden">
           <i class="fa-solid fa-file-import text-2xl text-slate-500 group-hover:text-cyan-400 mb-2 transition-colors"></i>
           <span class="text-xs font-semibold text-slate-300 text-center">Selecciona o arrastra tu archivo</span>
           <span class="text-[10px] text-slate-500 mt-1">.kicad_sch o .kicad_pcb</span>
-          <input type="file" id="file-input" accept=".kicad_sch,.kicad_pcb" class="hidden">
+          <input type="file" id="file-input" accept=".kicad_sch,.kicad_pcb" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
         </label>
       </div>
 
       <!-- INFORMACIÓN DEL ARCHIVO -->
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 shadow-inner space-y-2">
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 shadow-inner space-y-2 relative">
         <h2 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Detalles del Proyecto</h2>
+        
         <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
           <span class="text-[11px] text-slate-500">Nombre:</span>
           <span id="info-name" class="text-[11px] font-mono font-bold text-slate-200 truncate max-w-[150px]">—</span>
         </div>
+        
         <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
           <span class="text-[11px] text-slate-500">Tipo:</span>
           <span id="info-type" class="text-[11px] font-mono font-bold text-cyan-400">—</span>
         </div>
+        
+        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+          <span class="text-[11px] text-slate-500">Versión KiCad:</span>
+          <span id="info-version" class="text-[11px] font-mono font-bold text-slate-300">—</span>
+        </div>
+        
         <div class="flex justify-between items-center pb-1">
           <span class="text-[11px] text-slate-500">Tamaño:</span>
           <span id="info-size" class="text-[11px] font-mono font-bold text-slate-200">—</span>
@@ -154,8 +161,12 @@
     loadingState: document.getElementById('loading-state'),
     infoName: document.getElementById('info-name'),
     infoType: document.getElementById('info-type'),
-    infoSize: document.getElementById('info-size')
+    infoSize: document.getElementById('info-size'),
+    infoVersion: document.getElementById('info-version'),
+    btnCloseFile: document.getElementById('btn-close-file')
   };
+
+  let currentObjectUrl = null; // Almacena el Blob URL para poder revocarlo
 
   const formatBytes = (bytes) => {
     if (bytes === 0) return '0 Bytes';
@@ -165,7 +176,61 @@
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
-  const loadFile = (file) => {
+  // Función para extraer la versión leyendo solo el principio del archivo (muy rápido)
+  const extractKiCadVersion = (file) => {
+    return new Promise((resolve) => {
+        // Leemos solo los primeros 256 bytes para encontrar la etiqueta (version X)
+        const slice = file.slice(0, 256);
+        const reader = new FileReader();
+        
+        reader.onload = (e) => {
+            const text = e.target.result;
+            const match = text.match(/\(version\s+(\d+)\)/i);
+            if (match && match[1]) {
+                // Mapeo básico de formato interno a versión pública aproximada
+                const internalVersion = parseInt(match[1]);
+                let publicVersion = internalVersion;
+                if (internalVersion >= 20210000) publicVersion = "6.0+";
+                if (internalVersion >= 20220000) publicVersion = "7.0+";
+                if (internalVersion >= 20230000) publicVersion = "8.0+";
+                
+                resolve(`v${publicVersion} (Int: ${internalVersion})`);
+            } else {
+                resolve('Desconocida / Legacy');
+            }
+        };
+        
+        reader.onerror = () => resolve('Error al leer');
+        reader.readAsText(slice);
+    });
+  };
+
+  const cleanupCurrentViewer = () => {
+    const oldCanvas = document.getElementById('kicad-viewer');
+    if (oldCanvas) oldCanvas.remove();
+    
+    if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+    }
+  };
+
+  const resetUI = () => {
+    cleanupCurrentViewer();
+    
+    dom.infoName.textContent = '—';
+    dom.infoName.title = '';
+    dom.infoType.textContent = '—';
+    dom.infoSize.textContent = '—';
+    dom.infoVersion.textContent = '—';
+    dom.fileInput.value = '';
+    
+    dom.emptyState.classList.remove('hidden');
+    dom.btnCloseFile.classList.remove('flex');
+    dom.btnCloseFile.classList.add('hidden');
+  };
+
+  const loadFile = async (file) => {
     if (!file) return;
 
     const ext = file.name.split('.').pop().toLowerCase();
@@ -174,58 +239,49 @@
       return;
     }
 
+    cleanupCurrentViewer();
+
     // Actualizar Textos
     dom.infoName.textContent = file.name;
     dom.infoName.title = file.name;
     dom.infoType.textContent = ext === 'kicad_sch' ? 'Esquema (SCH)' : 'Placa (PCB)';
     dom.infoSize.textContent = formatBytes(file.size);
+    dom.infoVersion.textContent = 'Analizando...';
+
+    // Extraer versión en paralelo
+    extractKiCadVersion(file).then(version => {
+        dom.infoVersion.textContent = version;
+    });
 
     if (dom.emptyState) dom.emptyState.classList.add('hidden');
     dom.loadingState.classList.remove('hidden');
+    dom.btnCloseFile.classList.remove('hidden');
+    dom.btnCloseFile.classList.add('flex');
     
-    // Limpiar visor anterior si existe
-    const oldCanvas = document.getElementById('kicad-viewer');
-    if (oldCanvas) oldCanvas.remove();
+    // CORRECCIÓN DE RENDIMIENTO: Usar Blob URL en lugar de inyectar el texto completo
+    currentObjectUrl = URL.createObjectURL(file);
+    const type = ext === 'kicad_pcb' ? 'board' : 'schematic';
 
-    // Leer el archivo como texto plano
-    const reader = new FileReader();
+    const tpl = document.createElement('template');
+    tpl.innerHTML =
+      '<kicanvas-embed id="kicad-viewer" controls="full" controlslist="nooverlay" theme="kicad" ' +
+      'class="opacity-0 transition-opacity duration-700 z-0 w-full h-full">' +
+      '<kicanvas-source></kicanvas-source></kicanvas-embed>';
     
-    reader.onload = (e) => {
-      const fileContent = e.target.result;
-      const type = ext === 'kicad_pcb' ? 'board' : 'schematic';
-
-      // Se construye con el parser (template) y no con createElement():
-      // evita el error "custom element must not have attributes".
-      const tpl = document.createElement('template');
-      tpl.innerHTML =
-        '<kicanvas-embed id="kicad-viewer" controls="full" controlslist="nooverlay" theme="kicad" ' +
-        'class="opacity-0 transition-opacity duration-700 z-0 w-full h-full">' +
-        '<kicanvas-source></kicanvas-source></kicanvas-embed>';
-      const newViewer = tpl.content.firstElementChild;
-
-      // El contenido entra como texto plano: no hay nada que escapar
-      const source = newViewer.querySelector('kicanvas-source');
-      source.setAttribute('type', type);
-      source.setAttribute('name', file.name);
-      source.textContent = fileContent;
-
-      dom.viewerContainer.appendChild(newViewer);
-      
-      // Le damos un respiro al Web Worker de KiCanvas para que parsee los nodos
-      setTimeout(() => {
-        dom.loadingState.classList.add('hidden');
-        newViewer.classList.remove('opacity-0');
-        newViewer.classList.add('opacity-100');
-      }, 1500);
-    };
+    const newViewer = tpl.content.firstElementChild;
+    const source = newViewer.querySelector('kicanvas-source');
     
-    reader.onerror = () => {
+    source.setAttribute('type', type);
+    source.setAttribute('src', currentObjectUrl); // Cargamos desde la URL temporal (muy rápido)
+
+    dom.viewerContainer.appendChild(newViewer);
+    
+    // Le damos un respiro al Web Worker de KiCanvas
+    setTimeout(() => {
       dom.loadingState.classList.add('hidden');
-      if (dom.emptyState) dom.emptyState.classList.remove('hidden');
-      alert('No se pudo leer el archivo seleccionado.');
-    };
-
-    reader.readAsText(file);
+      newViewer.classList.remove('opacity-0');
+      newViewer.classList.add('opacity-100');
+    }, 1500);
   };
 
   /* =========================================================
@@ -233,8 +289,9 @@
      ========================================================= */
   dom.fileInput.addEventListener('change', (e) => {
     if (e.target.files.length > 0) loadFile(e.target.files[0]);
-    e.target.value = ''; // permite volver a seleccionar el mismo archivo
   });
+
+  dom.btnCloseFile.addEventListener('click', resetUI);
 
   ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
     document.body.addEventListener(eventName, (e) => e.preventDefault(), false);
