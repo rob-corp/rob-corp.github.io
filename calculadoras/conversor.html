@@ -37,11 +37,46 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-ESQB0M5W6R');
+</script>
+
 <style>
   *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
   :focus { outline: none; }
-  :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 8px; }
+
+  /* Enlace de salto accesible */
+  .skip-link {
+    position: absolute;
+    top: -100px;
+    left: 12px;
+    z-index: 60;
+    padding: 10px 16px;
+    background: #3b82f6;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 0.875rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: top 0.2s ease;
+  }
+  .skip-link:focus {
+    top: 12px;
+    outline: 2px solid #f8fafc;
+    outline-offset: 2px;
+  }
 
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: #0f172a; }
@@ -50,13 +85,13 @@
   html { scrollbar-color: #334155 #0f172a; scrollbar-width: thin; }
 
   .glow-svg { filter: drop-shadow(0 0 12px rgba(96,165,250,0.3)); }
-  
+
   /* Input customizado para las bases */
   .base-input {
     width: 100%;
     background-color: #1e293b;
     border: 1px solid #334155;
-    border-radius: 0.5rem; /* rounded-lg */
+    border-radius: 0.75rem;
     padding: 0.75rem 1rem;
     color: #ffffff;
     font-family: 'JetBrains Mono', monospace;
@@ -68,24 +103,55 @@
     background-color: #0f172a;
     box-shadow: 0 0 10px var(--focus-shadow, rgba(59,130,246,0.2));
   }
-  .base-input::placeholder { color: #475569; }
+  .base-input::placeholder { color: #64748b; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media print {
+    .skip-link, #toast, #btn-clear, .btn-copy {
+      display: none !important;
+    }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      padding: 0 !important;
+    }
+    header {
+      position: static !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+    header h1, h2, h3, label, span, p, input {
+      color: #0f172a !important;
+    }
+    .bg-\[\#0f172a\], .bg-\[\#1e293b\], .base-input {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+    .glow-svg {
+      filter: none !important;
+    }
+  }
 </style>
 </head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
 
-  gtag('config', 'G-ESQB0M5W6R');
-</script><body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
 
 <header class="bg-[#0f172a] border-b border-[#334155] sticky top-0 z-50 px-4 py-3.5 sm:px-8 shadow-lg shadow-black/30">
   <div class="max-w-7xl mx-auto flex items-center justify-between">
     <a href="/index.html" class="inline-flex items-center gap-3.5 group">
       <div class="w-10 h-10 flex items-center justify-center bg-[#1e293b] border border-[#3b82f6]/60 rounded-xl p-1.5 transition-colors group-hover:border-[#3b82f6]">
-        <img src="/iconos/conversor.svg" alt="" class="w-full h-full object-contain" aria-hidden="true" width="40" height="40">
+        <img src="/iconos/conversor.svg" alt="" class="w-full h-full object-contain" aria-hidden="true" width="40" height="40" onerror="this.style.display='none'">
       </div>
       <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white group-hover:text-[#60a5fa] transition-colors">
         Conversor Digital
@@ -94,21 +160,21 @@
   </div>
 </header>
 
-<main class="flex-grow w-full max-w-[1200px] mx-auto px-4 py-8 sm:px-8 flex flex-col items-center justify-center">
+<main id="main" class="flex-grow w-full max-w-[1200px] mx-auto px-4 py-8 sm:px-8 flex flex-col items-center justify-center">
 
   <div class="w-full bg-[#1e293b] border border-[#334155] rounded-3xl p-6 sm:p-10 shadow-2xl shadow-black/40">
-    
+
     <!-- Header informativo -->
     <div class="mb-8 pb-6 border-b border-[#334155] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
         <h2 class="text-lg font-bold text-white flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" aria-hidden="true"></span>
           Conversión en Tiempo Real
         </h2>
-        <p class="text-sm text-slate-400 mt-1">Ingresá un valor en <strong class="text-white">cualquiera de las bases</strong> para calcular el resto instantáneamente.</p>
+        <p class="text-sm text-slate-300 mt-1">Ingresá un valor en <strong class="text-white">cualquiera de las bases</strong> para calcular el resto instantáneamente.</p>
       </div>
-      <button id="btn-clear" class="shrink-0 text-xs font-bold uppercase tracking-wider bg-[#334155] hover:bg-[#475569] text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      <button type="button" id="btn-clear" class="shrink-0 text-xs font-bold uppercase tracking-wider bg-[#334155] hover:bg-[#475569] text-white px-4 py-2.5 rounded-xl transition-colors flex items-center gap-2 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         Limpiar Todo
       </button>
     </div>
@@ -118,49 +184,47 @@
 
       <!-- COLUMNA IZQUIERDA: Decimal & Binario -->
       <div class="flex flex-col gap-6">
-        
+
         <!-- Decimal (Base 10) -->
-        <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-5 shadow-lg relative group transition-colors duration-300 focus-within:border-[#3b82f6]">
-          <div class="flex justify-between items-center mb-3">
+        <div class="bg-[#0f172a] border border-[#334155] rounded-2xl p-5 shadow-lg relative group transition-colors duration-300 focus-within:border-[#3b82f6]">
+          <div class="flex justify-between items-center mb-2.5">
             <label for="input-dec" class="font-bold text-white uppercase tracking-wider flex items-center gap-2 text-sm">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]"></span> Decimal <span class="text-slate-500 font-mono text-[10px]">(Base 10)</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" aria-hidden="true"></span> Decimal <span class="text-slate-400 font-mono text-[11px]">(Base 10)</span>
             </label>
-            <button class="btn-copy text-slate-500 hover:text-[#3b82f6] transition-colors" data-target="input-dec" title="Copiar">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <button type="button" class="btn-copy min-w-[36px] min-h-[36px] p-2 -mr-1.5 rounded-xl text-slate-400 hover:text-[#3b82f6] hover:bg-[#1e293b] transition-colors flex items-center justify-center cursor-pointer" data-target="input-dec" aria-label="Copiar valor Decimal" title="Copiar Decimal">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
           </div>
-          <input type="text" id="input-dec" class="base-input" style="--focus-color: #3b82f6; --focus-shadow: rgba(59,130,246,0.15);" placeholder="Ej: 255" autocomplete="off" spellcheck="false">
+          <input type="text" id="input-dec" inputmode="numeric" class="base-input" style="--focus-color: #3b82f6; --focus-shadow: rgba(59,130,246,0.15);" placeholder="Ej: 255" autocomplete="off" spellcheck="false">
         </div>
 
         <!-- Binario (Base 2) -->
-        <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-5 shadow-lg relative group transition-colors duration-300 focus-within:border-[#4ade80]">
-          <div class="flex justify-between items-center mb-3">
+        <div class="bg-[#0f172a] border border-[#334155] rounded-2xl p-5 shadow-lg relative group transition-colors duration-300 focus-within:border-[#4ade80]">
+          <div class="flex justify-between items-center mb-2.5">
             <label for="input-bin" class="font-bold text-white uppercase tracking-wider flex items-center gap-2 text-sm">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#4ade80]"></span> Binario <span class="text-slate-500 font-mono text-[10px]">(Base 2)</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#4ade80]" aria-hidden="true"></span> Binario <span class="text-slate-400 font-mono text-[11px]">(Base 2)</span>
             </label>
-            <button class="btn-copy text-slate-500 hover:text-[#4ade80] transition-colors" data-target="input-bin" title="Copiar">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <button type="button" class="btn-copy min-w-[36px] min-h-[36px] p-2 -mr-1.5 rounded-xl text-slate-400 hover:text-[#4ade80] hover:bg-[#1e293b] transition-colors flex items-center justify-center cursor-pointer" data-target="input-bin" aria-label="Copiar valor Binario" title="Copiar Binario">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
           </div>
-          <input type="text" id="input-bin" class="base-input" style="--focus-color: #4ade80; --focus-shadow: rgba(74,222,128,0.15);" placeholder="Ej: 11111111" autocomplete="off" spellcheck="false">
+          <input type="text" id="input-bin" inputmode="numeric" class="base-input" style="--focus-color: #4ade80; --focus-shadow: rgba(74,222,128,0.15);" placeholder="Ej: 11111111" autocomplete="off" spellcheck="false">
         </div>
 
       </div>
 
       <!-- COLUMNA CENTRAL: ESQUEMA CONECTOR -->
       <div class="hidden lg:flex justify-center pointer-events-none">
-        <!-- viewBox ampliado en X para no recortar los círculos de los extremos -->
-        <svg viewBox="-15 0 230 300" class="w-full h-auto text-[#334155]">
+        <svg viewBox="-15 0 230 300" class="w-full h-auto text-[#334155]" aria-hidden="true">
           <!-- Nodos y Conexiones -->
           <path d="M 0,60 L 100,150 L 0,240" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M 200,60 L 100,150 L 200,240" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          
+
           <!-- Núcleo Central -->
           <circle cx="100" cy="150" r="35" fill="#0f172a" stroke="#60a5fa" stroke-width="3" class="glow-svg"/>
-          <!-- Texto centrado perfectamente en Y=150 (alineado con el círculo) -->
-          <text x="100" y="150" fill="#ffffff" font-size="13" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="middle" tracking-widest dy=".1em">DATA</text>
-          
-          <!-- Puntos de Conexión Extremos (Radio ampliado levemente para mejor definición) -->
+          <text x="100" y="150" fill="#ffffff" font-size="13" font-family="sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="middle" class="tracking-widest" dy=".1em">DATA</text>
+
+          <!-- Puntos de Conexión Extremos -->
           <circle cx="0" cy="60" r="5" fill="#3b82f6"/>
           <circle cx="0" cy="240" r="5" fill="#4ade80"/>
           <circle cx="200" cy="60" r="5" fill="#f0a070"/>
@@ -170,43 +234,68 @@
 
       <!-- COLUMNA DERECHA: Hexadecimal & Octal -->
       <div class="flex flex-col gap-6">
-        
+
         <!-- Hexadecimal (Base 16) -->
-        <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-5 shadow-lg relative group transition-colors duration-300 focus-within:border-[#f0a070]">
-          <div class="flex justify-between items-center mb-3">
+        <div class="bg-[#0f172a] border border-[#334155] rounded-2xl p-5 shadow-lg relative group transition-colors duration-300 focus-within:border-[#f0a070]">
+          <div class="flex justify-between items-center mb-2.5">
             <label for="input-hex" class="font-bold text-white uppercase tracking-wider flex items-center gap-2 text-sm">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#f0a070]"></span> Hexadecimal <span class="text-slate-500 font-mono text-[10px]">(Base 16)</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#f0a070]" aria-hidden="true"></span> Hexadecimal <span class="text-slate-400 font-mono text-[11px]">(Base 16)</span>
             </label>
-            <button class="btn-copy text-slate-500 hover:text-[#f0a070] transition-colors" data-target="input-hex" title="Copiar">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <button type="button" class="btn-copy min-w-[36px] min-h-[36px] p-2 -mr-1.5 rounded-xl text-slate-400 hover:text-[#f0a070] hover:bg-[#1e293b] transition-colors flex items-center justify-center cursor-pointer" data-target="input-hex" aria-label="Copiar valor Hexadecimal" title="Copiar Hexadecimal">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
           </div>
-          <input type="text" id="input-hex" class="base-input uppercase" style="--focus-color: #f0a070; --focus-shadow: rgba(240,160,112,0.15);" placeholder="Ej: FF" autocomplete="off" spellcheck="false">
+          <input type="text" id="input-hex" inputmode="text" autocapitalize="characters" class="base-input uppercase" style="--focus-color: #f0a070; --focus-shadow: rgba(240,160,112,0.15);" placeholder="Ej: FF" autocomplete="off" spellcheck="false">
         </div>
 
         <!-- Octal (Base 8) -->
-        <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-5 shadow-lg relative group transition-colors duration-300 focus-within:border-[#c084fc]">
-          <div class="flex justify-between items-center mb-3">
+        <div class="bg-[#0f172a] border border-[#334155] rounded-2xl p-5 shadow-lg relative group transition-colors duration-300 focus-within:border-[#c084fc]">
+          <div class="flex justify-between items-center mb-2.5">
             <label for="input-oct" class="font-bold text-white uppercase tracking-wider flex items-center gap-2 text-sm">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#c084fc]"></span> Octal <span class="text-slate-500 font-mono text-[10px]">(Base 8)</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-[#c084fc]" aria-hidden="true"></span> Octal <span class="text-slate-400 font-mono text-[11px]">(Base 8)</span>
             </label>
-            <button class="btn-copy text-slate-500 hover:text-[#c084fc] transition-colors" data-target="input-oct" title="Copiar">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <button type="button" class="btn-copy min-w-[36px] min-h-[36px] p-2 -mr-1.5 rounded-xl text-slate-400 hover:text-[#c084fc] hover:bg-[#1e293b] transition-colors flex items-center justify-center cursor-pointer" data-target="input-oct" aria-label="Copiar valor Octal" title="Copiar Octal">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
           </div>
-          <input type="text" id="input-oct" class="base-input" style="--focus-color: #c084fc; --focus-shadow: rgba(192,132,252,0.15);" placeholder="Ej: 377" autocomplete="off" spellcheck="false">
+          <input type="text" id="input-oct" inputmode="numeric" class="base-input" style="--focus-color: #c084fc; --focus-shadow: rgba(192,132,252,0.15);" placeholder="Ej: 377" autocomplete="off" spellcheck="false">
         </div>
 
       </div>
 
     </div>
+
+    <!-- ==================== BANNER INFERIOR: ANÁLISIS DE PALABRA DIGITAL ==================== -->
+    <div class="w-full mt-8 bg-[#0f172a] border border-[#334155] rounded-2xl p-4 sm:p-5 shadow-lg" aria-live="polite">
+      <h2 class="text-xs font-bold text-[#60a5fa] uppercase tracking-widest border-b border-[#334155] pb-2 mb-4">Análisis de Palabra Digital</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[#1e293b]/70 border border-[#334155]/80 rounded-xl p-3 flex flex-col justify-between">
+          <span class="text-[10px] text-slate-300 uppercase font-semibold">Ancho de Palabra</span>
+          <span id="word-bits" class="text-base font-mono font-bold text-white mt-1">--</span>
+          <span id="word-bytes" class="text-[11px] text-slate-400 font-mono mt-0.5">Bits y Bytes</span>
+        </div>
+        <div class="bg-[#1e293b]/70 border border-[#334155]/80 rounded-xl p-3 flex flex-col justify-between">
+          <span class="text-[10px] text-slate-300 uppercase font-semibold">Binario por Nibbles (4 bits)</span>
+          <span id="word-nibbles" class="text-sm font-mono font-bold text-[#4ade80] mt-1 break-all">--</span>
+        </div>
+        <div class="bg-[#1e293b]/70 border border-[#334155]/80 rounded-xl p-3 flex flex-col justify-between">
+          <span class="text-[10px] text-slate-300 uppercase font-semibold">Código BCD (8421)</span>
+          <span id="word-bcd" class="text-sm font-mono font-bold text-[#f0a070] mt-1 break-all">--</span>
+        </div>
+        <div class="bg-[#1e293b]/70 border border-[#334155]/80 rounded-xl p-3 flex flex-col justify-between">
+          <span class="text-[10px] text-slate-300 uppercase font-semibold">Carácter ASCII</span>
+          <span id="word-ascii" class="text-base font-mono font-bold text-[#c084fc] mt-1">--</span>
+        </div>
+      </div>
+    </div>
+
   </div>
 </main>
 
 <!-- Tostada Notificación Copiado -->
-<div id="toast" class="fixed bottom-5 right-5 bg-[#3b82f6] text-[#0f172a] font-bold px-4 py-3 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
-  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-  <span>¡Copiado al portapapeles!</span>
+<div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 bg-[#3b82f6] text-[#0f172a] font-bold px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2">
+  <svg id="toast-icon" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+  <span id="toast-text">¡Copiado al portapapeles!</span>
 </div>
 
 <script>
@@ -219,15 +308,38 @@
   const inHex = document.getElementById('input-hex');
   const inOct = document.getElementById('input-oct');
   const btnClear = document.getElementById('btn-clear');
+
+  const wordBits = document.getElementById('word-bits');
+  const wordBytes = document.getElementById('word-bytes');
+  const wordNibbles = document.getElementById('word-nibbles');
+  const wordBcd = document.getElementById('word-bcd');
+  const wordAscii = document.getElementById('word-ascii');
+
   const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toast-text');
 
   // Filtros Regex para escritura en tiempo real
   const regexFilters = {
     10: /[^0-9]/g,
     2: /[^0-1]/g,
-    16: /[^0-9A-Fa-f]/g,
+    16: /[^0-9A-F]/g,
     8: /[^0-7]/g
   };
+
+  const asciiControl = {
+    0: 'NUL', 1: 'SOH', 2: 'STX', 3: 'ETX', 4: 'EOT', 5: 'ENQ', 6: 'ACK', 7: 'BEL',
+    8: 'BS', 9: 'TAB', 10: 'LF', 11: 'VT', 12: 'FF', 13: 'CR', 14: 'SO', 15: 'SI',
+    16: 'DLE', 17: 'DC1', 18: 'DC2', 19: 'DC3', 20: 'DC4', 21: 'NAK', 22: 'SYN', 23: 'ETB',
+    24: 'CAN', 25: 'EM', 26: 'SUB', 27: 'ESC', 28: 'FS', 29: 'GS', 30: 'RS', 31: 'US',
+    127: 'DEL'
+  };
+
+  // Normaliza eliminando espacios/guiones bajos y caracteres inválidos
+  function normalizeForBase(str, base) {
+    let cleaned = str.replace(/[\s_]+/g, '');
+    if (base === 16) cleaned = cleaned.toUpperCase();
+    return cleaned.replace(regexFilters[base], '');
+  }
 
   // Función para parsear usando BigInt (soporta números inmensos)
   function parseToBigInt(str, base) {
@@ -237,46 +349,120 @@
       if (base === 2) return BigInt('0b' + str);
       if (base === 16) return BigInt('0x' + str);
       if (base === 8) return BigInt('0o' + str);
-    } catch (e) {
       return null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Actualiza el panel inferior de análisis de palabra digital
+  function updateWordAnalysis(decValue) {
+    if (decValue === null) {
+      wordBits.textContent = '--';
+      wordBytes.textContent = 'Bits y Bytes';
+      wordNibbles.textContent = '--';
+      wordBcd.textContent = '--';
+      wordAscii.textContent = '--';
+      return;
+    }
+
+    const binStr = decValue.toString(2);
+    const bitCount = binStr.length;
+
+    let stdBits = 8;
+    if (bitCount > 64) stdBits = Math.ceil(bitCount / 8) * 8;
+    else if (bitCount > 32) stdBits = 64;
+    else if (bitCount > 16) stdBits = 32;
+    else if (bitCount > 8) stdBits = 16;
+
+    const byteCount = stdBits / 8;
+    wordBits.textContent = `${bitCount} ${bitCount === 1 ? 'bit' : 'bits'}`;
+    wordBytes.textContent = `Palabra ${stdBits} bits (${byteCount} ${byteCount === 1 ? 'Byte' : 'Bytes'})`;
+
+    // Binario agrupado por nibbles de 4 bits
+    const paddedLen = Math.ceil(bitCount / 4) * 4;
+    const paddedBin = binStr.padStart(paddedLen, '0');
+    wordNibbles.textContent = paddedBin.match(/.{1,4}/g).join(' ');
+
+    // Código BCD (8421)
+    const decStr = decValue.toString(10);
+    if (decStr.length <= 16) {
+      wordBcd.textContent = decStr
+        .split('')
+        .map(d => parseInt(d, 10).toString(2).padStart(4, '0'))
+        .join(' ');
+    } else {
+      const preview = decStr
+        .slice(0, 8)
+        .split('')
+        .map(d => parseInt(d, 10).toString(2).padStart(4, '0'))
+        .join(' ');
+      wordBcd.textContent = `${preview} … (${decStr.length} dígitos)`;
+    }
+
+    // Carácter ASCII / Unicode
+    if (decValue >= 0n && decValue <= 127n) {
+      const code = Number(decValue);
+      if (code === 32) {
+        wordAscii.textContent = "' ' (Espacio)";
+      } else if (code >= 33 && code <= 126) {
+        wordAscii.textContent = `'${String.fromCharCode(code)}'`;
+      } else {
+        wordAscii.textContent = `Control (${asciiControl[code]})`;
+      }
+    } else if (decValue <= 0x10FFFFn) {
+      const hexCode = decValue.toString(16).toUpperCase().padStart(4, '0');
+      wordAscii.textContent = `No ASCII (U+${hexCode})`;
+    } else {
+      wordAscii.textContent = 'Fuera de rango (> 127)';
     }
   }
 
   // Lógica principal de conversión
   function convertFrom(sourceInput, base) {
-    // 1. Filtrar caracteres inválidos al instante
-    let rawVal = sourceInput.value;
-    let filteredVal = rawVal.replace(regexFilters[base], '');
-    
+    const rawVal = sourceInput.value;
+    const cursorPos = sourceInput.selectionStart ?? rawVal.length;
+    const filteredVal = normalizeForBase(rawVal, base);
+
     if (rawVal !== filteredVal) {
-      sourceInput.value = filteredVal; // Corrige visualmente al usuario
+      const validBeforeCursor = normalizeForBase(rawVal.slice(0, cursorPos), base).length;
+      sourceInput.value = filteredVal;
+      if (document.activeElement === sourceInput && typeof sourceInput.setSelectionRange === 'function') {
+        sourceInput.setSelectionRange(validBeforeCursor, validBeforeCursor);
+      }
     }
 
     // Si borró todo, vaciar los demás
     if (filteredVal === '') {
-      if(base !== 10) inDec.value = '';
-      if(base !== 2) inBin.value = '';
-      if(base !== 16) inHex.value = '';
-      if(base !== 8) inOct.value = '';
+      if (base !== 10) inDec.value = '';
+      if (base !== 2)  inBin.value = '';
+      if (base !== 16) inHex.value = '';
+      if (base !== 8)  inOct.value = '';
+      updateWordAnalysis(null);
       return;
     }
 
-    // 2. Convertir a Decimal Base (BigInt)
-    let decValue = parseToBigInt(filteredVal, base);
-    if (decValue === null) return;
+    // Convertir a Decimal Base (BigInt)
+    const decValue = parseToBigInt(filteredVal, base);
+    if (decValue === null) {
+      updateWordAnalysis(null);
+      return;
+    }
 
-    // 3. Imprimir en el resto de los campos
+    // Imprimir en el resto de los campos
     if (base !== 10) inDec.value = decValue.toString(10);
     if (base !== 2)  inBin.value = decValue.toString(2);
     if (base !== 16) inHex.value = decValue.toString(16).toUpperCase();
     if (base !== 8)  inOct.value = decValue.toString(8);
+
+    updateWordAnalysis(decValue);
   }
 
-  // Event Listeners para cada input (Evento 'input' para reacción instantánea)
-  inDec.addEventListener('input', function() { convertFrom(this, 10); });
-  inBin.addEventListener('input', function() { convertFrom(this, 2); });
-  inHex.addEventListener('input', function() { convertFrom(this, 16); });
-  inOct.addEventListener('input', function() { convertFrom(this, 8); });
+  // Event Listeners para cada input
+  inDec.addEventListener('input', function () { convertFrom(this, 10); });
+  inBin.addEventListener('input', function () { convertFrom(this, 2); });
+  inHex.addEventListener('input', function () { convertFrom(this, 16); });
+  inOct.addEventListener('input', function () { convertFrom(this, 8); });
 
   // Botón Limpiar Todo
   btnClear.addEventListener('click', () => {
@@ -284,27 +470,41 @@
     inBin.value = '';
     inHex.value = '';
     inOct.value = '';
+    updateWordAnalysis(null);
+    inDec.focus();
   });
 
-  // Funcionalidad Portapapeles (Copy)
-  const copyButtons = document.querySelectorAll('.btn-copy');
-  let toastTimeout;
+  // Notificación tostada
+  let toastTimeout = null;
+  function showToast(message, isWarning = false) {
+    toastText.textContent = message;
+    toast.className = isWarning
+      ? 'fixed bottom-5 right-5 bg-amber-400 text-[#0f172a] font-bold px-4 py-3 rounded-xl shadow-lg transform transition-all duration-300 z-50 flex items-center gap-2'
+      : 'fixed bottom-5 right-5 bg-[#3b82f6] text-[#0f172a] font-bold px-4 py-3 rounded-xl shadow-lg transform transition-all duration-300 z-50 flex items-center gap-2';
 
-  copyButtons.forEach(btn => {
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+    }, 2500);
+  }
+
+  // Funcionalidad Portapapeles con manejo de errores
+  document.querySelectorAll('.btn-copy').forEach(btn => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-target');
       const inputEl = document.getElementById(targetId);
-      
-      if (inputEl.value) {
-        navigator.clipboard.writeText(inputEl.value).then(() => {
-          // Mostrar Tostada
-          toast.classList.remove('translate-y-20', 'opacity-0');
-          
-          clearTimeout(toastTimeout);
-          toastTimeout = setTimeout(() => {
-            toast.classList.add('translate-y-20', 'opacity-0');
-          }, 2500);
-        });
+
+      if (!inputEl || !inputEl.value) {
+        showToast('El campo está vacío', true);
+        return;
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(inputEl.value)
+          .then(() => showToast('¡Copiado al portapapeles!'))
+          .catch(() => showToast('No se pudo acceder al portapapeles', true));
+      } else {
+        showToast('Portapapeles no disponible en este navegador', true);
       }
     });
   });

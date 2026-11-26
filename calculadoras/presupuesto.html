@@ -9,8 +9,7 @@
 <link id="favicon" rel="icon" type="image/svg+xml" href="/iconos/presupuestador.svg">
 
 <script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
@@ -45,13 +44,38 @@
 
 <style>
   *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 
   :focus { outline: none; }
   :focus-visible {
     outline: 2px solid #3b82f6;
     outline-offset: 2px;
     border-radius: 8px;
+  }
+
+  /* Enlace de salto accesible */
+  .skip-link {
+    position: absolute;
+    top: -100px;
+    left: 12px;
+    z-index: 60;
+    padding: 10px 16px;
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.875rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: top 0.2s ease;
+  }
+  .skip-link:focus {
+    top: 12px;
+    outline: 2px solid #f8fafc;
+    outline-offset: 2px;
   }
 
   ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -89,20 +113,53 @@
   @keyframes btnspin { to { transform: rotate(360deg); } }
 
   @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
   }
+
+  @media print {
+    .skip-link,
+    #btn-login-modal,
+    #btn-logout,
+    #btn-save-trigger,
+    #btn-cancel-edit,
+    #btn-export,
+    [data-action] {
+      display: none !important;
+    }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      padding: 0 !important;
+    }
+    header {
+      position: static !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+    }
+    header h1, h2, h3, span, strong, input, button, div {
+      color: #0f172a !important;
+    }
+    .bg-slate-900, .bg-slate-950, .bg-slate-800\/90 {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+  }
 </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-cyan-500 selection:text-white flex flex-col">
 
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
+
 <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-[4rem] py-2 flex items-center justify-between gap-2">
     <a href="/index.html" class="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1 sm:flex-initial group">
-      <img src="/iconos/y.r.svg" alt="Logo YR" class="h-7 sm:h-8 w-auto object-contain flex-shrink-0" onerror="this.style.display='none'">
+      <img src="/iconos/y.r.svg" alt="" aria-hidden="true" class="h-7 sm:h-8 w-auto object-contain flex-shrink-0" onerror="this.style.display='none'">
       <h1 class="text-xs sm:text-base md:text-lg font-extrabold text-white tracking-tight group-hover:text-cyan-300 transition-colors truncate">
         Calculadora de Presupuestos
       </h1>
@@ -112,12 +169,12 @@
       <div id="user-info-bar" class="hidden items-center space-x-1.5 sm:space-x-2 bg-slate-800/90 border border-slate-700 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl shadow-inner">
         <i class="fa-solid fa-user text-cyan-400 text-xs" aria-hidden="true"></i>
         <span id="user-email-display" class="text-[11px] sm:text-xs font-mono text-cyan-300 font-semibold max-w-[80px] xs:max-w-[130px] sm:max-w-[200px] truncate">Cargando…</span>
-        <button type="button" id="btn-logout" class="text-slate-400 hover:text-rose-400 ml-0.5 sm:ml-1 text-xs transition-colors p-0.5" title="Cerrar sesión" aria-label="Cerrar sesión">
+        <button type="button" id="btn-logout" class="text-slate-300 hover:text-rose-400 ml-0.5 sm:ml-1 text-xs transition-colors p-1 min-w-[28px] min-h-[28px] flex items-center justify-center" title="Cerrar sesión" aria-label="Cerrar sesión">
           <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
         </button>
       </div>
 
-      <button type="button" id="btn-login-modal" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center space-x-1.5 transition-all whitespace-nowrap">
+      <button type="button" id="btn-login-modal" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-h-[36px] rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center space-x-1.5 transition-all whitespace-nowrap">
         <i class="fa-solid fa-key" aria-hidden="true"></i>
         <span><span class="hidden xs:inline">Iniciar Sesión / </span>Registro</span>
       </button>
@@ -138,33 +195,33 @@
   </div>
 </div>
 
-<main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+<main id="main" class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
 
   <section class="lg:col-span-7 xl:col-span-8 flex flex-col space-y-5">
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Parámetros del Trabajo</h2>
-        <span id="current-rate-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-slate-400">USD $10/h</span>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Parámetros del Trabajo</h2>
+        <span id="current-rate-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-slate-300">USD $10/h</span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div class="space-y-1">
-          <label for="client" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Cliente (Autocompletado)</label>
-          <input type="text" id="client" autocomplete="off" name="calc_client_field" list="clients-autocomplete" placeholder="Ej: Juan Pérez" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:border-cyan-500 font-medium">
+          <label for="client" class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Cliente (Autocompletado)</label>
+          <input type="text" id="client" autocomplete="off" name="calc_client_field" list="clients-autocomplete" placeholder="Ej: Juan Pérez" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-500 font-medium">
           <datalist id="clients-autocomplete"></datalist>
         </div>
 
         <div class="space-y-1">
-          <label for="jobDetail" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Detalle del Trabajo</label>
-          <input type="text" id="jobDetail" autocomplete="off" name="calc_job_field" placeholder="Ej: Impresión 3D / Diseño" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:border-cyan-500 font-medium">
+          <label for="jobDetail" class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Detalle del Trabajo</label>
+          <input type="text" id="jobDetail" autocomplete="off" name="calc_job_field" placeholder="Ej: Impresión 3D / Diseño" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-500 font-medium">
         </div>
 
-        <!-- DIFICULTAD: desplegable personalizado (igual tamaño que los inputs) -->
+        <!-- DIFICULTAD -->
         <div class="space-y-1">
-          <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Dificultad / Tipo</label>
+          <label for="dd-difficulty-btn" class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Dificultad / Tipo</label>
           <div class="relative">
-            <select id="difficulty" class="hidden">
+            <select id="difficulty" class="hidden" aria-hidden="true" tabindex="-1">
               <option value="7">Baja ($7 USD/hs)</option>
               <option value="10" selected>Media ($10 USD/hs)</option>
               <option value="15">Alta ($15 USD/hs)</option>
@@ -177,31 +234,31 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
               </svg>
             </button>
-            <div id="dd-difficulty-menu" role="listbox"
+            <div id="dd-difficulty-menu" role="listbox" aria-label="Dificultad y tarifa"
                  class="hidden absolute top-full left-0 right-0 mt-1.5 z-50 bg-slate-900 border border-slate-700 rounded-xl p-1 shadow-2xl shadow-black/60 space-y-0.5">
-              <button type="button" data-dd-opt data-value="7" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">Baja ($7 USD/hs)</button>
-              <button type="button" data-dd-opt data-value="10" class="dd-opt w-full text-left px-3 py-2 text-xs font-bold text-white bg-cyan-600 rounded-lg transition-colors whitespace-nowrap shadow-sm">Media ($10 USD/hs)</button>
-              <button type="button" data-dd-opt data-value="15" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">Alta ($15 USD/hs)</button>
-              <button type="button" data-dd-opt data-value="custom" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">Personalizada…</button>
+              <button type="button" role="option" aria-selected="false" data-dd-opt data-value="7" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">Baja ($7 USD/hs)</button>
+              <button type="button" role="option" aria-selected="true"  data-dd-opt data-value="10" class="dd-opt w-full text-left px-3 py-2 text-xs font-bold text-white bg-cyan-600 rounded-lg transition-colors whitespace-nowrap shadow-sm">Media ($10 USD/hs)</button>
+              <button type="button" role="option" aria-selected="false" data-dd-opt data-value="15" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">Alta ($15 USD/hs)</button>
+              <button type="button" role="option" aria-selected="false" data-dd-opt data-value="custom" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">Personalizada…</button>
             </div>
           </div>
         </div>
 
         <div class="space-y-1">
-          <label for="estimatedHours" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Horas Estimadas</label>
-          <input type="number" id="estimatedHours" min="0" step="0.5" placeholder="Ej: 2" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:border-cyan-500 font-mono">
+          <label for="estimatedHours" class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Horas Estimadas</label>
+          <input type="number" id="estimatedHours" min="0" step="0.5" placeholder="Ej: 2" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-500 font-mono">
         </div>
 
         <div class="space-y-1">
-          <label for="materialCost" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Costo de Insumos (ARS)</label>
-          <input type="number" id="materialCost" min="0" step="0.01" placeholder="Ej: 1500,50" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:border-cyan-500 font-mono">
+          <label for="materialCost" class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Costo de Insumos (ARS)</label>
+          <input type="number" id="materialCost" min="0" step="0.01" placeholder="Ej: 1500.50" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-500 font-mono">
         </div>
 
-        <!-- MARGEN: desplegable personalizado (igual tamaño que los inputs) -->
+        <!-- MARGEN -->
         <div class="space-y-1">
-          <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Margen de Imprevistos (%)</label>
+          <label for="dd-margin-btn" class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Margen de Imprevistos (%)</label>
           <div class="relative">
-            <select id="margin" class="hidden">
+            <select id="margin" class="hidden" aria-hidden="true" tabindex="-1">
               <option value="5">5% - Riesgo Bajo</option>
               <option value="10">10% - Estándar</option>
               <option value="15" selected>15% - Riesgo Medio</option>
@@ -214,12 +271,12 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
               </svg>
             </button>
-            <div id="dd-margin-menu" role="listbox"
+            <div id="dd-margin-menu" role="listbox" aria-label="Margen de imprevistos"
                  class="hidden absolute top-full left-0 right-0 mt-1.5 z-50 bg-slate-900 border border-slate-700 rounded-xl p-1 shadow-2xl shadow-black/60 space-y-0.5">
-              <button type="button" data-dd-opt data-value="5"  class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">5% - Riesgo Bajo</button>
-              <button type="button" data-dd-opt data-value="10" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">10% - Estándar</button>
-              <button type="button" data-dd-opt data-value="15" class="dd-opt w-full text-left px-3 py-2 text-xs font-bold text-white bg-cyan-600 rounded-lg transition-colors whitespace-nowrap shadow-sm">15% - Riesgo Medio</button>
-              <button type="button" data-dd-opt data-value="20" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">20% - Alto / Complejo</button>
+              <button type="button" role="option" aria-selected="false" data-dd-opt data-value="5"  class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">5% - Riesgo Bajo</button>
+              <button type="button" role="option" aria-selected="false" data-dd-opt data-value="10" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">10% - Estándar</button>
+              <button type="button" role="option" aria-selected="true"  data-dd-opt data-value="15" class="dd-opt w-full text-left px-3 py-2 text-xs font-bold text-white bg-cyan-600 rounded-lg transition-colors whitespace-nowrap shadow-sm">15% - Riesgo Medio</button>
+              <button type="button" role="option" aria-selected="false" data-dd-opt data-value="20" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">20% - Alto / Complejo</button>
             </div>
           </div>
         </div>
@@ -230,34 +287,35 @@
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 flex-1">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Mis Presupuestos Guardados</h2>
-        <span id="records-count" class="text-[11px] font-mono text-slate-500" aria-live="polite">0 registros</span>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Mis Presupuestos Guardados</h2>
+        <span id="records-count" class="text-[11px] font-mono text-slate-400" aria-live="polite">0 registros</span>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2.5">
         <div class="relative flex-1">
-          <input type="text" id="search-filter" autocomplete="off" name="search_history_query" placeholder="🔍 Buscar por cliente o detalle…" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder-slate-600 focus:border-cyan-500">
+          <label for="search-filter" class="sr-only">Buscar por cliente o detalle</label>
+          <input type="text" id="search-filter" autocomplete="off" name="search_history_query" placeholder="Buscar por cliente o detalle…" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-500">
         </div>
 
-        <!-- ORDEN: desplegable personalizado (igual tamaño que el buscador) -->
+        <!-- ORDEN -->
         <div class="relative flex-shrink-0">
-          <select id="sort-order" class="hidden" aria-label="Ordenar historial">
+          <select id="sort-order" class="hidden" aria-hidden="true" tabindex="-1">
             <option value="newest">Más recientes</option>
             <option value="az">Cliente (A-Z)</option>
             <option value="amount">Mayor monto</option>
           </select>
-          <button type="button" id="dd-sort-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="dd-sort-menu"
+          <button type="button" id="dd-sort-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="dd-sort-menu" aria-label="Ordenar historial"
                   class="bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:border-cyan-500 font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer whitespace-nowrap min-w-[150px]">
             <span id="dd-sort-label" class="truncate">Más recientes</span>
             <svg class="w-3.5 h-3.5 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
             </svg>
           </button>
-          <div id="dd-sort-menu" role="listbox"
+          <div id="dd-sort-menu" role="listbox" aria-label="Criterio de ordenamiento"
                class="hidden absolute top-full right-0 mt-1.5 z-50 bg-slate-900 border border-slate-700 rounded-xl p-1 shadow-2xl shadow-black/60 space-y-0.5 min-w-full">
-            <button type="button" data-dd-opt data-value="newest" class="dd-opt w-full text-left px-3 py-2 text-xs font-bold text-white bg-cyan-600 rounded-lg transition-colors whitespace-nowrap shadow-sm">Más recientes</button>
-            <button type="button" data-dd-opt data-value="az"     class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">Cliente (A-Z)</button>
-            <button type="button" data-dd-opt data-value="amount" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">Mayor monto</button>
+            <button type="button" role="option" aria-selected="true"  data-dd-opt data-value="newest" class="dd-opt w-full text-left px-3 py-2 text-xs font-bold text-white bg-cyan-600 rounded-lg transition-colors whitespace-nowrap shadow-sm">Más recientes</button>
+            <button type="button" role="option" aria-selected="false" data-dd-opt data-value="az"     class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">Cliente (A-Z)</button>
+            <button type="button" role="option" aria-selected="false" data-dd-opt data-value="amount" class="dd-opt w-full text-left px-3 py-2 text-xs font-medium text-slate-200 hover:bg-cyan-600 hover:text-white rounded-lg transition-colors whitespace-nowrap border border-transparent">Mayor monto</button>
           </div>
         </div>
       </div>
@@ -270,43 +328,43 @@
   <aside class="lg:col-span-5 xl:col-span-4 flex flex-col space-y-5">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4 sticky top-20">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Resumen de Costos</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Resumen de Costos</span>
       </div>
 
       <div class="space-y-2 text-xs">
         <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
-          <span class="text-slate-400 font-medium">Mano de obra</span>
+          <span class="text-slate-300 font-medium">Mano de obra</span>
           <span id="res-labor" class="font-mono font-bold text-slate-200">ARS $0</span>
         </div>
         <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
-          <span class="text-slate-400 font-medium">Insumos / Materiales</span>
+          <span class="text-slate-300 font-medium">Insumos / Materiales</span>
           <span id="res-materials" class="font-mono font-bold text-slate-200">ARS $0</span>
         </div>
         <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-950 border border-slate-800/80">
-          <span class="text-slate-400 font-medium">Margen de seguridad</span>
+          <span class="text-slate-300 font-medium">Margen de seguridad</span>
           <span id="res-margin" class="font-mono font-bold text-slate-200">ARS $0</span>
         </div>
       </div>
 
-      <div class="bg-gradient-to-b from-cyan-950/20 to-slate-950 border border-cyan-500/40 rounded-2xl p-4 text-center shadow-inner space-y-1">
+      <div class="bg-gradient-to-b from-cyan-950/20 to-slate-950 border border-cyan-500/40 rounded-2xl p-4 text-center shadow-inner space-y-1" aria-live="polite">
         <span class="text-[10px] uppercase font-bold text-cyan-400 tracking-wider">Total sugerido a cobrar</span>
         <div id="res-total" class="text-2xl sm:text-3xl font-mono font-black text-emerald-400 tracking-tight">ARS $0</div>
-        <div id="res-usd" class="text-xs font-mono text-slate-400">Equivalente a: USD $0.00</div>
+        <div id="res-usd" class="text-xs font-mono text-slate-300">Equivalente a: USD $0.00</div>
       </div>
 
       <div class="space-y-2 pt-1">
-        <button type="button" id="btn-save-trigger" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-all shadow-lg shadow-cyan-600/20 active:scale-95 flex items-center justify-center space-x-2">
+        <button type="button" id="btn-save-trigger" class="w-full py-3 min-h-[42px] rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-all shadow-lg shadow-cyan-600/20 active:scale-95 flex items-center justify-center space-x-2">
           <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
           <span>Guardar Presupuesto</span>
         </button>
 
-        <button type="button" id="btn-cancel-edit" class="hidden w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-all">
+        <button type="button" id="btn-cancel-edit" class="hidden w-full py-2.5 min-h-[38px] rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all">
           Cancelar Edición
         </button>
 
-        <button type="button" id="btn-export" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-600/20 active:scale-95 flex items-center justify-center space-x-2">
+        <button type="button" id="btn-export" class="w-full py-3 min-h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-600/20 active:scale-95 flex items-center justify-center space-x-2">
           <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
-          <span>Exportar a Excel y Limpiar</span>
+          <span>Exportar a Excel</span>
         </button>
       </div>
     </div>
@@ -318,19 +376,19 @@
 <div id="modal-auth" class="modal fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
   <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-      <h3 class="text-sm font-bold text-white" id="auth-modal-title">🔑 Iniciar Sesión</h3>
-      <button type="button" data-close-modal="modal-auth" class="text-slate-400 hover:text-white p-1" aria-label="Cerrar">
+      <h3 class="text-sm font-bold text-white" id="auth-modal-title">Iniciar Sesión</h3>
+      <button type="button" data-close-modal="modal-auth" class="text-slate-400 hover:text-white p-1.5" aria-label="Cerrar">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
     </div>
 
     <div class="space-y-3">
       <div class="space-y-1">
-        <label for="auth-email" class="text-[10px] font-bold text-slate-400 uppercase">Correo Electrónico</label>
+        <label for="auth-email" class="text-[10px] font-bold text-slate-300 uppercase">Correo Electrónico</label>
         <input type="email" id="auth-email" autocomplete="email" placeholder="tu@email.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100 font-mono">
       </div>
       <div class="space-y-1">
-        <label for="auth-password" class="text-[10px] font-bold text-slate-400 uppercase">Contraseña</label>
+        <label for="auth-password" class="text-[10px] font-bold text-slate-300 uppercase">Contraseña</label>
         <input type="password" id="auth-password" autocomplete="current-password" placeholder="••••••••" minlength="6" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100 font-mono">
       </div>
       <p id="auth-error" class="hidden text-[11px] text-rose-400 font-medium" role="alert"></p>
@@ -340,58 +398,82 @@
       <button type="button" id="btn-auth-submit" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-all shadow-md">
         Ingresar
       </button>
-      <button type="button" id="btn-auth-toggle" class="w-full py-2 rounded-xl text-xs text-slate-400 hover:text-cyan-300">
-        ¿No tienes cuenta? Regístrate gratis
+      <button type="button" id="btn-auth-toggle" class="w-full py-2 rounded-xl text-xs text-slate-300 hover:text-cyan-300">
+        ¿No tenés cuenta? Registrate gratis
       </button>
     </div>
   </div>
 </div>
 
 <!-- MODAL SAVE PROFILE -->
-<div id="modal-save-profile" class="modal fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4" role="dialog" aria-modal="true">
+<div id="modal-save-profile" class="modal fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="save-modal-title">
   <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-    <h3 class="text-sm font-bold text-white">Archivar / Completar Perfil</h3>
+    <h3 id="save-modal-title" class="text-sm font-bold text-white">Archivar / Completar Perfil</h3>
     <div class="grid grid-cols-2 gap-3">
       <div class="space-y-1">
-        <label for="modal-phone" class="text-[10px] font-bold text-slate-400 uppercase">Teléfono Cliente</label>
+        <label for="modal-phone" class="text-[10px] font-bold text-slate-300 uppercase">Teléfono Cliente</label>
         <input type="tel" id="modal-phone" autocomplete="off" placeholder="Ej: +54 9 351…" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100 font-mono">
       </div>
       <div class="space-y-1">
-        <label for="modal-startDate" class="text-[10px] font-bold text-slate-400 uppercase">Fecha de Inicio</label>
+        <label for="modal-startDate" class="text-[10px] font-bold text-slate-300 uppercase">Fecha de Inicio</label>
         <input type="date" id="modal-startDate" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100">
       </div>
     </div>
     <div class="space-y-1">
-      <label for="modal-notes" class="text-[10px] font-bold text-slate-400 uppercase">Notas / Bitácora</label>
+      <label for="modal-notes" class="text-[10px] font-bold text-slate-300 uppercase">Notas / Bitácora</label>
       <textarea id="modal-notes" rows="3" placeholder="Comentarios sobre insumos o requerimientos especiales…" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100 resize-none"></textarea>
     </div>
     <div class="flex justify-end space-x-2">
-      <button type="button" data-close-modal="modal-save-profile" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancelar</button>
+      <button type="button" data-close-modal="modal-save-profile" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800">Cancelar</button>
       <button type="button" id="btn-confirm-save" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 text-white">Confirmar Guardado</button>
     </div>
   </div>
 </div>
 
 <!-- MODAL CONFIRM DELETE -->
-<div id="modal-confirm-delete" class="modal fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4" role="dialog" aria-modal="true">
+<div id="modal-confirm-delete" class="modal fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
   <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
-    <h3 class="text-sm font-bold text-rose-400">¿Eliminar presupuesto?</h3>
+    <h3 id="delete-modal-title" class="text-sm font-bold text-rose-400">¿Eliminar presupuesto?</h3>
     <p class="text-xs text-slate-300">Esta acción quitará el presupuesto del registro. ¿Querés continuar?</p>
     <div class="flex justify-end space-x-2">
-      <button type="button" data-close-modal="modal-confirm-delete" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancelar</button>
+      <button type="button" data-close-modal="modal-confirm-delete" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800">Cancelar</button>
       <button type="button" id="btn-confirm-delete" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white">Eliminar</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL CUSTOM RATE -->
-<div id="modal-custom-rate" class="modal fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4" role="dialog" aria-modal="true">
+<!-- MODAL CONFIRM LOGOUT -->
+<div id="modal-confirm-logout" class="modal fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title">
   <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
-    <h3 class="text-sm font-bold text-white">Tarifa Personalizada</h3>
-    <p class="text-xs text-slate-400">Ingresá el valor de tu hora de trabajo en USD:</p>
+    <h3 id="logout-modal-title" class="text-sm font-bold text-white">¿Cerrar sesión?</h3>
+    <p class="text-xs text-slate-300">Los presupuestos guardados en la nube seguirán disponibles cuando vuelvas a iniciar sesión.</p>
+    <div class="flex justify-end space-x-2">
+      <button type="button" data-close-modal="modal-confirm-logout" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800">Cancelar</button>
+      <button type="button" id="btn-confirm-logout" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white">Cerrar Sesión</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRM CLEAR AFTER EXPORT -->
+<div id="modal-confirm-clear-export" class="modal fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="clear-export-modal-title">
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+    <h3 id="clear-export-modal-title" class="text-sm font-bold text-emerald-400">Excel Descargado</h3>
+    <p id="clear-export-modal-msg" class="text-xs text-slate-300">El archivo se descargó correctamente. ¿Querés vaciar el historial guardado localmente en este navegador?</p>
+    <div class="flex justify-end space-x-2">
+      <button type="button" data-close-modal="modal-confirm-clear-export" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800">Conservar Historial</button>
+      <button type="button" id="btn-confirm-clear-export" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white">Vaciar Historial</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CUSTOM RATE -->
+<div id="modal-custom-rate" class="modal fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="custom-rate-modal-title">
+  <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+    <h3 id="custom-rate-modal-title" class="text-sm font-bold text-white">Tarifa Personalizada</h3>
+    <label for="custom-rate-input" class="block text-xs text-slate-300">Ingresá el valor de tu hora de trabajo en USD:</label>
     <input type="number" id="custom-rate-input" placeholder="Ej: 12" min="1" step="0.5" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100 font-mono">
     <div class="flex justify-end space-x-2">
-      <button type="button" data-close-modal="modal-custom-rate" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancelar</button>
+      <button type="button" data-close-modal="modal-custom-rate" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800">Cancelar</button>
       <button type="button" id="btn-confirm-custom-rate" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-600 text-white">Aceptar</button>
     </div>
   </div>
@@ -418,11 +500,13 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const CONFIG = {
   STORAGE_KEY: 'presupuestos_db',
   DOLLAR_CACHE_KEY: 'dolar_blue_cache_v1',
-  DOLLAR_CACHE_TTL: 60 * 60 * 1000, // 1 hora de caché para ahorrar peticiones a la API
+  DOLLAR_CACHE_TTL: 60 * 60 * 1000, // 1 hora
   DOLLAR_FALLBACK_DEFAULT: 1300,
   DOLLAR_API: 'https://dolarapi.com/v1/dolares/blue',
+  DOLLAR_TIMEOUT_MS: 5000,
   DOLLAR_RETRIES: 3,
   DOLLAR_RETRY_DELAY: 800,
+  XLSX_CDN: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
   SEARCH_DEBOUNCE: 120,
   MIN_PWD_LEN: 6,
 };
@@ -433,13 +517,23 @@ const _supabase = (SUPABASE_URL.startsWith('http') && !SUPABASE_URL.includes('tu
     })
   : null;
 
-let dollarRate = 0;
+const getDollarFallback = () => {
+  try {
+    const cached = JSON.parse(localStorage.getItem(CONFIG.DOLLAR_CACHE_KEY));
+    if (cached && Number.isFinite(cached.value) && cached.value > 0) return cached.value;
+    const v = parseFloat(localStorage.getItem('dollarFallback'));
+    return Number.isFinite(v) && v > 0 ? v : CONFIG.DOLLAR_FALLBACK_DEFAULT;
+  } catch { return CONFIG.DOLLAR_FALLBACK_DEFAULT; }
+};
+
+let dollarRate = getDollarFallback();
 let editingId = null;
 let pendingDeleteId = null;
 let currentUser = null;
 let userQuotes = [];
 let isSignUpMode = false;
 let lastFocusedBeforeModal = null;
+let xlsxLoadPromise = null;
 
 let difficultyDD = null;
 let marginDD = null;
@@ -449,19 +543,19 @@ const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 const dom = {
-  client:       $('client'),
-  jobDetail:    $('jobDetail'),
-  difficulty:   $('difficulty'),
+  client:         $('client'),
+  jobDetail:      $('jobDetail'),
+  difficulty:     $('difficulty'),
   estimatedHours: $('estimatedHours'),
-  materialCost: $('materialCost'),
-  margin:       $('margin'),
-  hourlyRate:   $('hourlyRate'),
+  materialCost:   $('materialCost'),
+  margin:         $('margin'),
+  hourlyRate:     $('hourlyRate'),
   currentRateBadge: $('current-rate-badge'),
-  searchFilter: $('search-filter'),
-  sortOrder:    $('sort-order'),
-  history:      $('history-container'),
-  recordsCount: $('records-count'),
-  datalist:     $('clients-autocomplete'),
+  searchFilter:   $('search-filter'),
+  sortOrder:      $('sort-order'),
+  history:        $('history-container'),
+  recordsCount:   $('records-count'),
+  datalist:       $('clients-autocomplete'),
   results: {
     labor:     $('res-labor'),
     materials: $('res-materials'),
@@ -487,8 +581,6 @@ const dom = {
   authError:       $('auth-error'),
 };
 
-const escapeHTML = (str) => String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
-
 const formatARS = (amount) => 'ARS $' + Math.round(Number(amount) || 0).toLocaleString('es-AR');
 
 const debounce = (fn, wait) => {
@@ -505,12 +597,24 @@ const getSortKey = (q) => {
   return 0;
 };
 
-const getDollarFallback = () => {
-  try {
-    const v = parseFloat(localStorage.getItem('dollarFallback')); // Usamos fallback viejo si existe
-    return Number.isFinite(v) && v > 0 ? v : CONFIG.DOLLAR_FALLBACK_DEFAULT;
-  } catch { return CONFIG.DOLLAR_FALLBACK_DEFAULT; }
-};
+function loadXlsxLibrary() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (xlsxLoadPromise) return xlsxLoadPromise;
+
+  xlsxLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = CONFIG.XLSX_CDN;
+    script.async = true;
+    script.onload = () => resolve(window.XLSX);
+    script.onerror = () => {
+      xlsxLoadPromise = null;
+      reject(new Error('No se pudo cargar la librería de exportación Excel. Verificá tu conexión.'));
+    };
+    document.head.appendChild(script);
+  });
+
+  return xlsxLoadPromise;
+}
 
 function openModal(id) {
   const el = document.getElementById(id);
@@ -533,10 +637,17 @@ function closeModal(id) {
 
 function closeAllModals() {
   $$('.modal.modal-open').forEach(m => m.classList.remove('modal-open'));
+  if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+    lastFocusedBeforeModal.focus();
+    lastFocusedBeforeModal = null;
+  }
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeAllModals();
+  if (e.key === 'Escape') {
+    closeAllModals();
+    closeAllCustomMenus(true);
+  }
 });
 
 document.addEventListener('click', (e) => {
@@ -546,7 +657,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   const modal = e.target.closest('.modal');
-  if (modal && e.target === modal) modal.classList.remove('modal-open');
+  if (modal && e.target === modal) closeModal(modal.id);
 });
 
 function showAlertModal(title, message) {
@@ -573,14 +684,19 @@ document.addEventListener('keydown', (e) => {
 });
 
 // =========================================================
-// DESPLEGABLES PERSONALIZADOS
+// DESPLEGABLES PERSONALIZADOS (ARIA + TECLADO)
 // =========================================================
-function closeAllCustomMenus() {
-  document.querySelectorAll('[id^="dd-"][id$="-menu"]').forEach(m => m.classList.add('hidden'));
+function closeAllCustomMenus(returnFocus = false) {
+  let focusTarget = null;
   document.querySelectorAll('[id^="dd-"][id$="-btn"]').forEach(b => {
+    if (returnFocus && b.getAttribute('aria-expanded') === 'true') {
+      focusTarget = b;
+    }
     b.setAttribute('aria-expanded', 'false');
     b.querySelector('svg')?.classList.remove('rotate-180');
   });
+  document.querySelectorAll('[id^="dd-"][id$="-menu"]').forEach(m => m.classList.add('hidden'));
+  if (focusTarget) focusTarget.focus();
 }
 
 function setupCustomDropdown({ selectId, btnId, menuId, labelId, activeClass, idleClass }) {
@@ -590,29 +706,46 @@ function setupCustomDropdown({ selectId, btnId, menuId, labelId, activeClass, id
   const label  = $(labelId);
   if (!select || !btn || !menu || !label) return null;
 
-  const options = menu.querySelectorAll('[data-dd-opt]');
+  const options = Array.from(menu.querySelectorAll('[data-dd-opt]'));
 
   const sync = () => {
     const currentVal = select.value;
     const currentOption = Array.from(select.options).find(o => o.value === currentVal);
     if (currentOption) label.textContent = currentOption.textContent.trim();
     options.forEach(opt => {
-      opt.className = opt.dataset.value === currentVal ? activeClass : idleClass;
+      const selected = opt.dataset.value === currentVal;
+      opt.className = selected ? activeClass : idleClass;
+      opt.setAttribute('aria-selected', String(selected));
     });
+  };
+
+  const openMenu = (focusSelected = false) => {
+    closeAllCustomMenus(false);
+    menu.classList.remove('hidden');
+    btn.setAttribute('aria-expanded', 'true');
+    btn.querySelector('svg')?.classList.add('rotate-180');
+    if (focusSelected) {
+      const currentOpt = options.find(o => o.dataset.value === select.value) || options[0];
+      currentOpt?.focus();
+    }
   };
 
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     const isOpen = !menu.classList.contains('hidden');
-    closeAllCustomMenus();
-    if (!isOpen) {
-      menu.classList.remove('hidden');
-      btn.setAttribute('aria-expanded', 'true');
-      btn.querySelector('svg')?.classList.add('rotate-180');
+    if (isOpen) closeAllCustomMenus(false);
+    else openMenu(false);
+  });
+
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      e.stopPropagation();
+      openMenu(true);
     }
   });
 
-  options.forEach(opt => {
+  options.forEach((opt, idx) => {
     opt.addEventListener('click', (e) => {
       e.stopPropagation();
       if (select.value !== opt.dataset.value) {
@@ -620,7 +753,23 @@ function setupCustomDropdown({ selectId, btnId, menuId, labelId, activeClass, id
         select.dispatchEvent(new Event('change', { bubbles: true }));
       }
       sync();
-      closeAllCustomMenus();
+      closeAllCustomMenus(true);
+    });
+
+    opt.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        options[(idx + 1) % options.length].focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        options[(idx - 1 + options.length) % options.length].focus();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        options[0].focus();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        options[options.length - 1].focus();
+      }
     });
   });
 
@@ -646,7 +795,7 @@ function setupAllDropdowns() {
   });
 }
 
-document.addEventListener('click', closeAllCustomMenus);
+document.addEventListener('click', () => closeAllCustomMenus(false));
 
 async function initAuthSession() {
   if (!_supabase) return;
@@ -675,11 +824,9 @@ function updateSessionState(session) {
   }
 }
 
-// CORRECCIÓN: Caché del Dólar Blue para evitar llamadas API excesivas
 async function fetchDollar(attempt = 1) {
   const { price, status, dot } = dom.dollar;
 
-  // Verificamos si existe en caché y si no está expirado
   try {
     const cached = JSON.parse(localStorage.getItem(CONFIG.DOLLAR_CACHE_KEY));
     if (cached && cached.timestamp && (Date.now() - cached.timestamp < CONFIG.DOLLAR_CACHE_TTL)) {
@@ -691,23 +838,29 @@ async function fetchDollar(attempt = 1) {
       renderHistory();
       return;
     }
-  } catch(e) { console.warn('Error leyendo caché del dólar', e); }
+  } catch (e) {
+    console.warn('Error leyendo caché del dólar', e);
+  }
 
   try {
-    const res = await fetch(CONFIG.DOLLAR_API, { cache: 'no-store' });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CONFIG.DOLLAR_TIMEOUT_MS);
+    const res = await fetch(CONFIG.DOLLAR_API, { cache: 'no-store', signal: controller.signal });
+    clearTimeout(timer);
+
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const venta = Number(data?.venta);
     if (!Number.isFinite(venta) || venta <= 0) throw new Error('Precio inválido');
-    
+
     dollarRate = venta;
     price.textContent = formatARS(dollarRate);
     status.textContent = 'Dólar Blue en tiempo real';
     dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
 
-    // Guardamos en caché
-    localStorage.setItem(CONFIG.DOLLAR_CACHE_KEY, JSON.stringify({ value: dollarRate, timestamp: Date.now() }));
-    
+    try {
+      localStorage.setItem(CONFIG.DOLLAR_CACHE_KEY, JSON.stringify({ value: dollarRate, timestamp: Date.now() }));
+    } catch {}
   } catch (err) {
     if (attempt < CONFIG.DOLLAR_RETRIES) {
       await sleep(CONFIG.DOLLAR_RETRY_DELAY * attempt);
@@ -723,18 +876,18 @@ async function fetchDollar(attempt = 1) {
 }
 
 function calculate() {
-  if (dollarRate === 0) return null;
-  const hours            = parseFloat(dom.estimatedHours.value) || 0;
-  const hourlyRateUSD    = parseFloat(dom.hourlyRate.value) || 0;
-  const materialCostARS  = parseFloat(dom.materialCost.value) || 0;
-  const marginPercent    = parseFloat(dom.margin.value) || 0;
+  const rate = dollarRate > 0 ? dollarRate : getDollarFallback();
+  const hours           = Math.max(0, parseFloat(dom.estimatedHours.value) || 0);
+  const hourlyRateUSD   = Math.max(0, parseFloat(dom.hourlyRate.value) || 0);
+  const materialCostARS = Math.max(0, parseFloat(dom.materialCost.value) || 0);
+  const marginPercent   = Math.max(0, parseFloat(dom.margin.value) || 0);
 
-  const laborUSD   = hours * hourlyRateUSD;
-  const laborARS   = laborUSD * dollarRate;
-  const subtotal   = laborARS + materialCostARS;
-  const marginARS  = subtotal * (marginPercent / 100);
-  const totalARS   = subtotal + marginARS;
-  const totalUSD   = totalARS / dollarRate;
+  const laborUSD  = hours * hourlyRateUSD;
+  const laborARS  = laborUSD * rate;
+  const subtotal  = laborARS + materialCostARS;
+  const marginARS = subtotal * (marginPercent / 100);
+  const totalARS  = subtotal + marginARS;
+  const totalUSD  = rate > 0 ? totalARS / rate : 0;
 
   dom.results.labor.textContent     = formatARS(laborARS);
   dom.results.materials.textContent = formatARS(materialCostARS);
@@ -744,7 +897,7 @@ function calculate() {
 
   dom.currentRateBadge.textContent = `USD $${hourlyRateUSD}/h`;
 
-  return { hours, laborARS, laborUSD, materialCostARS, marginARS, marginPercent, totalARS, totalUSD, hourlyRateUSD };
+  return { hours, laborARS, laborUSD, materialCostARS, marginARS, marginPercent, totalARS, totalUSD, hourlyRateUSD, dollarRateUsed: rate };
 }
 
 function getLocalQuotes() {
@@ -772,8 +925,12 @@ $('btn-login-modal').addEventListener('click', () => {
   openModal('modal-auth');
 });
 
-$('btn-logout').addEventListener('click', async () => {
-  if (!confirm('¿Cerrar sesión? Los presupuestos guardados en la nube seguirán disponibles al volver a entrar.')) return;
+$('btn-logout').addEventListener('click', () => {
+  openModal('modal-confirm-logout');
+});
+
+$('btn-confirm-logout').addEventListener('click', async () => {
+  closeModal('modal-confirm-logout');
   if (_supabase) await _supabase.auth.signOut();
   currentUser = null;
   userQuotes = [];
@@ -799,7 +956,7 @@ $('btn-confirm-custom-rate').addEventListener('click', () => {
   }
   dom.hourlyRate.value = val;
   const customOpt = dom.difficulty.querySelector('option[value="custom"]');
-  customOpt.textContent = `Personalizada ($${val} USD/hs)`;
+  if (customOpt) customOpt.textContent = `Personalizada ($${val} USD/hs)`;
   if (difficultyDD) difficultyDD.sync();
   closeModal('modal-custom-rate');
   calculate();
@@ -840,13 +997,14 @@ $('btn-confirm-save').addEventListener('click', async () => {
 
     if (_supabase && currentUser) {
       const payload = {
+        user_id: currentUser.id,
         client, job_detail: jobDetail, phone, start_date: startDate, notes,
         difficulty: dom.difficulty.value,
         totals: calc,
         saved_at: new Date().toLocaleDateString('es-AR'),
       };
       const { error } = editingId
-        ? await _supabase.from('presupuestos').update(payload).eq('id', editingId)
+        ? await _supabase.from('presupuestos').update(payload).eq('id', editingId).eq('user_id', currentUser.id)
         : await _supabase.from('presupuestos').insert([payload]);
       if (error) throw error;
       await fetchUserQuotes();
@@ -895,7 +1053,7 @@ function renderHistory() {
   dom.recordsCount.textContent = `${allQuotes.length} registro${allQuotes.length === 1 ? '' : 's'}`;
 
   if (!allQuotes.length) {
-    dom.history.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center italic">No hay presupuestos guardados aún.</p>';
+    dom.history.innerHTML = '<p class="text-xs text-slate-400 py-6 text-center italic">No hay presupuestos guardados aún.</p>';
     return;
   }
 
@@ -918,66 +1076,67 @@ function renderHistory() {
   }
 
   if (!filtered.length) {
-    dom.history.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center italic">No se encontraron coincidencias.</p>';
+    dom.history.innerHTML = '<p class="text-xs text-slate-400 py-6 text-center italic">No se encontraron coincidencias.</p>';
     return;
   }
 
   const frag = document.createDocumentFragment();
 
   filtered.forEach(q => {
+    const clientName = q.client || 'Sin cliente';
     const row = document.createElement('div');
-    row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500/50 transition-colors cursor-pointer group';
+    row.className = 'flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500/50 transition-colors group';
     row.dataset.id = String(q.id);
-    row.setAttribute('role', 'button');
-    row.setAttribute('tabindex', '0');
 
-    const info = document.createElement('div');
-    info.className = 'min-w-0 pr-2';
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.dataset.action = 'edit';
+    loadBtn.className = 'flex-1 text-left min-w-0 pr-1 cursor-pointer';
+    loadBtn.setAttribute('aria-label', `Cargar presupuesto de ${clientName}`);
 
     const strong = document.createElement('strong');
     strong.className = 'text-xs font-bold text-slate-200 block truncate group-hover:text-cyan-300';
-    strong.textContent = q.client || 'Sin cliente';
+    strong.textContent = clientName;
 
     const sub = document.createElement('span');
-    sub.className = 'text-[11px] text-slate-500 block truncate';
+    sub.className = 'text-[11px] text-slate-400 block truncate';
     sub.textContent = `${q.jobDetail || q.job_detail || 'Sin detalle'} • ${q.savedAt || q.saved_at || ''}`;
 
-    info.append(strong, sub);
+    loadBtn.append(strong, sub);
 
     const actions = document.createElement('div');
-    actions.className = 'flex items-center space-x-3 flex-shrink-0';
+    actions.className = 'flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0';
 
     const amount = document.createElement('span');
-    amount.className = 'text-xs font-mono font-bold text-emerald-400';
+    amount.className = 'text-xs font-mono font-bold text-emerald-400 mr-1';
     amount.textContent = formatARS(q.totals?.totalARS || 0);
 
-    // CORRECCIÓN UX: Botón de Duplicar
     const btnDup = document.createElement('button');
     btnDup.type = 'button';
-    btnDup.className = 'p-1.5 text-slate-400 hover:text-emerald-400 text-xs';
+    btnDup.className = 'p-2 min-w-[32px] min-h-[32px] flex items-center justify-center text-slate-300 hover:text-emerald-400 text-xs rounded-lg hover:bg-slate-900 transition-colors cursor-pointer';
     btnDup.title = 'Duplicar Presupuesto';
-    btnDup.setAttribute('aria-label', 'Duplicar presupuesto');
+    btnDup.setAttribute('aria-label', `Duplicar presupuesto de ${clientName}`);
     btnDup.dataset.action = 'duplicate';
     btnDup.innerHTML = '<i class="fa-solid fa-copy" aria-hidden="true"></i>';
 
     const btnEdit = document.createElement('button');
     btnEdit.type = 'button';
-    btnEdit.className = 'p-1.5 text-slate-400 hover:text-cyan-400 text-xs';
+    btnEdit.className = 'p-2 min-w-[32px] min-h-[32px] flex items-center justify-center text-slate-300 hover:text-cyan-400 text-xs rounded-lg hover:bg-slate-900 transition-colors cursor-pointer';
     btnEdit.title = 'Editar / Cargar';
-    btnEdit.setAttribute('aria-label', 'Editar presupuesto');
+    btnEdit.setAttribute('aria-label', `Editar presupuesto de ${clientName}`);
     btnEdit.dataset.action = 'edit';
     btnEdit.innerHTML = '<i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>';
 
     const btnDel = document.createElement('button');
     btnDel.type = 'button';
-    btnDel.className = 'p-1.5 text-slate-400 hover:text-rose-400 text-xs';
+    btnDel.className = 'p-2 min-w-[32px] min-h-[32px] flex items-center justify-center text-slate-300 hover:text-rose-400 text-xs rounded-lg hover:bg-slate-900 transition-colors cursor-pointer';
     btnDel.title = 'Eliminar';
-    btnDel.setAttribute('aria-label', 'Eliminar presupuesto');
+    btnDel.setAttribute('aria-label', `Eliminar presupuesto de ${clientName}`);
     btnDel.dataset.action = 'delete';
     btnDel.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
 
     actions.append(amount, btnDup, btnEdit, btnDel);
-    row.append(info, actions);
+    row.append(loadBtn, actions);
     frag.appendChild(row);
   });
 
@@ -987,51 +1146,41 @@ function renderHistory() {
 dom.history.addEventListener('click', (e) => {
   const actionBtn = e.target.closest('[data-action]');
   const row = e.target.closest('[data-id]');
-  if (!row) return;
+  if (!row || !actionBtn) return;
   const id = row.dataset.id;
-  if (actionBtn) {
-    e.stopPropagation();
-    if (actionBtn.dataset.action === 'edit') loadQuoteIntoForm(id);
-    else if (actionBtn.dataset.action === 'duplicate') duplicateQuote(id); // Evento para duplicar
-    else if (actionBtn.dataset.action === 'delete') {
-      pendingDeleteId = id;
-      openModal('modal-confirm-delete');
-    }
-    return;
+  const action = actionBtn.dataset.action;
+
+  if (action === 'edit') loadQuoteIntoForm(id);
+  else if (action === 'duplicate') duplicateQuote(id);
+  else if (action === 'delete') {
+    pendingDeleteId = id;
+    openModal('modal-confirm-delete');
   }
-  loadQuoteIntoForm(id);
 });
 
-dom.history.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' && e.key !== ' ') return;
-  const row = e.target.closest('[data-id]');
-  if (!row || e.target !== row) return;
-  e.preventDefault();
-  loadQuoteIntoForm(row.dataset.id);
-});
-
-// Función para Duplicar
 function duplicateQuote(id) {
   const quotes = (_supabase && currentUser) ? userQuotes : getLocalQuotes();
   const q = quotes.find(item => String(item.id) === String(id));
   if (!q) return;
 
-  editingId = null; // Crucial: Setear como null para que se guarde como nuevo
+  editingId = null;
   dom.client.value = (q.client || '') + ' (Copia)';
   dom.jobDetail.value = q.jobDetail || q.job_detail || '';
   dom.estimatedHours.value = q.totals?.hours || '';
   dom.materialCost.value = q.totals?.materialCostARS || '';
 
-  if (q.difficulty === 'custom' && q.totals?.hourlyRateUSD) {
-    const customOpt = dom.difficulty.querySelector('option[value="custom"]');
-    if (customOpt) customOpt.textContent = `Personalizada ($${q.totals.hourlyRateUSD} USD/hs)`;
+  const customOpt = dom.difficulty.querySelector('option[value="custom"]');
+  if (customOpt) {
+    customOpt.textContent = (q.difficulty === 'custom' && q.totals?.hourlyRateUSD)
+      ? `Personalizada ($${q.totals.hourlyRateUSD} USD/hs)`
+      : 'Personalizada…';
   }
   dom.difficulty.value = q.difficulty || '10';
   dom.hourlyRate.value = q.totals?.hourlyRateUSD || '10';
-  dom.margin.value = q.totals?.marginPercent ?? '15';
+  dom.margin.value = String(q.totals?.marginPercent ?? '15');
 
   $('modal-phone').value = q.phone || '';
-  $('modal-startDate').value = new Date().toISOString().split('T')[0]; // Fecha actual para la copia
+  $('modal-startDate').value = new Date().toISOString().split('T')[0];
   $('modal-notes').value = q.notes || '';
 
   if (difficultyDD) difficultyDD.sync();
@@ -1042,7 +1191,7 @@ function duplicateQuote(id) {
 
   calculate();
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  showAlertModal('Presupuesto Duplicado', 'Se han cargado los datos. Haz clic en "Guardar Presupuesto" cuando termines de ajustar los valores.');
+  showAlertModal('Presupuesto Duplicado', 'Se cargaron los datos. Hacé clic en "Guardar Presupuesto" cuando termines de ajustar los valores.');
 }
 
 function loadQuoteIntoForm(id) {
@@ -1056,13 +1205,15 @@ function loadQuoteIntoForm(id) {
   dom.estimatedHours.value = q.totals?.hours || '';
   dom.materialCost.value = q.totals?.materialCostARS || '';
 
-  if (q.difficulty === 'custom' && q.totals?.hourlyRateUSD) {
-    const customOpt = dom.difficulty.querySelector('option[value="custom"]');
-    if (customOpt) customOpt.textContent = `Personalizada ($${q.totals.hourlyRateUSD} USD/hs)`;
+  const customOpt = dom.difficulty.querySelector('option[value="custom"]');
+  if (customOpt) {
+    customOpt.textContent = (q.difficulty === 'custom' && q.totals?.hourlyRateUSD)
+      ? `Personalizada ($${q.totals.hourlyRateUSD} USD/hs)`
+      : 'Personalizada…';
   }
   dom.difficulty.value = q.difficulty || '10';
   dom.hourlyRate.value = q.totals?.hourlyRateUSD || '10';
-  dom.margin.value = q.totals?.marginPercent ?? '15';
+  dom.margin.value = String(q.totals?.marginPercent ?? '15');
 
   $('modal-phone').value = q.phone || '';
   $('modal-startDate').value = q.startDate || q.start_date || '';
@@ -1084,9 +1235,18 @@ function resetForm() {
   dom.jobDetail.value = '';
   dom.estimatedHours.value = '';
   dom.materialCost.value = '';
+
+  const customOpt = dom.difficulty.querySelector('option[value="custom"]');
+  if (customOpt) customOpt.textContent = 'Personalizada…';
+
   dom.difficulty.value = '10';
   dom.hourlyRate.value = '10';
   dom.margin.value = '15';
+
+  $('modal-phone').value = '';
+  $('modal-startDate').value = '';
+  $('modal-notes').value = '';
+
   dom.btnSaveTrigger.querySelector('span').textContent = 'Guardar Presupuesto';
   dom.btnCancelEdit.classList.add('hidden');
 
@@ -1102,7 +1262,11 @@ $('btn-confirm-delete').addEventListener('click', async () => {
   if (pendingDeleteId === null) return;
   try {
     if (_supabase && currentUser) {
-      const { error } = await _supabase.from('presupuestos').delete().eq('id', pendingDeleteId);
+      const { error } = await _supabase
+        .from('presupuestos')
+        .delete()
+        .eq('id', pendingDeleteId)
+        .eq('user_id', currentUser.id);
       if (error) throw error;
       await fetchUserQuotes();
     } else {
@@ -1122,6 +1286,13 @@ $('btn-confirm-delete').addEventListener('click', async () => {
 dom.searchFilter.addEventListener('input', debounce(renderHistory, CONFIG.SEARCH_DEBOUNCE));
 dom.sortOrder.addEventListener('change', renderHistory);
 
+$('btn-confirm-clear-export').addEventListener('click', () => {
+  try { localStorage.removeItem(CONFIG.STORAGE_KEY); } catch {}
+  resetForm();
+  renderHistory();
+  closeModal('modal-confirm-clear-export');
+});
+
 dom.btnExport.addEventListener('click', async () => {
   const quotes = (_supabase && currentUser) ? userQuotes : getLocalQuotes();
   if (!quotes.length) {
@@ -1129,57 +1300,81 @@ dom.btnExport.addEventListener('click', async () => {
     return;
   }
 
+  dom.btnExport.classList.add('btn-loading');
+  dom.btnExport.disabled = true;
+
   try {
-    const headers = ['CLIENTE','DETALLE DEL TRABAJO','FECHA','HORAS','TARIFA USD/h','INSUMOS (ARS)','MARGEN (%)','TOTAL (ARS)','TOTAL (USD)','NOTAS'];
-    const rows = quotes.map(q => [
-      q.client || '',
-      q.jobDetail || q.job_detail || '',
-      q.savedAt || q.saved_at || '',
-      Number(q.totals?.hours) || 0,
-      Number(q.totals?.hourlyRateUSD) || 0,
-      Number(q.totals?.materialCostARS) || 0,
-      `${q.totals?.marginPercent || 0}%`,
-      Number(q.totals?.totalARS) || 0,
-      Number(q.totals?.totalUSD) || 0,
-      q.notes || '',
-    ]);
+    const XLSXLib = await loadXlsxLibrary();
 
-    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-    ws['!cols'] = [{wch:20},{wch:32},{wch:12},{wch:8},{wch:12},{wch:15},{wch:12},{wch:15},{wch:12},{wch:28}];
+    const headers = [
+      'CLIENTE', 'TELÉFONO', 'DETALLE DEL TRABAJO', 'FECHA',
+      'HORAS', 'TARIFA USD/h', 'COTIZACIÓN USD',
+      'INSUMOS (ARS)', 'MARGEN (%)', 'TOTAL (ARS)', 'TOTAL (USD)', 'NOTAS'
+    ];
 
-    const range = XLSX.utils.decode_range(ws['!ref']);
+    const rows = quotes.map(q => {
+      const totalARS = Number(q.totals?.totalARS) || 0;
+      const totalUSD = Number(q.totals?.totalUSD) || 0;
+      const usedRate = Number(q.totals?.dollarRateUsed) || (totalUSD > 0 ? Math.round(totalARS / totalUSD) : dollarRate);
+      return [
+        q.client || '',
+        q.phone || '',
+        q.jobDetail || q.job_detail || '',
+        q.savedAt || q.saved_at || '',
+        Number(q.totals?.hours) || 0,
+        Number(q.totals?.hourlyRateUSD) || 0,
+        Number(usedRate) || 0,
+        Number(q.totals?.materialCostARS) || 0,
+        `${q.totals?.marginPercent || 0}%`,
+        totalARS,
+        totalUSD,
+        q.notes || '',
+      ];
+    });
+
+    const ws = XLSXLib.utils.aoa_to_sheet([headers, ...rows]);
+    ws['!cols'] = [
+      { wch: 20 }, { wch: 16 }, { wch: 30 }, { wch: 12 },
+      { wch: 8 },  { wch: 12 }, { wch: 15 },
+      { wch: 15 }, { wch: 12 }, { wch: 15 }, { wch: 12 }, { wch: 28 }
+    ];
+
+    const range = XLSXLib.utils.decode_range(ws['!ref']);
     for (let R = 1; R <= range.e.r; R++) {
-      for (const C of [7, 8]) {
-        const addr = XLSX.utils.encode_cell({ r: R, c: C });
+      for (const C of [5, 6, 7, 9, 10]) {
+        const addr = XLSXLib.utils.encode_cell({ r: R, c: C });
         if (ws[addr] && typeof ws[addr].v === 'number') {
           ws[addr].z = '"$"#,##0.00';
         }
       }
     }
 
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Presupuestos');
+    const wb = XLSXLib.utils.book_new();
+    XLSXLib.utils.book_append_sheet(wb, ws, 'Presupuestos');
 
     const filename = `presupuestos_${new Date().toISOString().split('T')[0]}.xlsx`;
-    XLSX.writeFile(wb, filename);
+    XLSXLib.writeFile(wb, filename);
 
-    if (!_supabase || !currentUser) {
-      try { localStorage.removeItem(CONFIG.STORAGE_KEY); } catch {}
+    if (_supabase && currentUser) {
+      showAlertModal('Exportación Exitosa', `Se descargó "${filename}". Tus presupuestos en la nube se mantienen guardados.`);
+    } else {
+      $('clear-export-modal-msg').textContent = `Se descargó "${filename}". ¿Querés vaciar el historial guardado localmente en este navegador?`;
+      openModal('modal-confirm-clear-export');
     }
-    resetForm();
-    renderHistory();
-    showAlertModal('Éxito', `Se descargó "${filename}" y se limpió el historial local.`);
   } catch (err) {
     console.error('[export]', err);
     showAlertModal('Error al exportar', err.message || 'Intentá de nuevo.');
+  } finally {
+    dom.btnExport.classList.remove('btn-loading');
+    dom.btnExport.disabled = false;
   }
 });
 
 $('btn-auth-toggle').addEventListener('click', () => {
   isSignUpMode = !isSignUpMode;
-  $('auth-modal-title').textContent = isSignUpMode ? '🔑 Crear Cuenta' : '🔑 Iniciar Sesión';
+  $('auth-modal-title').textContent = isSignUpMode ? 'Crear Cuenta' : 'Iniciar Sesión';
   $('btn-auth-submit').textContent = isSignUpMode ? 'Registrarme' : 'Ingresar';
-  $('btn-auth-toggle').textContent = isSignUpMode ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Regístrate gratis';
+  $('btn-auth-toggle').textContent = isSignUpMode ? '¿Ya tenés cuenta? Iniciá sesión' : '¿No tenés cuenta? Registrate gratis';
   dom.authError.classList.add('hidden');
 });
 
@@ -1210,9 +1405,9 @@ $('btn-auth-submit').addEventListener('click', async () => {
       if (error) return showAuthError(error.message);
       showAlertModal('Éxito', 'Cuenta creada. Revisá tu correo para confirmar (si tu proyecto lo requiere) y luego iniciá sesión.');
       isSignUpMode = false;
-      $('auth-modal-title').textContent = '🔑 Iniciar Sesión';
+      $('auth-modal-title').textContent = 'Iniciar Sesión';
       $('btn-auth-submit').textContent = 'Ingresar';
-      $('btn-auth-toggle').textContent = '¿No tienes cuenta? Regístrate gratis';
+      $('btn-auth-toggle').textContent = '¿No tenés cuenta? Registrate gratis';
     } else {
       const { error, data } = await _supabase.auth.signInWithPassword({ email, password });
       if (error) return showAuthError(error.message);
@@ -1242,6 +1437,7 @@ async function fetchUserQuotes() {
     const { data, error } = await _supabase
       .from('presupuestos')
       .select('*')
+      .eq('user_id', currentUser.id)
       .order('created_at', { ascending: false });
     if (error) throw error;
     userQuotes = data || [];
@@ -1255,6 +1451,7 @@ async function fetchUserQuotes() {
 setupAllDropdowns();
 
 document.addEventListener('DOMContentLoaded', () => {
+  calculate();
   renderHistory();
   initAuthSession();
   fetchDollar();

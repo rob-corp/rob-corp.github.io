@@ -8,6 +8,15 @@
 <title>Ley de Ohm</title>
 <link rel="icon" type="image/svg+xml" href="/iconos/ohm.svg">
 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ESQB0M5W6R');
+</script>
+
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
@@ -58,19 +67,11 @@
   .input-computed { color: #f0a070 !important; border-color: #f0a07050 !important; background-color: #f0a07005 !important; }
 </style>
 </head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-ESQB0M5W6R');
-</script><body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
 
 <header class="bg-[#0f172a] border-b border-[#334155] sticky top-0 z-50 px-4 py-3.5 sm:px-8 shadow-lg shadow-black/30">
   <div class="max-w-7xl mx-auto flex items-center justify-between">
-    <a href="/index.html" class="inline-flex items-center gap-3.5 group">
+    <a href="/index.html#calculadoras" class="inline-flex items-center gap-3.5 group">
       <div class="w-10 h-10 flex items-center justify-center bg-[#1e293b] border border-[#3b82f6]/60 rounded-xl p-1.5 transition-colors group-hover:border-[#3b82f6]">
         <img src="/iconos/ohm.svg" alt="" class="w-full h-full object-contain" aria-hidden="true" width="40" height="40">
       </div>
@@ -93,16 +94,17 @@
         </h2>
         <p class="text-sm text-slate-400 mt-1">Ingresá <strong class="text-white">2 valores cualesquiera</strong>. El sistema deducirá automáticamente los otros dos.</p>
       </div>
-      <button id="btn-clear" class="shrink-0 text-xs font-bold uppercase tracking-wider bg-[#334155] hover:bg-[#475569] text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      <button type="button" id="btn-clear" class="shrink-0 text-xs font-bold uppercase tracking-wider bg-[#334155] hover:bg-[#475569] text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         Limpiar Datos
       </button>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
 
+      <!-- Esquema Esquemático SVG -->
       <div class="flex justify-center bg-[#0f172a] rounded-2xl border border-[#334155] p-6 lg:p-10 shadow-inner">
-        <svg viewBox="-80 0 560 350" class="w-full max-w-[450px] h-auto text-[#60a5fa] glow-svg">
+        <svg viewBox="-80 0 560 350" class="w-full max-w-[450px] h-auto text-[#60a5fa] glow-svg" role="img" aria-label="Diagrama esquemático de circuito eléctrico con fuente de tensión, corriente, resistencia y potencia disipada">
           <path d="M 80,100 L 80,150" fill="none" stroke="currentColor" stroke-width="4"/>
           <path d="M 60,150 L 100,150" fill="none" stroke="currentColor" stroke-width="6"/>
           <path d="M 70,170 L 90,170" fill="none" stroke="currentColor" stroke-width="8"/>
@@ -137,128 +139,159 @@
         </svg>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        
-        <!-- V -->
-        <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-4 shadow-lg flex flex-col gap-2 transition-colors duration-300" id="card-v">
-          <label class="text-sm font-bold text-white uppercase tracking-wider flex justify-between items-center">
-            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]"></span> Voltaje (V)</span>
-            <span class="text-[10px] text-slate-500 font-mono tag-state"></span>
-          </label>
-          <div class="flex items-center gap-2 mt-1">
-            <input type="number" id="val-v" min="0" step="any" class="field-input w-full bg-[#1e293b] border border-[#334155] rounded-2xl px-3 py-2 text-white font-mono text-lg font-semibold focus:border-[#3b82f6] transition-colors" placeholder="---">
-            <div class="relative shrink-0">
-              <select id="unit-v" class="field-unit hidden">
-                <option value="0.001">mV</option>
-                <option value="1" selected>V</option>
-                <option value="1000">kV</option>
-              </select>
-              <button type="button" data-unit-btn="v" aria-haspopup="listbox" aria-expanded="false" aria-label="Unidad de voltaje"
-                      class="bg-[#334155] hover:bg-[#475569] border border-[#475569] hover:border-[#3b82f6] rounded-2xl pl-3 pr-2 py-2 text-white font-mono font-extrabold text-lg tracking-wide flex items-center gap-1.5 transition-colors cursor-pointer min-w-[88px] justify-between">
-                <span data-unit-label="v">V</span>
-                <svg class="w-3.5 h-3.5 text-slate-300 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-                </svg>
-              </button>
-              <div data-unit-menu="v" role="listbox"
-                   class="hidden absolute top-full right-0 mt-1.5 z-50 bg-[#1e293b] border border-[#475569] rounded-2xl p-1.5 shadow-2xl shadow-black/60 space-y-1 min-w-[102px]">
-                <button type="button" data-unit-opt data-value="0.001" class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">mV</button>
-                <button type="button" data-unit-opt data-value="1"     class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-bold text-white bg-[#3b82f6] rounded-xl transition-colors whitespace-nowrap shadow-sm">V</button>
-                <button type="button" data-unit-opt data-value="1000"  class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">kV</button>
+      <!-- Columna Derecha: Magnitudes y Análisis de Taller -->
+      <div class="flex flex-col gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          
+          <!-- V -->
+          <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-4 shadow-lg flex flex-col gap-2 transition-colors duration-300" id="card-v">
+            <label for="val-v" class="text-sm font-bold text-white uppercase tracking-wider flex justify-between items-center">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]"></span> Voltaje (V)</span>
+              <span class="text-[10px] text-slate-500 font-mono tag-state"></span>
+            </label>
+            <div class="flex items-center gap-2 mt-1">
+              <input type="number" id="val-v" min="0" step="any" class="field-input w-full bg-[#1e293b] border border-[#334155] rounded-2xl px-3 py-2 text-white font-mono text-lg font-semibold focus:border-[#3b82f6] transition-colors" placeholder="---">
+              <div class="relative shrink-0">
+                <select id="unit-v" class="field-unit hidden" aria-hidden="true" tabindex="-1">
+                  <option value="0.001">mV</option>
+                  <option value="1" selected>V</option>
+                  <option value="1000">kV</option>
+                </select>
+                <button type="button" data-unit-btn="v" aria-haspopup="listbox" aria-expanded="false" aria-label="Unidad de voltaje"
+                        class="bg-[#334155] hover:bg-[#475569] border border-[#475569] hover:border-[#3b82f6] rounded-2xl pl-3 pr-2 py-2 text-white font-mono font-extrabold text-lg tracking-wide flex items-center gap-1.5 transition-colors cursor-pointer min-w-[88px] justify-between">
+                  <span data-unit-label="v">V</span>
+                  <svg class="w-3.5 h-3.5 text-slate-300 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+                <div data-unit-menu="v" role="listbox" aria-label="Unidades de voltaje"
+                     class="hidden absolute top-full right-0 mt-1.5 z-50 bg-[#1e293b] border border-[#475569] rounded-2xl p-1.5 shadow-2xl shadow-black/60 space-y-1 min-w-[102px]">
+                  <button type="button" role="option" aria-selected="false" data-unit-opt data-value="0.001" class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">mV</button>
+                  <button type="button" role="option" aria-selected="true"  data-unit-opt data-value="1"     class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-bold text-white bg-[#3b82f6] rounded-xl transition-colors whitespace-nowrap shadow-sm">V</button>
+                  <button type="button" role="option" aria-selected="false" data-unit-opt data-value="1000"  class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">kV</button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- I -->
-        <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-4 shadow-lg flex flex-col gap-2 transition-colors duration-300" id="card-i">
-          <label class="text-sm font-bold text-white uppercase tracking-wider flex justify-between items-center">
-            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa]"></span> Corriente (I)</span>
-            <span class="text-[10px] text-slate-500 font-mono tag-state"></span>
-          </label>
-          <div class="flex items-center gap-2 mt-1">
-            <input type="number" id="val-i" min="0" step="any" class="field-input w-full bg-[#1e293b] border border-[#334155] rounded-2xl px-3 py-2 text-white font-mono text-lg font-semibold focus:border-[#3b82f6] transition-colors" placeholder="---">
-            <div class="relative shrink-0">
-              <select id="unit-i" class="field-unit hidden">
-                <option value="0.000001">µA</option>
-                <option value="0.001">mA</option>
-                <option value="1" selected>A</option>
-              </select>
-              <button type="button" data-unit-btn="i" aria-haspopup="listbox" aria-expanded="false" aria-label="Unidad de corriente"
-                      class="bg-[#334155] hover:bg-[#475569] border border-[#475569] hover:border-[#3b82f6] rounded-2xl pl-3 pr-2 py-2 text-white font-mono font-extrabold text-lg tracking-wide flex items-center gap-1.5 transition-colors cursor-pointer min-w-[88px] justify-between">
-                <span data-unit-label="i">A</span>
-                <svg class="w-3.5 h-3.5 text-slate-300 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-                </svg>
-              </button>
-              <div data-unit-menu="i" role="listbox"
-                   class="hidden absolute top-full right-0 mt-1.5 z-50 bg-[#1e293b] border border-[#475569] rounded-2xl p-1.5 shadow-2xl shadow-black/60 space-y-1 min-w-[102px]">
-                <button type="button" data-unit-opt data-value="0.000001" class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">µA</button>
-                <button type="button" data-unit-opt data-value="0.001"    class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">mA</button>
-                <button type="button" data-unit-opt data-value="1"        class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-bold text-white bg-[#3b82f6] rounded-xl transition-colors whitespace-nowrap shadow-sm">A</button>
+          <!-- I -->
+          <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-4 shadow-lg flex flex-col gap-2 transition-colors duration-300" id="card-i">
+            <label for="val-i" class="text-sm font-bold text-white uppercase tracking-wider flex justify-between items-center">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa]"></span> Corriente (I)</span>
+              <span class="text-[10px] text-slate-500 font-mono tag-state"></span>
+            </label>
+            <div class="flex items-center gap-2 mt-1">
+              <input type="number" id="val-i" min="0" step="any" class="field-input w-full bg-[#1e293b] border border-[#334155] rounded-2xl px-3 py-2 text-white font-mono text-lg font-semibold focus:border-[#3b82f6] transition-colors" placeholder="---">
+              <div class="relative shrink-0">
+                <select id="unit-i" class="field-unit hidden" aria-hidden="true" tabindex="-1">
+                  <option value="0.000001">µA</option>
+                  <option value="0.001">mA</option>
+                  <option value="1" selected>A</option>
+                </select>
+                <button type="button" data-unit-btn="i" aria-haspopup="listbox" aria-expanded="false" aria-label="Unidad de corriente"
+                        class="bg-[#334155] hover:bg-[#475569] border border-[#475569] hover:border-[#3b82f6] rounded-2xl pl-3 pr-2 py-2 text-white font-mono font-extrabold text-lg tracking-wide flex items-center gap-1.5 transition-colors cursor-pointer min-w-[88px] justify-between">
+                  <span data-unit-label="i">A</span>
+                  <svg class="w-3.5 h-3.5 text-slate-300 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+                <div data-unit-menu="i" role="listbox" aria-label="Unidades de corriente"
+                     class="hidden absolute top-full right-0 mt-1.5 z-50 bg-[#1e293b] border border-[#475569] rounded-2xl p-1.5 shadow-2xl shadow-black/60 space-y-1 min-w-[102px]">
+                  <button type="button" role="option" aria-selected="false" data-unit-opt data-value="0.000001" class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">µA</button>
+                  <button type="button" role="option" aria-selected="false" data-unit-opt data-value="0.001"    class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">mA</button>
+                  <button type="button" role="option" aria-selected="true"  data-unit-opt data-value="1"        class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-bold text-white bg-[#3b82f6] rounded-xl transition-colors whitespace-nowrap shadow-sm">A</button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- R -->
-        <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-4 shadow-lg flex flex-col gap-2 transition-colors duration-300" id="card-r">
-          <label class="text-sm font-bold text-white uppercase tracking-wider flex justify-between items-center">
-            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#93c5fd]"></span> Resistencia (R)</span>
-            <span class="text-[10px] text-slate-500 font-mono tag-state"></span>
-          </label>
-          <div class="flex items-center gap-2 mt-1">
-            <input type="number" id="val-r" min="0" step="any" class="field-input w-full bg-[#1e293b] border border-[#334155] rounded-2xl px-3 py-2 text-white font-mono text-lg font-semibold focus:border-[#3b82f6] transition-colors" placeholder="---">
-            <div class="relative shrink-0">
-              <select id="unit-r" class="field-unit hidden">
-                <option value="1" selected>Ω</option>
-                <option value="1000">kΩ</option>
-                <option value="1000000">MΩ</option>
-              </select>
-              <button type="button" data-unit-btn="r" aria-haspopup="listbox" aria-expanded="false" aria-label="Unidad de resistencia"
-                      class="bg-[#334155] hover:bg-[#475569] border border-[#475569] hover:border-[#3b82f6] rounded-2xl pl-3 pr-2 py-2 text-white font-mono font-extrabold text-lg tracking-wide flex items-center gap-1.5 transition-colors cursor-pointer min-w-[88px] justify-between">
-                <span data-unit-label="r">Ω</span>
-                <svg class="w-3.5 h-3.5 text-slate-300 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-                </svg>
-              </button>
-              <div data-unit-menu="r" role="listbox"
-                   class="hidden absolute top-full right-0 mt-1.5 z-50 bg-[#1e293b] border border-[#475569] rounded-2xl p-1.5 shadow-2xl shadow-black/60 space-y-1 min-w-[102px]">
-                <button type="button" data-unit-opt data-value="1"       class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-bold text-white bg-[#3b82f6] rounded-xl transition-colors whitespace-nowrap shadow-sm">Ω</button>
-                <button type="button" data-unit-opt data-value="1000"    class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">kΩ</button>
-                <button type="button" data-unit-opt data-value="1000000" class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">MΩ</button>
+          <!-- R -->
+          <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-4 shadow-lg flex flex-col gap-2 transition-colors duration-300" id="card-r">
+            <label for="val-r" class="text-sm font-bold text-white uppercase tracking-wider flex justify-between items-center">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#93c5fd]"></span> Resistencia (R)</span>
+              <span class="text-[10px] text-slate-500 font-mono tag-state"></span>
+            </label>
+            <div class="flex items-center gap-2 mt-1">
+              <input type="number" id="val-r" min="0" step="any" class="field-input w-full bg-[#1e293b] border border-[#334155] rounded-2xl px-3 py-2 text-white font-mono text-lg font-semibold focus:border-[#3b82f6] transition-colors" placeholder="---">
+              <div class="relative shrink-0">
+                <select id="unit-r" class="field-unit hidden" aria-hidden="true" tabindex="-1">
+                  <option value="1" selected>Ω</option>
+                  <option value="1000">kΩ</option>
+                  <option value="1000000">MΩ</option>
+                </select>
+                <button type="button" data-unit-btn="r" aria-haspopup="listbox" aria-expanded="false" aria-label="Unidad de resistencia"
+                        class="bg-[#334155] hover:bg-[#475569] border border-[#475569] hover:border-[#3b82f6] rounded-2xl pl-3 pr-2 py-2 text-white font-mono font-extrabold text-lg tracking-wide flex items-center gap-1.5 transition-colors cursor-pointer min-w-[88px] justify-between">
+                  <span data-unit-label="r">Ω</span>
+                  <svg class="w-3.5 h-3.5 text-slate-300 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+                <div data-unit-menu="r" role="listbox" aria-label="Unidades de resistencia"
+                     class="hidden absolute top-full right-0 mt-1.5 z-50 bg-[#1e293b] border border-[#475569] rounded-2xl p-1.5 shadow-2xl shadow-black/60 space-y-1 min-w-[102px]">
+                  <button type="button" role="option" aria-selected="true"  data-unit-opt data-value="1"       class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-bold text-white bg-[#3b82f6] rounded-xl transition-colors whitespace-nowrap shadow-sm">Ω</button>
+                  <button type="button" role="option" aria-selected="false" data-unit-opt data-value="1000"    class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">kΩ</button>
+                  <button type="button" role="option" aria-selected="false" data-unit-opt data-value="1000000" class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap border border-transparent">MΩ</button>
+                </div>
               </div>
             </div>
           </div>
+
+          <!-- P -->
+          <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-4 shadow-lg flex flex-col gap-2 transition-colors duration-300" id="card-p">
+            <label for="val-p" class="text-sm font-bold text-[#f0a070] uppercase tracking-wider flex justify-between items-center">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#f0a070]"></span> Potencia (P)</span>
+              <span class="text-[10px] text-slate-500 font-mono tag-state"></span>
+            </label>
+            <div class="flex items-center gap-2 mt-1">
+              <input type="number" id="val-p" min="0" step="any" class="field-input w-full bg-[#1e293b] border border-[#334155] rounded-2xl px-3 py-2 text-white font-mono text-lg font-semibold focus:border-[#f0a070] transition-colors" placeholder="---">
+              <div class="relative shrink-0">
+                <select id="unit-p" class="field-unit hidden" aria-hidden="true" tabindex="-1">
+                  <option value="0.001">mW</option>
+                  <option value="1" selected>W</option>
+                  <option value="1000">kW</option>
+                </select>
+                <button type="button" data-unit-btn="p" aria-haspopup="listbox" aria-expanded="false" aria-label="Unidad de potencia"
+                        class="bg-[#334155] hover:bg-[#475569] border border-[#475569] hover:border-[#f0a070] rounded-2xl pl-3 pr-2 py-2 text-white font-mono font-extrabold text-lg tracking-wide flex items-center gap-1.5 transition-colors cursor-pointer min-w-[88px] justify-between">
+                  <span data-unit-label="p">W</span>
+                  <svg class="w-3.5 h-3.5 text-slate-300 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+                <div data-unit-menu="p" role="listbox" aria-label="Unidades de potencia"
+                     class="hidden absolute top-full right-0 mt-1.5 z-50 bg-[#1e293b] border border-[#475569] rounded-2xl p-1.5 shadow-2xl shadow-black/60 space-y-1 min-w-[102px]">
+                  <button type="button" role="option" aria-selected="false" data-unit-opt data-value="0.001" class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#f0a070] hover:text-[#0f172a] rounded-xl transition-colors whitespace-nowrap border border-transparent">mW</button>
+                  <button type="button" role="option" aria-selected="true"  data-unit-opt data-value="1"     class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-bold text-[#0f172a] bg-[#f0a070] rounded-xl transition-colors whitespace-nowrap shadow-sm">W</button>
+                  <button type="button" role="option" aria-selected="false" data-unit-opt data-value="1000"  class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#f0a070] hover:text-[#0f172a] rounded-xl transition-colors whitespace-nowrap border border-transparent">kW</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
 
-        <!-- P -->
-        <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-4 shadow-lg flex flex-col gap-2 transition-colors duration-300" id="card-p">
-          <label class="text-sm font-bold text-[#f0a070] uppercase tracking-wider flex justify-between items-center">
-            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#f0a070]"></span> Potencia (P)</span>
-            <span class="text-[10px] text-slate-500 font-mono tag-state"></span>
-          </label>
-          <div class="flex items-center gap-2 mt-1">
-            <input type="number" id="val-p" min="0" step="any" class="field-input w-full bg-[#1e293b] border border-[#334155] rounded-2xl px-3 py-2 text-white font-mono text-lg font-semibold focus:border-[#f0a070] transition-colors" placeholder="---">
-            <div class="relative shrink-0">
-              <select id="unit-p" class="field-unit hidden">
-                <option value="0.001">mW</option>
-                <option value="1" selected>W</option>
-                <option value="1000">kW</option>
-              </select>
-              <button type="button" data-unit-btn="p" aria-haspopup="listbox" aria-expanded="false" aria-label="Unidad de potencia"
-                      class="bg-[#334155] hover:bg-[#475569] border border-[#475569] hover:border-[#f0a070] rounded-2xl pl-3 pr-2 py-2 text-white font-mono font-extrabold text-lg tracking-wide flex items-center gap-1.5 transition-colors cursor-pointer min-w-[88px] justify-between">
-                <span data-unit-label="p">W</span>
-                <svg class="w-3.5 h-3.5 text-slate-300 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-                </svg>
-              </button>
-              <div data-unit-menu="p" role="listbox"
-                   class="hidden absolute top-full right-0 mt-1.5 z-50 bg-[#1e293b] border border-[#475569] rounded-2xl p-1.5 shadow-2xl shadow-black/60 space-y-1 min-w-[102px]">
-                <button type="button" data-unit-opt data-value="0.001" class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#f0a070] hover:text-[#0f172a] rounded-xl transition-colors whitespace-nowrap border border-transparent">mW</button>
-                <button type="button" data-unit-opt data-value="1"     class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-bold text-[#0f172a] bg-[#f0a070] rounded-xl transition-colors whitespace-nowrap shadow-sm">W</button>
-                <button type="button" data-unit-opt data-value="1000"  class="unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-semibold text-white hover:bg-[#f0a070] hover:text-[#0f172a] rounded-xl transition-colors whitespace-nowrap border border-transparent">kW</button>
-              </div>
+        <!-- Panel de Diagnóstico y Referencia Comercial -->
+        <div id="workshop-panel" class="bg-[#0f172a] border border-[#334155] rounded-xl p-4 shadow-lg flex flex-col gap-2.5 transition-colors duration-300" aria-live="polite">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+              <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              Diagnóstico de Taller
+            </span>
+            <span id="status-badge" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-md bg-[#1e293b] text-slate-400 border border-[#334155]">En espera</span>
+          </div>
+
+          <p id="status-message" class="text-xs text-slate-300 leading-relaxed">
+            Ingresá dos magnitudes para calcular el circuito y verificar límites de potencia.
+          </p>
+
+          <div id="workshop-details" class="hidden pt-2.5 border-t border-[#334155]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-[11px]">
+            <span id="power-advice" class="text-slate-400 font-medium">
+              Resistencia estándar de 1/4 W (250 mW) adecuada.
+            </span>
+
+            <div id="series-box" class="hidden flex items-center gap-1.5 shrink-0">
+              <span class="text-slate-500 font-medium">Comercial:</span>
+              <button type="button" id="btn-e12" title="Aplicar valor comercial E12 y recalcular" class="px-2 py-0.5 rounded-md bg-[#1e293b] border border-[#334155] hover:border-emerald-400 text-emerald-400 font-mono transition-colors cursor-pointer">E12: --</button>
+              <button type="button" id="btn-e24" title="Aplicar valor comercial E24 y recalcular" class="px-2 py-0.5 rounded-md bg-[#1e293b] border border-[#334155] hover:border-[#60a5fa] text-[#60a5fa] font-mono transition-colors cursor-pointer">E24: --</button>
             </div>
           </div>
         </div>
@@ -280,7 +313,55 @@
     p: { card: document.getElementById('card-p'), input: document.getElementById('val-p'), unit: document.getElementById('unit-p'), svg: document.getElementById('svg-p-val'), type: 'p' }
   };
 
+  // DOM del panel de diagnóstico
+  const workshopPanel   = document.getElementById('workshop-panel');
+  const statusDot       = document.getElementById('status-dot');
+  const statusBadge     = document.getElementById('status-badge');
+  const statusMessage   = document.getElementById('status-message');
+  const workshopDetails = document.getElementById('workshop-details');
+  const powerAdvice     = document.getElementById('power-advice');
+  const seriesBox       = document.getElementById('series-box');
+  const btnE12          = document.getElementById('btn-e12');
+  const btnE24          = document.getElementById('btn-e24');
+
+  // Series comerciales E12 y E24
+  const E12_BASE = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+  const E24_BASE = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1];
+
   let activeInputs = [];
+  let lastComputedBase = { v: null, i: null, r: null, p: null };
+  let suggestedRes = { e12: 0, e24: 0 };
+
+  function getClosestSeriesVal(val, series) {
+    if (!val || val <= 0 || !isFinite(val)) return 0;
+    const mag = Math.pow(10, Math.floor(Math.log10(val)));
+    const norm = val / mag;
+    let closest = series[0];
+    let minDiff = Math.abs(norm - closest);
+    for (let i = 1; i < series.length; i++) {
+      const diff = Math.abs(norm - series[i]);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closest = series[i];
+      }
+    }
+    if (Math.abs(norm - 10.0) < minDiff) closest = 10.0;
+    return Number((closest * mag).toPrecision(4));
+  }
+
+  function formatResShort(val) {
+    if (!val || !isFinite(val) || val <= 0) return '-- Ω';
+    if (val >= 1e6) return (val / 1e6).toFixed(2).replace(/\.?0+$/, '') + ' MΩ';
+    if (val >= 1e3) return (val / 1e3).toFixed(2).replace(/\.?0+$/, '') + ' kΩ';
+    return val.toFixed(2).replace(/\.?0+$/, '') + ' Ω';
+  }
+
+  function formatInputNumber(num) {
+    if (num === 0) return '0';
+    const abs = Math.abs(num);
+    if (abs >= 1) return String(parseFloat(num.toFixed(4)));
+    return String(Number(num.toPrecision(5)));
+  }
 
   function getBestUnit(val, type) {
     if (val === 0 || isNaN(val) || !isFinite(val)) return { val: 0, mult: 1 };
@@ -316,31 +397,159 @@
   }
 
   function getBaseValue(f) {
-    const v = parseFloat(f.input.value);
-    if (isNaN(v)) return null;
+    const raw = f.input.value.trim();
+    if (raw === '') return null;
+    const v = parseFloat(raw);
+    if (isNaN(v) || !isFinite(v)) return null;
     return v * parseFloat(f.unit.value);
   }
 
-  function setComputedValue(key, baseVal) {
+  function resetComputedFields() {
+    lastComputedBase = { v: null, i: null, r: null, p: null };
+    Object.keys(fields).forEach(key => {
+      if (!activeInputs.includes(key)) {
+        const f = fields[key];
+        f.input.value = '';
+        f.input.placeholder = '---';
+        f.input.classList.remove('input-computed', 'input-manual');
+        f.card.querySelector('.tag-state').textContent = '';
+        f.svg.textContent = `0 ${getUnitSymbol(parseFloat(f.unit.value), key)}`;
+        f.svg.classList.remove('text-[#f0a070]');
+      }
+    });
+  }
+
+  function updateWorkshopPanel(state, msg, pBase = null, rBase = null) {
+    // state: 'idle' | 'ok' | 'warn' | 'error'
+    if (state === 'idle') {
+      workshopPanel.className = 'bg-[#0f172a] border border-[#334155] rounded-xl p-4 shadow-lg flex flex-col gap-2.5 transition-colors duration-300';
+      statusDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+      statusBadge.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded-md bg-[#1e293b] text-slate-400 border border-[#334155]';
+      statusBadge.textContent = 'En espera';
+      statusMessage.className = 'text-xs text-slate-300 leading-relaxed';
+      statusMessage.textContent = msg;
+      workshopDetails.classList.add('hidden');
+      return;
+    }
+
+    if (state === 'error') {
+      workshopPanel.className = 'bg-[#0f172a] border border-rose-500/50 rounded-xl p-4 shadow-lg flex flex-col gap-2.5 transition-colors duration-300';
+      statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+      statusBadge.className = 'text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/30';
+      statusBadge.textContent = 'Alerta';
+      statusMessage.className = 'text-xs font-medium text-rose-300 leading-relaxed';
+      statusMessage.textContent = msg;
+    } else if (state === 'warn') {
+      workshopPanel.className = 'bg-[#0f172a] border border-amber-500/50 rounded-xl p-4 shadow-lg flex flex-col gap-2.5 transition-colors duration-300';
+      statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      statusBadge.className = 'text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      statusBadge.textContent = 'Singularidad';
+      statusMessage.className = 'text-xs font-medium text-amber-200 leading-relaxed';
+      statusMessage.textContent = msg;
+    } else {
+      workshopPanel.className = 'bg-[#0f172a] border border-emerald-500/35 rounded-xl p-4 shadow-lg flex flex-col gap-2.5 transition-colors duration-300';
+      statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      statusBadge.className = 'text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      statusBadge.textContent = 'Operativo';
+      statusMessage.className = 'text-xs text-slate-200 leading-relaxed';
+      statusMessage.textContent = msg;
+    }
+
+    // Mostrar detalles de potencia y resistencia comercial si aplica
+    const hasPowerInfo = pBase !== null && !Number.isNaN(pBase);
+    const hasResSeries = rBase !== null && isFinite(rBase) && rBase > 0;
+
+    if (!hasPowerInfo && !hasResSeries) {
+      workshopDetails.classList.add('hidden');
+      return;
+    }
+
+    workshopDetails.classList.remove('hidden');
+
+    if (hasPowerInfo) {
+      if (pBase === Infinity) {
+        powerAdvice.className = 'text-rose-400 font-bold';
+        powerAdvice.textContent = 'Disipación infinita (cortocircuito).';
+      } else if (pBase > 0.25) {
+        let rec = '1/2 W';
+        if (pBase > 8) rec = '> 10 W (bobinada)';
+        else if (pBase > 4) rec = '10 W';
+        else if (pBase > 1.6) rec = '5 W';
+        else if (pBase > 0.8) rec = '2 W';
+        else if (pBase > 0.4) rec = '1 W';
+        powerAdvice.className = 'text-[#f0a070] font-bold';
+        powerAdvice.textContent = `Supera 1/4 W (250 mW) → Usá resistencia ≥ ${rec}.`;
+      } else {
+        powerAdvice.className = 'text-slate-400 font-medium';
+        powerAdvice.textContent = 'Apta para resistencia estándar de 1/4 W (250 mW).';
+      }
+    } else {
+      powerAdvice.textContent = '';
+    }
+
+    if (hasResSeries) {
+      suggestedRes.e12 = getClosestSeriesVal(rBase, E12_BASE);
+      suggestedRes.e24 = getClosestSeriesVal(rBase, E24_BASE);
+      btnE12.textContent = `E12: ${formatResShort(suggestedRes.e12)}`;
+      btnE24.textContent = `E24: ${formatResShort(suggestedRes.e24)}`;
+      seriesBox.classList.remove('hidden');
+    } else {
+      seriesBox.classList.add('hidden');
+    }
+  }
+
+  function setComputedValue(key, baseVal, preserveUnit = false) {
     const f = fields[key];
-    const best = getBestUnit(baseVal, key);
-    f.input.value = parseFloat(best.val.toFixed(4));
-    f.unit.value = best.mult;
+    lastComputedBase[key] = baseVal;
     f.input.classList.remove('input-manual');
     f.input.classList.add('input-computed');
+
+    if (Number.isNaN(baseVal)) {
+      f.input.value = '';
+      f.input.placeholder = 'Indet.';
+      f.card.querySelector('.tag-state').textContent = 'INDETERMINADO';
+      f.svg.textContent = 'Indet.';
+      f.svg.classList.add('text-[#f0a070]');
+      return;
+    }
+
+    if (baseVal === Infinity) {
+      f.input.value = '';
+      f.input.placeholder = '∞';
+      f.card.querySelector('.tag-state').textContent = 'INFINITO (∞)';
+      f.svg.textContent = `∞ ${getUnitSymbol(parseFloat(f.unit.value), key)}`;
+      f.svg.classList.add('text-[#f0a070]');
+      return;
+    }
+
+    f.input.placeholder = '---';
     f.card.querySelector('.tag-state').textContent = 'CALCULADO';
-    f.svg.textContent = `${parseFloat(best.val.toFixed(2))} ${getUnitSymbol(best.mult, key)}`;
+
+    let mult, displayVal;
+    if (preserveUnit) {
+      mult = parseFloat(f.unit.value);
+      displayVal = baseVal / mult;
+    } else {
+      const best = getBestUnit(baseVal, key);
+      mult = best.mult;
+      displayVal = best.val;
+      f.unit.value = String(mult);
+      if (f._syncUnit) f._syncUnit();
+    }
+
+    f.input.value = formatInputNumber(displayVal);
+    f.svg.textContent = `${parseFloat(displayVal.toFixed(2))} ${getUnitSymbol(mult, key)}`;
     f.svg.classList.add('text-[#f0a070]');
-    if (f._syncUnit) f._syncUnit();
   }
 
   function setManualState(key) {
     const f = fields[key];
+    f.input.placeholder = '---';
     f.input.classList.remove('input-computed');
     f.input.classList.add('input-manual');
     f.card.querySelector('.tag-state').textContent = 'INGRESADO';
     const v = getBaseValue(f);
-    if (v !== null) {
+    if (v !== null && v >= 0) {
       const best = getBestUnit(v, key);
       f.svg.textContent = `${parseFloat(best.val.toFixed(2))} ${getUnitSymbol(best.mult, key)}`;
     } else {
@@ -350,59 +559,169 @@
   }
 
   function calculateOhm() {
-    if (activeInputs.length < 2) return;
+    if (activeInputs.length < 2) {
+      resetComputedFields();
+      const remaining = 2 - activeInputs.length;
+      updateWorkshopPanel(
+        'idle',
+        remaining === 2
+          ? 'Ingresá dos magnitudes para calcular el circuito y verificar límites de potencia.'
+          : 'Ingresá 1 magnitud más para resolver el circuito.'
+      );
+      return;
+    }
+
     const k1 = activeInputs[0];
     const k2 = activeInputs[1];
     const v1 = getBaseValue(fields[k1]);
     const v2 = getBaseValue(fields[k2]);
     if (v1 === null || v2 === null) return;
 
+    if (v1 < 0 || v2 < 0) {
+      resetComputedFields();
+      updateWorkshopPanel('error', 'Los valores ingresados deben ser mayores o iguales a cero.');
+      return;
+    }
+
     const known = { [k1]: v1, [k2]: v2 };
     let v, i, r, p;
+    let diagState = 'ok';
+    let diagMsg = 'Circuito válido y físicamente consistente.';
 
     if (known.v !== undefined && known.i !== undefined) {
-      v = known.v; i = known.i;
-      r = (i !== 0) ? v / i : 0;
+      v = known.v;
+      i = known.i;
       p = v * i;
+      if (v === 0 && i === 0) {
+        r = NaN;
+        diagState = 'warn';
+        diagMsg = 'Indeterminación matemática (0 V / 0 A): la resistencia puede tomar cualquier valor.';
+      } else if (i === 0) {
+        r = Infinity;
+        diagState = 'warn';
+        diagMsg = 'Circuito abierto (I = 0 A con tensión presente): la resistencia tiende a infinito.';
+      } else if (v === 0) {
+        r = 0;
+        diagState = 'warn';
+        diagMsg = 'Cortocircuito ideal (0 V con corriente circulante): resistencia nula sin caída de tensión.';
+      } else {
+        r = v / i;
+      }
     } else if (known.v !== undefined && known.r !== undefined) {
-      v = known.v; r = known.r;
-      i = (r !== 0) ? v / r : 0;
-      p = (r !== 0) ? (v * v) / r : 0;
+      v = known.v;
+      r = known.r;
+      if (v === 0 && r === 0) {
+        i = NaN;
+        p = 0;
+        diagState = 'warn';
+        diagMsg = 'Indeterminación matemática (0 V / 0 Ω): la corriente depende de la impedancia de la fuente.';
+      } else if (r === 0) {
+        i = Infinity;
+        p = Infinity;
+        diagState = 'error';
+        diagMsg = 'Cortocircuito directo (R = 0 Ω): la corriente y la potencia tienden a infinito.';
+      } else {
+        i = v / r;
+        p = (v * v) / r;
+      }
     } else if (known.v !== undefined && known.p !== undefined) {
-      v = known.v; p = known.p;
-      i = (v !== 0) ? p / v : 0;
-      r = (p !== 0) ? (v * v) / p : 0;
+      v = known.v;
+      p = known.p;
+      if (v === 0 && p === 0) {
+        i = NaN;
+        r = NaN;
+        diagState = 'warn';
+        diagMsg = 'Indeterminación matemática (0 W / 0 V): se requiere una magnitud no nula.';
+      } else if (v === 0 && p > 0) {
+        i = Infinity;
+        r = 0;
+        diagState = 'error';
+        diagMsg = 'Condición inconsistente: no puede existir potencia disipada con 0 V en bornes.';
+      } else if (p === 0) {
+        i = 0;
+        r = Infinity;
+        diagState = 'warn';
+        diagMsg = 'Circuito abierto (P = 0 W con tensión aplicada): corriente nula y resistencia infinita.';
+      } else {
+        i = p / v;
+        r = (v * v) / p;
+      }
     } else if (known.i !== undefined && known.r !== undefined) {
-      i = known.i; r = known.r;
+      i = known.i;
+      r = known.r;
       v = i * r;
       p = i * i * r;
+      if (r === 0 && i > 0) {
+        diagState = 'warn';
+        diagMsg = 'Conductor ideal (R = 0 Ω): caída de tensión y disipación nulas.';
+      }
     } else if (known.i !== undefined && known.p !== undefined) {
-      i = known.i; p = known.p;
-      v = (i !== 0) ? p / i : 0;
-      r = (i !== 0) ? p / (i * i) : 0;
+      i = known.i;
+      p = known.p;
+      if (i === 0 && p === 0) {
+        v = NaN;
+        r = NaN;
+        diagState = 'warn';
+        diagMsg = 'Indeterminación matemática (0 W / 0 A): se requiere una magnitud no nula.';
+      } else if (i === 0 && p > 0) {
+        v = Infinity;
+        r = Infinity;
+        diagState = 'error';
+        diagMsg = 'Condición inconsistente: una carga pasiva sin corriente (0 A) no disipa potencia.';
+      } else if (p === 0) {
+        v = 0;
+        r = 0;
+        diagState = 'warn';
+        diagMsg = 'Cortocircuito ideal (P = 0 W con corriente circulante): tensión y resistencia nulas.';
+      } else {
+        v = p / i;
+        r = p / (i * i);
+      }
     } else if (known.r !== undefined && known.p !== undefined) {
-      r = known.r; p = known.p;
-      v = Math.sqrt(p * r);
-      i = (r !== 0) ? Math.sqrt(p / r) : 0;
+      r = known.r;
+      p = known.p;
+      if (r === 0 && p === 0) {
+        v = 0;
+        i = NaN;
+        diagState = 'warn';
+        diagMsg = 'Indeterminación matemática (R = 0 Ω y P = 0 W): la corriente no queda definida.';
+      } else if (r === 0 && p > 0) {
+        v = 0;
+        i = Infinity;
+        diagState = 'error';
+        diagMsg = 'Singularidad física (R = 0 Ω con P > 0): requiere corriente infinita.';
+      } else {
+        v = Math.sqrt(p * r);
+        i = Math.sqrt(p / r);
+      }
     }
 
     const computedValues = { v, i, r, p };
     Object.keys(fields).forEach(key => {
-      if (!activeInputs.includes(key)) setComputedValue(key, computedValues[key]);
+      if (!activeInputs.includes(key)) {
+        setComputedValue(key, computedValues[key], false);
+      } else {
+        lastComputedBase[key] = computedValues[key];
+      }
     });
+
+    updateWorkshopPanel(diagState, diagMsg, p, r);
   }
 
   function handleInput(e, key) {
-    const valStr = e.target.value;
+    const valStr = e.target.value.trim();
     if (valStr === '') {
       activeInputs = activeInputs.filter(k => k !== key);
       const f = fields[key];
+      f.input.placeholder = '---';
       f.input.classList.remove('input-computed', 'input-manual');
       f.card.querySelector('.tag-state').textContent = '';
       f.svg.textContent = `0 ${getUnitSymbol(parseFloat(f.unit.value), key)}`;
       f.svg.classList.remove('text-[#f0a070]');
+      calculateOhm();
       return;
     }
+
     if (!activeInputs.includes(key)) {
       if (activeInputs.length >= 2) activeInputs.shift();
       activeInputs.push(key);
@@ -410,10 +729,36 @@
       activeInputs = activeInputs.filter(k => k !== key);
       activeInputs.push(key);
     }
+
     setManualState(key);
     if (activeInputs.length === 2) setManualState(activeInputs[0]);
     calculateOhm();
   }
+
+  // Aplicar resistencia comercial E12 / E24
+  function applyStandardResistance(ohms) {
+    if (!ohms || ohms <= 0 || !isFinite(ohms)) return;
+    const fR = fields.r;
+    const best = getBestUnit(ohms, 'r');
+    fR.unit.value = String(best.mult);
+    if (fR._syncUnit) fR._syncUnit();
+    fR.input.value = formatInputNumber(best.val);
+
+    if (!activeInputs.includes('r')) {
+      if (activeInputs.length >= 2) activeInputs.shift();
+      activeInputs.push('r');
+    } else {
+      activeInputs = activeInputs.filter(k => k !== 'r');
+      activeInputs.push('r');
+    }
+
+    setManualState('r');
+    if (activeInputs.length === 2) setManualState(activeInputs[0]);
+    calculateOhm();
+  }
+
+  btnE12.addEventListener('click', () => applyStandardResistance(suggestedRes.e12));
+  btnE24.addEventListener('click', () => applyStandardResistance(suggestedRes.e24));
 
   Object.keys(fields).forEach(key => {
     fields[key].input.addEventListener('input', (e) => handleInput(e, key));
@@ -421,23 +766,28 @@
       if (activeInputs.includes(key)) {
         setManualState(key);
         calculateOhm();
+      } else if (lastComputedBase[key] !== null) {
+        setComputedValue(key, lastComputedBase[key], true);
       }
     });
   });
 
   document.getElementById('btn-clear').addEventListener('click', () => {
     activeInputs = [];
+    lastComputedBase = { v: null, i: null, r: null, p: null };
     Object.keys(fields).forEach(key => {
       const f = fields[key];
       f.input.value = '';
+      f.input.placeholder = '---';
       f.input.classList.remove('input-computed', 'input-manual');
       f.card.querySelector('.tag-state').textContent = '';
       f.svg.textContent = `0 ${getUnitSymbol(parseFloat(f.unit.value), key)}`;
       f.svg.classList.remove('text-[#f0a070]');
     });
+    updateWorkshopPanel('idle', 'Ingresá dos magnitudes para calcular el circuito y verificar límites de potencia.');
   });
 
-  // --- CUSTOM DROPDOWNS DE UNIDADES ---
+  // --- CUSTOM DROPDOWNS DE UNIDADES CON SOPORTE TECLADO Y ARIA ---
   function setupUnitDropdowns() {
     const allMenus = () => document.querySelectorAll('[data-unit-menu]');
     const allButtons = () => document.querySelectorAll('[data-unit-btn]');
@@ -457,8 +807,10 @@
       const select = fields[key].unit;
       if (!btn || !menu || !label || !select) return;
 
-      const options = menu.querySelectorAll('[data-unit-opt]');
+      const options = Array.from(menu.querySelectorAll('[data-unit-opt]'));
       const isPower = key === 'p';
+      let highlightedIdx = options.findIndex(o => o.dataset.value === select.value);
+      if (highlightedIdx < 0) highlightedIdx = 0;
 
       const activeClass = isPower
         ? 'unit-opt w-full text-left px-4 py-2.5 text-base font-mono font-bold text-[#0f172a] bg-[#f0a070] rounded-xl transition-colors whitespace-nowrap shadow-sm'
@@ -470,34 +822,85 @@
 
       const syncActive = () => {
         const currentVal = select.value;
-        options.forEach(opt => {
+        options.forEach((opt, idx) => {
           const isActive = opt.dataset.value === currentVal;
+          opt.setAttribute('aria-selected', isActive ? 'true' : 'false');
           opt.className = isActive ? activeClass : idleClass;
-          if (isActive) label.textContent = opt.textContent.trim();
+          if (isActive) {
+            label.textContent = opt.textContent.trim();
+            highlightedIdx = idx;
+          }
         });
+      };
+
+      const renderHighlight = () => {
+        options.forEach((opt, idx) => {
+          opt.classList.toggle('ring-2', idx === highlightedIdx);
+          opt.classList.toggle('ring-white/70', idx === highlightedIdx);
+        });
+      };
+
+      const openMenu = () => {
+        closeAll();
+        syncActive();
+        renderHighlight();
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.querySelector('svg')?.classList.add('rotate-180');
+      };
+
+      const selectOption = (opt) => {
+        const newVal = opt.dataset.value;
+        if (select.value !== newVal) {
+          select.value = newVal;
+          select.dispatchEvent(new Event('change'));
+        }
+        syncActive();
+        closeAll();
       };
 
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = !menu.classList.contains('hidden');
-        closeAll();
-        if (!isOpen) {
-          menu.classList.remove('hidden');
-          btn.setAttribute('aria-expanded', 'true');
-          btn.querySelector('svg')?.classList.add('rotate-180');
+        if (isOpen) closeAll();
+        else openMenu();
+      });
+
+      btn.addEventListener('keydown', (e) => {
+        const isOpen = !menu.classList.contains('hidden');
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (!isOpen) { openMenu(); return; }
+          highlightedIdx = (highlightedIdx + 1) % options.length;
+          renderHighlight();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!isOpen) { openMenu(); return; }
+          highlightedIdx = (highlightedIdx - 1 + options.length) % options.length;
+          renderHighlight();
+        } else if (e.key === 'Home' && isOpen) {
+          e.preventDefault();
+          highlightedIdx = 0;
+          renderHighlight();
+        } else if (e.key === 'End' && isOpen) {
+          e.preventDefault();
+          highlightedIdx = options.length - 1;
+          renderHighlight();
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (!isOpen) openMenu();
+          else selectOption(options[highlightedIdx]);
+        } else if (e.key === 'Escape' && isOpen) {
+          e.preventDefault();
+          closeAll();
         }
       });
 
       options.forEach(opt => {
         opt.addEventListener('click', (e) => {
           e.stopPropagation();
-          const newVal = opt.dataset.value;
-          if (select.value !== newVal) {
-            select.value = newVal;
-            select.dispatchEvent(new Event('change'));
-          }
-          syncActive();
-          closeAll();
+          selectOption(opt);
+          btn.focus();
         });
       });
 
@@ -509,7 +912,6 @@
   }
 
   setupUnitDropdowns();
-
 })();
 </script>
 </body>

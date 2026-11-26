@@ -34,12 +34,46 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-ESQB0M5W6R');
+</script>
+
 <style>
   *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 
   :focus { outline: none; }
-  :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 8px; }
+
+  /* Enlace de salto accesible */
+  .skip-link {
+    position: absolute;
+    top: -100px;
+    left: 12px;
+    z-index: 60;
+    padding: 10px 16px;
+    background: #3b82f6;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 0.875rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: top 0.2s ease;
+  }
+  .skip-link:focus {
+    top: 12px;
+    outline: 2px solid #f8fafc;
+    outline-offset: 2px;
+  }
 
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: #0f172a; }
@@ -48,29 +82,57 @@
   html { scrollbar-color: #334155 #0f172a; scrollbar-width: thin; }
 
   /* Ocultar flechas de inputs numéricos con soporte estándar */
-  input[type="number"]::-webkit-inner-spin-button, 
+  input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
   input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
-  .anim-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .anim-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media print {
+    .skip-link, #apply-serie, #apply-paralelo, #btn-add-serie, #btn-add-paralelo, .btn-remove, [role="listbox"] {
+      display: none !important;
+    }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      padding: 0 !important;
+    }
+    header {
+      position: static !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+    header h1, h2, h3, label, span, p, strong, div, input, button {
+      color: #0f172a !important;
+    }
+    .bg-\[\#0f172a\], .bg-\[\#1e293b\], .bg-\[\#334155\], .bg-\[\#334155\]\/40, .bg-\[\#3a2418\] {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+  }
 </style>
 </head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
 
-  gtag('config', 'G-ESQB0M5W6R');
-</script><body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
 
 <header class="bg-[#0f172a] border-b border-[#334155] sticky top-0 z-50 px-4 py-3.5 sm:px-8 shadow-lg shadow-black/30">
   <div class="max-w-7xl mx-auto flex items-center justify-between">
     <a href="/index.html" class="inline-flex items-center gap-3.5 group">
       <div class="w-10 h-10 flex items-center justify-center bg-[#1e293b] border border-[#3b82f6]/60 rounded-xl p-1.5 transition-colors group-hover:border-[#3b82f6]">
-        <img src="/iconos/union.svg" alt="" class="w-full h-full object-contain" aria-hidden="true" width="40" height="40">
+        <img src="/iconos/union.svg" alt="" class="w-full h-full object-contain" aria-hidden="true" width="40" height="40" onerror="this.style.display='none'">
       </div>
       <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white group-hover:text-[#60a5fa] transition-colors">
         Capacitores serie/paralelo
@@ -79,45 +141,42 @@
   </div>
 </header>
 
-<main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-8 flex flex-col gap-6">
+<main id="main" class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-8 flex flex-col gap-6">
 
   <!-- ==================== BLOQUE SUPERIOR: VALOR DESEADO ==================== -->
-  <section class="bg-[#1e293b] border border-[#3b82f6]/50 rounded-xl p-5 shadow-lg shadow-[#3b82f6]/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+  <section class="bg-[#1e293b] border border-[#3b82f6]/50 rounded-2xl p-5 shadow-lg shadow-[#3b82f6]/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5" aria-labelledby="heading-target">
     <div class="flex-grow">
-      <h2 class="text-lg font-bold text-white flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]"></span>
+      <h2 id="heading-target" class="text-lg font-bold text-white flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]" aria-hidden="true"></span>
         Valor Deseado
       </h2>
-      <p class="text-sm text-slate-400 mt-1">
+      <p class="text-sm text-slate-300 mt-1">
         Ingresá la capacitancia que buscás obtener. Los paneles calcularán automáticamente el valor que debe tener cada capacitor según la cantidad.
       </p>
-      <p class="text-xs text-slate-400 mt-3 font-medium">
-        Equivalente comercial más cercano (E12): <strong id="target-e12" class="text-[#f0a070] font-mono text-sm ml-1 bg-[#3a2418] px-2 py-0.5 rounded border border-[#f0a070]/30">--</strong>
+      <p class="text-xs text-slate-300 mt-3 font-medium" aria-live="polite">
+        Equivalente comercial más cercano (E12):
+        <strong id="target-e12" class="text-[#f0a070] font-mono text-sm ml-1 bg-[#3a2418] px-2.5 py-0.5 rounded-lg border border-[#f0a070]/30">--</strong>
       </p>
     </div>
-    <div class="flex gap-2 w-full sm:w-auto shrink-0 mt-2 sm:mt-0">
-      <input type="number" id="target-val" value="100" min="0" step="any" class="w-full sm:w-32 bg-[#0f172a] border border-[#334155] rounded-lg px-4 py-3 text-white font-mono text-lg focus:border-[#3b82f6] transition-colors">
-      <select id="target-unit" class="bg-[#334155] border border-[#334155] rounded-lg px-3 py-3 text-white font-bold cursor-pointer focus:border-[#3b82f6] transition-colors">
-        <option value="1">pF</option>
-        <option value="1000">nF</option>
-        <option value="1000000" selected>µF</option>
-        <option value="1000000000">mF</option>
-      </select>
+
+    <div class="flex gap-2.5 w-full sm:w-auto shrink-0 mt-2 sm:mt-0 items-stretch">
+      <label for="target-val" class="sr-only">Valor de capacitancia deseado</label>
+      <input type="number" id="target-val" inputmode="decimal" value="100" min="0" step="any" placeholder="Ej: 100" class="w-full sm:w-32 bg-[#0f172a] border border-[#334155] rounded-xl px-4 py-3 text-white font-mono text-lg focus:border-[#3b82f6] transition-colors">
+      <div id="target-unit-container" class="shrink-0 flex"></div>
     </div>
   </section>
 
   <!-- ==================== CONTENEDOR DE DOS COLUMNAS ==================== -->
   <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-    
+
     <!-- COLUMNA IZQUIERDA: SERIE -->
-    <div class="bg-[#1e293b] border border-[#334155] rounded-xl overflow-hidden shadow-lg flex flex-col h-full">
-      
+    <div class="bg-[#1e293b] border border-[#334155] rounded-2xl shadow-lg flex flex-col h-full">
+
       <!-- Cuadro Azul Oscuro (Simétrico) -->
-      <div class="bg-[#0f172a] p-4 sm:p-5 border-b border-[#334155] flex flex-col justify-between min-h-[136px]">
+      <div class="bg-[#0f172a] rounded-t-2xl p-4 sm:p-5 border-b border-[#334155] flex flex-col justify-between min-h-[144px]" aria-live="polite">
         <div class="flex justify-between items-center gap-4">
           <h3 class="text-base sm:text-lg font-bold text-[#60a5fa]">Circuito en Serie</h3>
-          <!-- SVG Serie (Capacitores) fijado a h-10 -->
-          <svg class="h-10 w-auto text-[#60a5fa] shrink-0" viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg class="h-10 w-auto text-[#60a5fa] shrink-0" viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.5" role="img" aria-label="Esquema de capacitores conectados en serie C1 y C2">
             <path d="M0 20 h30" />
             <path d="M30 10 v20 M38 10 v20" />
             <text x="34" y="40" fill="currentColor" stroke="none" font-size="8.5" font-family="monospace" text-anchor="middle">C1</text>
@@ -128,53 +187,54 @@
           </svg>
         </div>
         <div>
-          <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Equivalente Actual</span>
-          <div class="flex items-end gap-3">
+          <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Equivalente Actual</span>
+          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <div class="text-3xl font-mono font-bold text-white leading-none" id="total-serie">0.00 µF</div>
-            <div class="text-xs text-slate-400 font-mono mb-0.5">E12: <span id="e12-serie" class="text-[#f0a070] font-bold">--</span></div>
+            <div class="text-xs text-slate-300 font-mono">E12: <span id="e12-serie" class="text-[#f0a070] font-bold">--</span></div>
+            <div id="diff-serie" class="text-xs font-mono font-semibold text-slate-400">Δ --</div>
           </div>
         </div>
       </div>
 
       <!-- Barra de Sugerencia -->
-      <div class="bg-[#334155]/40 px-5 py-3 border-b border-[#334155] flex flex-wrap items-center justify-between gap-3">
-        <div class="text-xs text-slate-300">
+      <div class="bg-[#334155]/40 px-5 py-3 border-b border-[#334155] flex flex-wrap items-center justify-between gap-3" aria-live="polite">
+        <div class="text-xs text-slate-200">
           Para lograr <strong class="target-label text-white">100 µF</strong> (<span id="count-serie">2</span> cap.):
         </div>
         <div class="flex items-center gap-3">
           <div class="flex flex-col items-end">
             <span class="font-mono text-[#60a5fa] font-bold" id="sug-serie">200 µF c/u</span>
-            <span class="text-[10px] text-[#f0a070] font-mono font-medium leading-none mt-1">E12: <span id="sug-e12-serie">220 µF</span></span>
+            <span class="text-[11px] text-[#f0a070] font-mono font-medium leading-none mt-1">E12: <span id="sug-e12-serie">220 µF</span></span>
           </div>
-          <button id="apply-serie" class="text-[11px] font-bold uppercase tracking-wider bg-[#3b82f6] text-[#0f172a] px-2.5 py-1.5 rounded hover:bg-[#60a5fa] transition-colors ml-1">
+          <button type="button" id="apply-serie" class="text-[11px] font-bold uppercase tracking-wider bg-[#3b82f6] text-[#0f172a] px-3 py-2 rounded-xl hover:bg-[#60a5fa] transition-colors ml-1 cursor-pointer">
             Aplicar
           </button>
         </div>
       </div>
 
       <!-- Lista de Capacitores -->
-      <div class="p-5 flex-grow flex flex-col gap-3" id="list-serie">
-        <!-- Filas de inputs -->
-      </div>
-      
-      <!-- Botón Agregar -->
-      <div class="px-5 pb-5 mt-auto">
-        <button id="btn-add-serie" class="w-full py-2.5 border border-[#334155] bg-[#0f172a] text-[#60a5fa] rounded-lg hover:border-[#3b82f6] transition-colors flex items-center justify-center gap-2 font-medium text-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> 
+      <div class="p-5 flex-grow flex flex-col gap-3" id="list-serie"></div>
+
+      <!-- Botón Agregar y Nota Técnica -->
+      <div class="px-5 pb-5 mt-auto flex flex-col gap-3">
+        <button type="button" id="btn-add-serie" class="w-full py-2.5 border border-[#334155] bg-[#0f172a] text-[#60a5fa] rounded-xl hover:border-[#3b82f6] transition-colors flex items-center justify-center gap-2 font-medium text-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
           Agregar Capacitor a la Serie
         </button>
+        <p class="text-[11px] text-slate-400 leading-relaxed bg-[#0f172a]/70 border border-[#334155]/70 rounded-xl px-3.5 py-2.5">
+          <strong class="text-slate-200">Tensión de trabajo:</strong> se reparte inversamente a la capacitancia (el capacitor de menor valor soporta mayor voltaje).
+        </p>
       </div>
     </div>
 
     <!-- COLUMNA DERECHA: PARALELO -->
-    <div class="bg-[#1e293b] border border-[#334155] rounded-xl overflow-hidden shadow-lg flex flex-col h-full">
-      
+    <div class="bg-[#1e293b] border border-[#334155] rounded-2xl shadow-lg flex flex-col h-full">
+
       <!-- Cuadro Azul Oscuro (Simétrico y Compacto) -->
-      <div class="bg-[#0f172a] p-4 sm:p-5 border-b border-[#334155] flex flex-col justify-between min-h-[136px]">
+      <div class="bg-[#0f172a] rounded-t-2xl p-4 sm:p-5 border-b border-[#334155] flex flex-col justify-between min-h-[144px]" aria-live="polite">
         <div class="flex justify-between items-center gap-4">
           <h3 class="text-base sm:text-lg font-bold text-[#60a5fa]">Circuito en Paralelo</h3>
-          <!-- SVG Paralelo (Capacitores) fijado a h-10 -->
-          <svg class="h-10 w-auto text-[#60a5fa] shrink-0" viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+          <svg class="h-10 w-auto text-[#60a5fa] shrink-0" viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" role="img" aria-label="Esquema de capacitores conectados en paralelo C1 y C2">
             <path d="M0 40 h15" />
             <circle cx="15" cy="40" r="2.5" fill="currentColor" stroke="none" />
             <path d="M15 20 v40 M15 20 h20 M15 60 h20" />
@@ -190,41 +250,43 @@
           </svg>
         </div>
         <div>
-          <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Equivalente Actual</span>
-          <div class="flex items-end gap-3">
+          <span class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Equivalente Actual</span>
+          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <div class="text-3xl font-mono font-bold text-white leading-none" id="total-paralelo">0.00 µF</div>
-            <div class="text-xs text-slate-400 font-mono mb-0.5">E12: <span id="e12-paralelo" class="text-[#f0a070] font-bold">--</span></div>
+            <div class="text-xs text-slate-300 font-mono">E12: <span id="e12-paralelo" class="text-[#f0a070] font-bold">--</span></div>
+            <div id="diff-paralelo" class="text-xs font-mono font-semibold text-slate-400">Δ --</div>
           </div>
         </div>
       </div>
 
       <!-- Barra de Sugerencia -->
-      <div class="bg-[#334155]/40 px-5 py-3 border-b border-[#334155] flex flex-wrap items-center justify-between gap-3">
-        <div class="text-xs text-slate-300">
+      <div class="bg-[#334155]/40 px-5 py-3 border-b border-[#334155] flex flex-wrap items-center justify-between gap-3" aria-live="polite">
+        <div class="text-xs text-slate-200">
           Para lograr <strong class="target-label text-white">100 µF</strong> (<span id="count-paralelo">2</span> cap.):
         </div>
         <div class="flex items-center gap-3">
           <div class="flex flex-col items-end">
             <span class="font-mono text-[#60a5fa] font-bold" id="sug-paralelo">50 µF c/u</span>
-            <span class="text-[10px] text-[#f0a070] font-mono font-medium leading-none mt-1">E12: <span id="sug-e12-paralelo">47 µF</span></span>
+            <span class="text-[11px] text-[#f0a070] font-mono font-medium leading-none mt-1">E12: <span id="sug-e12-paralelo">47 µF</span></span>
           </div>
-          <button id="apply-paralelo" class="text-[11px] font-bold uppercase tracking-wider bg-[#3b82f6] text-[#0f172a] px-2.5 py-1.5 rounded hover:bg-[#60a5fa] transition-colors ml-1">
+          <button type="button" id="apply-paralelo" class="text-[11px] font-bold uppercase tracking-wider bg-[#3b82f6] text-[#0f172a] px-3 py-2 rounded-xl hover:bg-[#60a5fa] transition-colors ml-1 cursor-pointer">
             Aplicar
           </button>
         </div>
       </div>
 
       <!-- Lista de Capacitores -->
-      <div class="p-5 flex-grow flex flex-col gap-3" id="list-paralelo">
-        <!-- Filas de inputs -->
-      </div>
-      
-      <!-- Botón Agregar -->
-      <div class="px-5 pb-5 mt-auto">
-        <button id="btn-add-paralelo" class="w-full py-2.5 border border-[#334155] bg-[#0f172a] text-[#60a5fa] rounded-lg hover:border-[#3b82f6] transition-colors flex items-center justify-center gap-2 font-medium text-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg> 
+      <div class="p-5 flex-grow flex flex-col gap-3" id="list-paralelo"></div>
+
+      <!-- Botón Agregar y Nota Técnica -->
+      <div class="px-5 pb-5 mt-auto flex flex-col gap-3">
+        <button type="button" id="btn-add-paralelo" class="w-full py-2.5 border border-[#334155] bg-[#0f172a] text-[#60a5fa] rounded-xl hover:border-[#3b82f6] transition-colors flex items-center justify-center gap-2 font-medium text-sm cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
           Agregar Capacitor al Paralelo
         </button>
+        <p class="text-[11px] text-slate-400 leading-relaxed bg-[#0f172a]/70 border border-[#334155]/70 rounded-xl px-3.5 py-2.5">
+          <strong class="text-slate-200">Tensión de trabajo:</strong> todos soportan la misma tensión; el límite del banco lo fija el capacitor de menor voltaje nominal.
+        </p>
       </div>
     </div>
 
@@ -238,11 +300,18 @@
   // --- Lógica Comercial E12 ---
   const e12Base = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2, 10.0];
 
-  function getClosestE12(farads) {
-    if (farads === 0 || !isFinite(farads)) return 0;
-    
-    const magnitude = Math.pow(10, Math.floor(Math.log10(farads)));
-    const normalized = farads / magnitude;
+  const UNIT_OPTIONS = [
+    { value: '1', label: 'pF' },
+    { value: '1000', label: 'nF' },
+    { value: '1000000', label: 'µF' },
+    { value: '1000000000', label: 'mF' }
+  ];
+
+  function getClosestE12(pf) {
+    if (pf <= 0 || !isFinite(pf)) return 0;
+
+    const magnitude = Math.pow(10, Math.floor(Math.log10(pf)));
+    const normalized = pf / magnitude;
 
     let closest = e12Base[0];
     let minDiff = Math.abs(normalized - closest);
@@ -257,18 +326,235 @@
     return closest * magnitude;
   }
 
-  // --- Utilidades DOM ---
-  let serieCount = 0;
-  let paraleloCount = 0;
+  function formatNumberClean(num) {
+    return Number(num.toPrecision(6)).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+  }
+
+  function formatCap(pf) {
+    if (pf === 0 || !isFinite(pf)) return '0.00 pF';
+    if (pf < 1000) return `${formatNumberClean(pf)} pF`;
+    if (pf < 1000000) return `${formatNumberClean(pf / 1000)} nF`;
+    if (pf < 1000000000) return `${formatNumberClean(pf / 1000000)} µF`;
+    return `${formatNumberClean(pf / 1000000000)} mF`;
+  }
+
+  function getBestUnit(pf) {
+    if (pf >= 1000000000) return { val: pf / 1000000000, unit: '1000000000' };
+    if (pf >= 1000000) return { val: pf / 1000000, unit: '1000000' };
+    if (pf >= 1000) return { val: pf / 1000, unit: '1000' };
+    return { val: pf, unit: '1' };
+  }
+
+  // --- Desplegable Personalizado Redondeado ---
+  const openDropdowns = new Set();
+
+  function closeAllDropdowns(exceptDropdown = null) {
+    openDropdowns.forEach(dd => {
+      if (dd !== exceptDropdown) dd.close(false);
+    });
+  }
+
+  document.addEventListener('click', e => {
+    openDropdowns.forEach(dd => {
+      if (!dd.root.contains(e.target)) dd.close(false);
+    });
+  });
+
+  function createUnitDropdown({ ariaLabel, initialValue = '1000000', onChange, buttonClass = '' }) {
+    let currentValue = String(initialValue);
+    let activeIndex = Math.max(0, UNIT_OPTIONS.findIndex(o => o.value === currentValue));
+    let isOpen = false;
+
+    const root = document.createElement('div');
+    root.className = 'unit-dropdown relative shrink-0';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', ariaLabel);
+    btn.className = `h-full bg-[#334155] hover:bg-[#475569] border border-[#475569] rounded-xl text-white font-mono font-bold cursor-pointer focus:border-[#3b82f6] transition-colors flex items-center justify-between gap-2 ${buttonClass}`;
+
+    const labelSpan = document.createElement('span');
+    labelSpan.textContent = UNIT_OPTIONS[activeIndex].label;
+
+    const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chevron.setAttribute('viewBox', '0 0 20 20');
+    chevron.setAttribute('fill', 'none');
+    chevron.setAttribute('stroke', 'currentColor');
+    chevron.setAttribute('aria-hidden', 'true');
+    chevron.setAttribute('class', 'w-3.5 h-3.5 text-slate-300 transition-transform duration-150 shrink-0');
+    const chevronPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    chevronPath.setAttribute('d', 'M6 8l4 4 4-4');
+    chevronPath.setAttribute('stroke-width', '2');
+    chevronPath.setAttribute('stroke-linecap', 'round');
+    chevronPath.setAttribute('stroke-linejoin', 'round');
+    chevron.appendChild(chevronPath);
+
+    btn.appendChild(labelSpan);
+    btn.appendChild(chevron);
+
+    const menu = document.createElement('ul');
+    menu.setAttribute('role', 'listbox');
+    menu.setAttribute('aria-label', ariaLabel);
+    menu.tabIndex = -1;
+    menu.className = 'hidden absolute right-0 mt-1.5 min-w-[92px] bg-[#1e293b] border border-[#475569] rounded-2xl shadow-2xl shadow-black/70 py-1.5 z-50 overflow-hidden';
+
+    const optionItems = UNIT_OPTIONS.map((opt, idx) => {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.dataset.value = opt.value;
+      li.className = 'px-3.5 py-2 text-sm font-mono font-bold cursor-pointer flex items-center justify-between gap-2 transition-colors';
+
+      const text = document.createElement('span');
+      text.textContent = opt.label;
+
+      const dot = document.createElement('span');
+      dot.setAttribute('aria-hidden', 'true');
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-[#60a5fa] transition-opacity';
+
+      li.appendChild(text);
+      li.appendChild(dot);
+
+      li.addEventListener('mouseenter', () => {
+        activeIndex = idx;
+        renderOptions();
+      });
+
+      li.addEventListener('click', e => {
+        e.stopPropagation();
+        selectIndex(idx, true);
+      });
+
+      menu.appendChild(li);
+      return { li, dot, opt };
+    });
+
+    function renderOptions() {
+      optionItems.forEach(({ li, dot, opt }, idx) => {
+        const isSelected = opt.value === currentValue;
+        const isHighlighted = idx === activeIndex;
+        li.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        dot.style.opacity = isSelected ? '1' : '0';
+
+        if (isHighlighted) {
+          li.className = 'px-3.5 py-2 text-sm font-mono font-bold cursor-pointer flex items-center justify-between gap-2 transition-colors bg-[#334155] text-white';
+        } else if (isSelected) {
+          li.className = 'px-3.5 py-2 text-sm font-mono font-bold cursor-pointer flex items-center justify-between gap-2 transition-colors bg-[#0f172a]/70 text-[#60a5fa]';
+        } else {
+          li.className = 'px-3.5 py-2 text-sm font-mono font-bold cursor-pointer flex items-center justify-between gap-2 transition-colors text-slate-300';
+        }
+      });
+    }
+
+    function open() {
+      if (isOpen) return;
+      closeAllDropdowns(api);
+      isOpen = true;
+      activeIndex = Math.max(0, UNIT_OPTIONS.findIndex(o => o.value === currentValue));
+      renderOptions();
+      menu.classList.remove('hidden');
+      chevron.classList.add('rotate-180');
+      btn.setAttribute('aria-expanded', 'true');
+      openDropdowns.add(api);
+      menu.focus();
+    }
+
+    function close(restoreFocus = true) {
+      if (!isOpen) return;
+      isOpen = false;
+      menu.classList.add('hidden');
+      chevron.classList.remove('rotate-180');
+      btn.setAttribute('aria-expanded', 'false');
+      openDropdowns.delete(api);
+      if (restoreFocus) btn.focus();
+    }
+
+    function selectIndex(idx, triggerChange) {
+      const chosen = UNIT_OPTIONS[idx];
+      if (!chosen) return;
+      const changed = currentValue !== chosen.value;
+      currentValue = chosen.value;
+      activeIndex = idx;
+      labelSpan.textContent = chosen.label;
+      renderOptions();
+      close(true);
+      if (changed && triggerChange && typeof onChange === 'function') {
+        onChange(currentValue);
+      }
+    }
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (isOpen) close(true);
+      else open();
+    });
+
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
+    });
+
+    menu.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close(true);
+      } else if (e.key === 'Tab') {
+        close(false);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIndex = (activeIndex + 1) % UNIT_OPTIONS.length;
+        renderOptions();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIndex = (activeIndex - 1 + UNIT_OPTIONS.length) % UNIT_OPTIONS.length;
+        renderOptions();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectIndex(activeIndex, true);
+      }
+    });
+
+    renderOptions();
+    root.appendChild(btn);
+    root.appendChild(menu);
+
+    const api = {
+      root,
+      close,
+      getValue: () => currentValue,
+      setValue: newVal => {
+        const idx = UNIT_OPTIONS.findIndex(o => o.value === String(newVal));
+        if (idx === -1) return;
+        currentValue = UNIT_OPTIONS[idx].value;
+        activeIndex = idx;
+        labelSpan.textContent = UNIT_OPTIONS[idx].label;
+        renderOptions();
+      },
+      setAriaLabel: newLabel => {
+        btn.setAttribute('aria-label', newLabel);
+        menu.setAttribute('aria-label', newLabel);
+      }
+    };
+
+    return api;
+  }
+
+  // --- Referencias DOM ---
+  let serieSeq = 0;
+  let paraleloSeq = 0;
 
   const targetValInput = document.getElementById('target-val');
-  const targetUnitSelect = document.getElementById('target-unit');
+  const targetUnitContainer = document.getElementById('target-unit-container');
   const targetLabels = document.querySelectorAll('.target-label');
   const targetE12Label = document.getElementById('target-e12');
 
   const listSerie = document.getElementById('list-serie');
   const totalSerieLabel = document.getElementById('total-serie');
   const e12SerieLabel = document.getElementById('e12-serie');
+  const diffSerieLabel = document.getElementById('diff-serie');
   const countSerieLabel = document.getElementById('count-serie');
   const sugSerieLabel = document.getElementById('sug-serie');
   const sugE12SerieLabel = document.getElementById('sug-e12-serie');
@@ -277,44 +563,69 @@
   const listParalelo = document.getElementById('list-paralelo');
   const totalParaleloLabel = document.getElementById('total-paralelo');
   const e12ParaleloLabel = document.getElementById('e12-paralelo');
+  const diffParaleloLabel = document.getElementById('diff-paralelo');
   const countParaleloLabel = document.getElementById('count-paralelo');
   const sugParaleloLabel = document.getElementById('sug-paralelo');
   const sugE12ParaleloLabel = document.getElementById('sug-e12-paralelo');
   const btnApplyParalelo = document.getElementById('apply-paralelo');
 
-  function formatCap(val) {
-    if (val === 0 || !isFinite(val)) return '0.00 pF';
-    if (val < 1000) return val.toFixed(2).replace(/\.00$/, '') + ' pF';
-    if (val < 1000000) return (val / 1000).toFixed(2).replace(/\.00$/, '') + ' nF';
-    if (val < 1000000000) return (val / 1000000).toFixed(2).replace(/\.00$/, '') + ' µF';
-    return (val / 1000000000).toFixed(2).replace(/\.00$/, '') + ' mF';
+  const targetUnitDropdown = createUnitDropdown({
+    ariaLabel: 'Unidad de capacitancia deseada',
+    initialValue: '1000000',
+    buttonClass: 'px-3.5 py-3 text-base',
+    onChange: () => updateTargetSuggestions()
+  });
+  targetUnitContainer.appendChild(targetUnitDropdown.root);
+
+  function getTargetCap() {
+    const val = parseFloat(targetValInput.value);
+    const mult = parseFloat(targetUnitDropdown.getValue());
+    if (isNaN(val) || val <= 0 || isNaN(mult)) return null;
+    return val * mult;
   }
 
-  function getBestUnit(pf) {
-    if (pf >= 1000000000) return { val: pf / 1000000000, unit: 1000000000 };
-    if (pf >= 1000000) return { val: pf / 1000000, unit: 1000000 };
-    if (pf >= 1000) return { val: pf / 1000, unit: 1000 };
-    return { val: pf, unit: 1 };
+  function updateDiffBadge(badgeEl, eqCap, hasValidRows, targetCap) {
+    if (!hasValidRows || targetCap === null || targetCap <= 0) {
+      badgeEl.textContent = 'Δ --';
+      badgeEl.className = 'text-xs font-mono font-semibold text-slate-400';
+      return;
+    }
+
+    const diffPct = ((eqCap - targetCap) / targetCap) * 100;
+    if (Math.abs(diffPct) < 0.05) {
+      badgeEl.textContent = 'Δ 0% (Exacto)';
+      badgeEl.className = 'text-xs font-mono font-semibold text-emerald-400';
+      return;
+    }
+
+    const sign = diffPct > 0 ? '+' : '';
+    badgeEl.textContent = `Δ ${sign}${diffPct.toFixed(1)}%`;
+    badgeEl.className = Math.abs(diffPct) <= 10
+      ? 'text-xs font-mono font-semibold text-amber-300'
+      : 'text-xs font-mono font-semibold text-[#f0a070]';
   }
 
   // --- Actualizaciones de Cálculo ---
   function calculateTotals() {
-    // Cálculo Serie (Inversa de sumas) y actualización de E12 individual
+    const targetCap = getTargetCap();
+
+    // Cálculo Serie (Inversa de sumas)
     const rowsSerie = listSerie.querySelectorAll('.res-row');
     let sumSerieInverse = 0;
     let hasZeroInSerie = false;
     let validSerie = 0;
-    
+
     rowsSerie.forEach(row => {
       const v = parseFloat(row.querySelector('.res-val').value);
-      const m = parseFloat(row.querySelector('.res-unit').value);
+      const m = parseFloat(row._unitDropdown.getValue());
       const e12RowLabel = row.querySelector('.row-e12');
+
       if (!isNaN(v) && v >= 0) {
         const cap = v * m;
         if (cap === 0) hasZeroInSerie = true;
         else sumSerieInverse += (1 / cap);
         validSerie++;
-        e12RowLabel.textContent = formatCap(getClosestE12(cap));
+        e12RowLabel.textContent = cap === 0 ? '0 pF' : formatCap(getClosestE12(cap));
       } else {
         e12RowLabel.textContent = '--';
       }
@@ -325,24 +636,26 @@
       if (hasZeroInSerie) totalSerie = 0;
       else if (sumSerieInverse > 0) totalSerie = 1 / sumSerieInverse;
     }
-    
+
     totalSerieLabel.textContent = validSerie > 0 ? formatCap(totalSerie) : '0.00 pF';
     e12SerieLabel.textContent = validSerie > 0 && totalSerie > 0 ? formatCap(getClosestE12(totalSerie)) : '--';
+    updateDiffBadge(diffSerieLabel, totalSerie, validSerie > 0, targetCap);
 
-    // Cálculo Paralelo (Suma directa) y actualización de E12 individual
+    // Cálculo Paralelo (Suma directa)
     const rowsParalelo = listParalelo.querySelectorAll('.res-row');
     let sumParalelo = 0;
     let validParalelo = 0;
-    
+
     rowsParalelo.forEach(row => {
       const v = parseFloat(row.querySelector('.res-val').value);
-      const m = parseFloat(row.querySelector('.res-unit').value);
+      const m = parseFloat(row._unitDropdown.getValue());
       const e12RowLabel = row.querySelector('.row-e12');
-      if (!isNaN(v) && v > 0) {
+
+      if (!isNaN(v) && v >= 0) {
         const cap = v * m;
         sumParalelo += cap;
         validParalelo++;
-        e12RowLabel.textContent = formatCap(getClosestE12(cap));
+        e12RowLabel.textContent = cap === 0 ? '0 pF' : formatCap(getClosestE12(cap));
       } else {
         e12RowLabel.textContent = '--';
       }
@@ -350,48 +663,66 @@
 
     totalParaleloLabel.textContent = validParalelo > 0 ? formatCap(sumParalelo) : '0.00 pF';
     e12ParaleloLabel.textContent = validParalelo > 0 && sumParalelo > 0 ? formatCap(getClosestE12(sumParalelo)) : '--';
+    updateDiffBadge(diffParaleloLabel, sumParalelo, validParalelo > 0, targetCap);
   }
 
   function updateTargetSuggestions() {
-    const val = parseFloat(targetValInput.value);
-    const mult = parseFloat(targetUnitSelect.value);
-    
-    if (isNaN(val) || val <= 0) return;
-    const targetCap = val * mult;
+    const targetCap = getTargetCap();
+    const lenSerie = listSerie.children.length;
+    const lenParalelo = listParalelo.children.length;
+
+    countSerieLabel.textContent = lenSerie;
+    countParaleloLabel.textContent = lenParalelo;
+
+    if (targetCap === null) {
+      targetLabels.forEach(el => { el.textContent = '--'; });
+      targetE12Label.textContent = '--';
+
+      sugSerieLabel.textContent = '--';
+      sugE12SerieLabel.textContent = '--';
+      btnApplySerie.hidden = true;
+      delete btnApplySerie.dataset.val;
+
+      sugParaleloLabel.textContent = '--';
+      sugE12ParaleloLabel.textContent = '--';
+      btnApplyParalelo.hidden = true;
+      delete btnApplyParalelo.dataset.val;
+
+      calculateTotals();
+      return;
+    }
 
     // Actualizar Labels generales
-    targetLabels.forEach(el => el.textContent = formatCap(targetCap));
+    targetLabels.forEach(el => { el.textContent = formatCap(targetCap); });
     targetE12Label.textContent = formatCap(getClosestE12(targetCap));
 
-    // Sugerencia Serie (Fórmula capacitores: Multiplicar Target * Cantidad)
-    const lenSerie = listSerie.children.length;
-    countSerieLabel.textContent = lenSerie;
+    // Sugerencia Serie (Multiplicar Target * Cantidad)
     if (lenSerie > 0) {
       const reqSerie = targetCap * lenSerie;
-      sugSerieLabel.textContent = formatCap(reqSerie) + ' c/u';
+      sugSerieLabel.textContent = `${formatCap(reqSerie)} c/u`;
       sugE12SerieLabel.textContent = formatCap(getClosestE12(reqSerie));
-      btnApplySerie.dataset.val = reqSerie;
-      btnApplySerie.parentElement.style.display = 'flex';
+      btnApplySerie.dataset.val = String(reqSerie);
+      btnApplySerie.hidden = false;
     } else {
-      sugSerieLabel.textContent = '---';
+      sugSerieLabel.textContent = '--';
       sugE12SerieLabel.textContent = '--';
-      btnApplySerie.parentElement.style.display = 'none';
+      btnApplySerie.hidden = true;
     }
 
-    // Sugerencia Paralelo (Fórmula capacitores: Repartir Target / Cantidad)
-    const lenParalelo = listParalelo.children.length;
-    countParaleloLabel.textContent = lenParalelo;
+    // Sugerencia Paralelo (Repartir Target / Cantidad)
     if (lenParalelo > 0) {
       const reqParalelo = targetCap / lenParalelo;
-      sugParaleloLabel.textContent = formatCap(reqParalelo) + ' c/u';
+      sugParaleloLabel.textContent = `${formatCap(reqParalelo)} c/u`;
       sugE12ParaleloLabel.textContent = formatCap(getClosestE12(reqParalelo));
-      btnApplyParalelo.dataset.val = reqParalelo;
-      btnApplyParalelo.parentElement.style.display = 'flex';
+      btnApplyParalelo.dataset.val = String(reqParalelo);
+      btnApplyParalelo.hidden = false;
     } else {
-      sugParaleloLabel.textContent = '---';
+      sugParaleloLabel.textContent = '--';
       sugE12ParaleloLabel.textContent = '--';
-      btnApplyParalelo.parentElement.style.display = 'none';
+      btnApplyParalelo.hidden = true;
     }
+
+    calculateTotals();
   }
 
   function applySuggestion(type) {
@@ -401,60 +732,111 @@
 
     const best = getBestUnit(reqVal);
     const list = type === 'serie' ? listSerie : listParalelo;
-    
+
     list.querySelectorAll('.res-row').forEach(row => {
       row.querySelector('.res-val').value = parseFloat(best.val.toFixed(3));
-      row.querySelector('.res-unit').value = best.unit;
+      row._unitDropdown.setValue(best.unit);
     });
-    
+
     calculateTotals();
   }
 
-  // --- Generador de Filas ---
+  // --- Generador Seguro de Filas ---
   function createRow(type, defaultVal, defaultUnit) {
     const isSerie = type === 'serie';
     const container = isSerie ? listSerie : listParalelo;
-    
-    if (isSerie) serieCount++; else paraleloCount++;
-    const id = isSerie ? serieCount : paraleloCount;
-    const prefix = isSerie ? 'Cs' : 'Cp'; // C de Capacitor
+
+    if (isSerie) serieSeq++;
+    else paraleloSeq++;
+
+    const seqId = isSerie ? serieSeq : paraleloSeq;
+    const prefix = isSerie ? 'Cs' : 'Cp';
     const accentColor = isSerie ? 'text-[#3b82f6]' : 'text-[#60a5fa]';
+    const inputId = `cap-val-${type}-${seqId}`;
 
     const div = document.createElement('div');
-    div.className = 'res-row flex flex-col gap-1.5 anim-fade-in bg-[#0f172a] p-2.5 sm:p-3 rounded-lg border border-[#334155]';
-    
-    div.innerHTML = `
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="font-mono text-xs sm:text-sm font-bold ${accentColor} w-8 sm:w-10 shrink-0">${prefix}${id}</div>
-        <input type="number" class="res-val w-full bg-[#1e293b] border border-[#334155] rounded px-3 py-2 text-white font-mono focus:border-[#3b82f6] transition-colors" value="${defaultVal}" min="0" step="any">
-        <select class="res-unit shrink-0 bg-[#334155] border border-[#334155] rounded px-2 py-2 text-white cursor-pointer focus:border-[#3b82f6] transition-colors">
-          <option value="1" ${defaultUnit==='1'?'selected':''}>pF</option>
-          <option value="1000" ${defaultUnit==='1000'?'selected':''}>nF</option>
-          <option value="1000000" ${defaultUnit==='1000000'?'selected':''}>µF</option>
-          <option value="1000000000" ${defaultUnit==='1000000000'?'selected':''}>mF</option>
-        </select>
-        <button class="btn-remove shrink-0 text-slate-500 hover:text-[#f0a070] bg-[#1e293b] hover:bg-[#3a2418] transition-colors p-2 rounded" aria-label="Eliminar">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="pl-[44px] sm:pl-[52px]">
-        <span class="text-[11px] text-slate-400">E12: <span class="text-[#f0a070] font-mono font-bold row-e12">--</span></span>
-      </div>
-    `;
-    
-    div.querySelector('.res-val').addEventListener('input', calculateTotals);
-    div.querySelector('.res-unit').addEventListener('change', calculateTotals);
-    div.querySelector('.btn-remove').addEventListener('click', () => {
+    div.className = 'res-row flex flex-col gap-1.5 anim-fade-in bg-[#0f172a] p-2.5 sm:p-3 rounded-xl border border-[#334155]';
+
+    const topRow = document.createElement('div');
+    topRow.className = 'flex items-center gap-2 sm:gap-3';
+
+    const codeBadge = document.createElement('div');
+    codeBadge.className = `row-code font-mono text-xs sm:text-sm font-bold ${accentColor} w-8 sm:w-10 shrink-0`;
+    codeBadge.setAttribute('aria-hidden', 'true');
+    codeBadge.textContent = `${prefix}1`;
+
+    const hiddenLabel = document.createElement('label');
+    hiddenLabel.className = 'sr-only';
+    hiddenLabel.htmlFor = inputId;
+    hiddenLabel.textContent = `Valor del capacitor ${prefix}1`;
+
+    const valInput = document.createElement('input');
+    valInput.type = 'number';
+    valInput.inputMode = 'decimal';
+    valInput.id = inputId;
+    valInput.min = '0';
+    valInput.step = 'any';
+    valInput.value = String(defaultVal);
+    valInput.className = 'res-val w-full bg-[#1e293b] border border-[#334155] rounded-xl px-3 py-2 text-white font-mono focus:border-[#3b82f6] transition-colors';
+
+    const unitDropdown = createUnitDropdown({
+      ariaLabel: `Unidad del capacitor ${prefix}1`,
+      initialValue: String(defaultUnit),
+      buttonClass: 'px-2.5 py-2 text-sm',
+      onChange: () => calculateTotals()
+    });
+    div._unitDropdown = unitDropdown;
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn-remove shrink-0 text-slate-400 hover:text-[#f0a070] bg-[#1e293b] hover:bg-[#3a2418] transition-colors p-2 rounded-xl cursor-pointer';
+    removeBtn.setAttribute('aria-label', `Eliminar capacitor ${prefix}1`);
+    removeBtn.title = 'Eliminar capacitor';
+
+    const removeSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    removeSvg.setAttribute('class', 'w-4 h-4 sm:w-5 sm:h-5');
+    removeSvg.setAttribute('fill', 'none');
+    removeSvg.setAttribute('stroke', 'currentColor');
+    removeSvg.setAttribute('viewBox', '0 0 24 24');
+    removeSvg.setAttribute('aria-hidden', 'true');
+    const removePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    removePath.setAttribute('stroke-linecap', 'round');
+    removePath.setAttribute('stroke-linejoin', 'round');
+    removePath.setAttribute('stroke-width', '2');
+    removePath.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+    removeSvg.appendChild(removePath);
+    removeBtn.appendChild(removeSvg);
+
+    topRow.appendChild(codeBadge);
+    topRow.appendChild(hiddenLabel);
+    topRow.appendChild(valInput);
+    topRow.appendChild(unitDropdown.root);
+    topRow.appendChild(removeBtn);
+
+    const subRow = document.createElement('div');
+    subRow.className = 'pl-[40px] sm:pl-[52px]';
+    const e12Wrap = document.createElement('span');
+    e12Wrap.className = 'text-[11px] text-slate-400';
+    e12Wrap.textContent = 'E12: ';
+    const e12Val = document.createElement('span');
+    e12Val.className = 'text-[#f0a070] font-mono font-bold row-e12';
+    e12Val.textContent = '--';
+    e12Wrap.appendChild(e12Val);
+    subRow.appendChild(e12Wrap);
+
+    div.appendChild(topRow);
+    div.appendChild(subRow);
+
+    valInput.addEventListener('input', calculateTotals);
+    removeBtn.addEventListener('click', () => {
       div.remove();
       updateLabels(type);
       updateTargetSuggestions();
-      calculateTotals();
     });
 
     container.appendChild(div);
     updateLabels(type);
     updateTargetSuggestions();
-    calculateTotals();
   }
 
   function updateLabels(type) {
@@ -462,17 +844,24 @@
     const container = isSerie ? listSerie : listParalelo;
     const prefix = isSerie ? 'Cs' : 'Cp';
     const rows = container.querySelectorAll('.res-row');
-    
+    const canRemove = rows.length > 2;
+
     rows.forEach((row, i) => {
-      row.querySelector('div.font-mono').textContent = `${prefix}${i + 1}`;
+      const code = `${prefix}${i + 1}`;
+      row.querySelector('.row-code').textContent = code;
+      row.querySelector('label').textContent = `Valor del capacitor ${code}`;
+      row._unitDropdown.setAriaLabel(`Unidad del capacitor ${code}`);
+
       const btn = row.querySelector('.btn-remove');
-      btn.style.visibility = rows.length > 2 ? 'visible' : 'hidden'; 
+      btn.setAttribute('aria-label', `Eliminar capacitor ${code}`);
+      btn.style.visibility = canRemove ? 'visible' : 'hidden';
+      btn.tabIndex = canRemove ? 0 : -1;
+      btn.setAttribute('aria-hidden', canRemove ? 'false' : 'true');
     });
   }
 
   // --- Listeners y Arranque ---
   targetValInput.addEventListener('input', updateTargetSuggestions);
-  targetUnitSelect.addEventListener('change', updateTargetSuggestions);
 
   document.getElementById('btn-add-serie').addEventListener('click', () => createRow('serie', 10, '1000000'));
   document.getElementById('btn-add-paralelo').addEventListener('click', () => createRow('paralelo', 10, '1000000'));
@@ -480,7 +869,7 @@
   btnApplySerie.addEventListener('click', () => applySuggestion('serie'));
   btnApplyParalelo.addEventListener('click', () => applySuggestion('paralelo'));
 
-  // Inicio por defecto con 2 capacitores cada lado (10 µF)
+  // Inicio por defecto con 2 capacitores por lado (10 µF)
   createRow('serie', 10, '1000000');
   createRow('serie', 10, '1000000');
   createRow('paralelo', 10, '1000000');

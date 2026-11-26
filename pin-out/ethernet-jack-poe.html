@@ -7,13 +7,24 @@
 <meta name="theme-color" content="#0f172a">
 <title>Ethernet, PoE y Registered Jack</title>
 <link rel="icon" type="image/svg+xml" href="/iconos/ethernet.svg">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ESQB0M5W6R');
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
 <style>
 :root{
   --bg:#0f172a;--panel:#1e293b;--ink:#f8fafc;--mute:#94a3b8;--line:#334155;
   --acc:#3b82f6;--accbg:#334155;--warn:#f0a070;--warnbg:#3a2418;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -27,6 +38,8 @@ html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px));scroll-behavio
 body{
   margin:0;background:var(--bg);color:var(--ink);
   font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
 }
 .wrap{max-width:860px;margin:0 auto;padding:0 18px}
 
@@ -54,6 +67,7 @@ header p.lead{max-width:62ch;color:var(--mute);margin:0 0 20px}
 .model{margin:0 0 14px}
 .model .row{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center}
 .model svg{display:block;width:300px;max-width:100%;height:auto}
+.model figcaption{font-size:13px;color:var(--mute);margin-top:8px}
 .plug-shell{fill:rgba(186,210,240,.10);stroke:#8fa6c4;stroke-width:2}
 .plug-lip{fill:none;stroke:#8fa6c4;stroke-width:5;stroke-linecap:round}
 .plug-slot{fill:rgba(0,0,0,.4)}
@@ -62,7 +76,7 @@ header p.lead{max-width:62ch;color:var(--mute);margin:0 0 20px}
 .plug-txt{fill:var(--ink);font:500 13px "IBM Plex Mono",monospace;text-anchor:middle;dominant-baseline:central}
 .plug-tag{fill:#dbe7f5;font:500 13px "IBM Plex Sans",sans-serif;text-anchor:middle}
 
-.legend{flex:1 1 230px;display:grid;gap:8px;font-size:14px}
+.legend{flex:1 1 250px;display:grid;gap:8px;font-size:14px}
 .legend div{display:flex;align-items:center;gap:9px}
 .legend .sw{width:24px;height:12px;border-radius:3px;border:1px solid rgba(0,0,0,.3);flex:none}
 .legend b{font:500 13px "IBM Plex Mono",monospace;width:12px}
@@ -70,7 +84,7 @@ header p.lead{max-width:62ch;color:var(--mute);margin:0 0 20px}
 
 .pinbtn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:22px}
 .pinbtn button{
-  font:inherit;font-size:14px;padding:5px 12px;
+  font:inherit;font-size:14px;padding:5px 14px;
   border:1px solid var(--line);background:var(--panel);color:var(--ink);
   border-radius:6px;cursor:pointer;min-height:44px;
   transition:background-color .15s ease,color .15s ease,border-color .15s ease;
@@ -79,7 +93,7 @@ header p.lead{max-width:62ch;color:var(--mute);margin:0 0 20px}
 
 /* ============ TABS ============ */
 nav{
-  position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);
+  position:sticky;top:0;z-index:5;background:var(--bg);
   border-bottom:1px solid var(--line);
 }
 nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
@@ -94,7 +108,7 @@ nav button{
 nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
 nav button:focus-visible{outline:2px solid var(--acc);outline-offset:-3px;border-radius:6px}
 
-button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 /* ============ CONTENIDO ============ */
 section{display:none;padding:26px 0 48px}
@@ -108,7 +122,7 @@ p{margin:0 0 14px;max-width:70ch}
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;background:var(--accbg)}
-tr:last-child td{border-bottom:0}
+tbody tr:last-child td{border-bottom:0}
 
 code,.m{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
 
@@ -120,6 +134,36 @@ code,.m{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
 
 ul{padding-left:20px;max-width:70ch;margin:0 0 14px}
 li{margin-bottom:5px}
+
+/* ============ CALCULADORA POE ============ */
+.calc-box{
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:16px;margin:14px 0 20px;max-width:70ch;
+}
+.calc-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+  margin-bottom:14px;
+}
+.calc-field{display:flex;flex-direction:column;gap:5px}
+.calc-field label{font-size:12.5px;font-weight:600;color:var(--mute)}
+.calc-field select,.calc-field input{
+  font:500 14px "IBM Plex Mono",monospace;
+  background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:6px;
+  padding:8px 10px;min-height:42px;width:100%;
+}
+.calc-results{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  padding-top:12px;border-top:1px solid var(--line);
+}
+.calc-stat{
+  background:var(--bg);border:1px solid var(--line);border-radius:6px;
+  padding:9px 11px;
+}
+.calc-stat span{display:block;font-size:11.5px;color:var(--mute)}
+.calc-stat strong{display:block;font:600 15px "IBM Plex Mono",monospace;color:var(--ink);margin-top:2px}
+.calc-msg{font-size:13px;color:var(--mute);margin:10px 0 0}
+.calc-msg.warn{color:var(--warn);font-weight:500}
 
 /* ============ SKIP LINK ============ */
 .skip{
@@ -149,8 +193,9 @@ li{margin-bottom:5px}
   section{padding:20px 0 36px}
   h2{font-size:21px}
   h3{font-size:17px;margin-top:24px}
-  p,ul,.note{max-width:none}
+  p,ul,.note,.calc-box{max-width:none}
   .note{padding:10px 12px}
+  .calc-grid,.calc-results{grid-template-columns:1fr}
   table{font-size:13.5px;min-width:520px}
   th,td{padding:8px 10px}
 }
@@ -164,24 +209,25 @@ li{margin-bottom:5px}
 
 /* ============ PRINT ============ */
 @media print{
-  nav,.pinbtn,.skip{display:none}
-  section{display:block!important;page-break-inside:avoid;padding:12px 0}
-  section + section{border-top:1px solid var(--line);margin-top:12px}
-  body{background:#fff;color:#000}
-  .tw{border-color:#999}
-  th{background:#eee!important}
-  .note{background:#f5f5f5!important;border-left-color:#666!important}
+  nav,.pinbtn,.skip,.calc-box{display:none!important}
+  section{display:block!important;padding:12px 0}
+  section + section{border-top:1px solid #999;margin-top:14px}
+  h2,h3{break-after:avoid;page-break-after:avoid}
+  .tw,.note,figure{break-inside:avoid;page-break-inside:avoid}
+  body{background:#fff;color:#000;padding:0}
+  .sub,.model figcaption,.legend small{color:#475569}
+  .tw{border-color:#999;background:#fff}
+  th{background:#eee!important;color:#000}
+  td,th{border-color:#ccc}
+  .note{background:#f5f5f5!important;border-left-color:#475569!important;color:#000}
+  .plug-shell{fill:rgba(148,163,184,.12);stroke:#475569}
+  .plug-lip{stroke:#475569}
+  .plug-slot{fill:rgba(15,23,42,.15)}
+  .plug-badge{fill:#fff;stroke:#475569}
+  .plug-txt{fill:#0f172a}
+  .plug-tag{fill:#fff}
 }
 </style>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-ESQB0M5W6R');
-</script>
 </head>
 <body>
 
@@ -202,12 +248,13 @@ li{margin-bottom:5px}
 
     <figure class="model">
       <div class="row">
-        <svg id="plug" viewBox="0 0 340 450" role="img" aria-label="Ficha RJ45 transparente vista desde arriba: ocho hilos paralelos hasta el frente, contactos dorados y la camisa del cable abajo"></svg>
+        <svg id="plug" viewBox="0 0 340 450" role="img" aria-label="Ficha modular 8P8C (RJ45) transparente vista de frente a los contactos dorados con la traba hacia atrás: pin 1 a la izquierda y pin 8 a la derecha"></svg>
         <div class="legend" id="legend"></div>
       </div>
+      <figcaption>Vista frontal de los contactos dorados (traba de retención hacia atrás): pin 1 a la izquierda, pin 8 a la derecha.</figcaption>
     </figure>
 
-    <div class="pinbtn">
+    <div class="pinbtn" role="group" aria-labelledby="pinbtn-label">
       <span id="pinbtn-label">Norma de pines:</span>
       <button type="button" id="bB" aria-pressed="true">T568B</button>
       <button type="button" id="bA" aria-pressed="false">T568A</button>
@@ -217,9 +264,9 @@ li{margin-bottom:5px}
 
 <nav aria-label="Secciones del documento">
   <div class="wrap" role="tablist">
-    <button role="tab" id="tab-eth" aria-selected="true"  aria-controls="eth" tabindex="0"  data-t="eth">Cable Ethernet</button>
-    <button role="tab" id="tab-poe" aria-selected="false" aria-controls="poe" tabindex="-1" data-t="poe">Power over Ethernet</button>
-    <button role="tab" id="tab-rj"  aria-selected="false" aria-controls="rj"  tabindex="-1" data-t="rj">Registered Jack</button>
+    <button type="button" role="tab" id="tab-eth" aria-selected="true"  aria-controls="eth" tabindex="0"  data-t="eth">Cable Ethernet</button>
+    <button type="button" role="tab" id="tab-poe" aria-selected="false" aria-controls="poe" tabindex="-1" data-t="poe">Power over Ethernet</button>
+    <button type="button" role="tab" id="tab-rj"  aria-selected="false" aria-controls="rj"  tabindex="-1" data-t="rj">Registered Jack</button>
   </div>
 </nav>
 
@@ -233,12 +280,16 @@ li{margin-bottom:5px}
 
     <h3>Categorías</h3>
     <div class="tw"><table>
-      <tr><th>Categoría</th><th>Ancho de banda</th><th>Velocidad típica</th><th>Observaciones</th></tr>
-      <tr><td>Cat5e</td><td>100 MHz</td><td>1 Gbps (1000BASE-T)</td><td>Mínimo recomendable hoy en instalaciones nuevas.</td></tr>
-      <tr><td>Cat6</td><td>250 MHz</td><td>1 Gbps; 10 Gbps hasta ~55 m</td><td>Suele incluir separador central en cruz.</td></tr>
-      <tr><td>Cat6A</td><td>500 MHz</td><td>10 Gbps hasta 100 m</td><td>Más grueso; habitual en oficinas y centros de datos.</td></tr>
-      <tr><td>Cat7</td><td>600 MHz</td><td>10 Gbps</td><td>Blindaje por par; norma ISO, no reconocida por TIA.</td></tr>
-      <tr><td>Cat8</td><td>2000 MHz</td><td>25/40 Gbps hasta 30 m</td><td>Pensado para enlaces cortos entre servidores y switches.</td></tr>
+      <thead>
+        <tr><th scope="col">Categoría</th><th scope="col">Ancho de banda</th><th scope="col">Velocidad típica</th><th scope="col">Observaciones</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cat5e</td><td>100 MHz</td><td>1 Gbps (1000BASE-T)</td><td>Mínimo recomendable hoy en instalaciones nuevas.</td></tr>
+        <tr><td>Cat6</td><td>250 MHz</td><td>1 Gbps; 10 Gbps hasta ~55 m</td><td>Suele incluir separador central en cruz.</td></tr>
+        <tr><td>Cat6A</td><td>500 MHz</td><td>10 Gbps hasta 100 m</td><td>Más grueso; habitual en oficinas y centros de datos.</td></tr>
+        <tr><td>Cat7</td><td>600 MHz</td><td>10 Gbps</td><td>Blindaje por par; norma ISO, no reconocida por TIA.</td></tr>
+        <tr><td>Cat8</td><td>2000 MHz</td><td>25/40 Gbps hasta 30 m</td><td>Pensado para enlaces cortos entre servidores y switches.</td></tr>
+      </tbody>
     </table></div>
 
     <h3>Construcción y blindaje</h3>
@@ -256,27 +307,79 @@ li{margin-bottom:5px}
     <h3>Pines y usos</h3>
     <p>El diagrama del plug de arriba cambia entre T568A y T568B (el selector de norma los alterna). Ambos son eléctricamente equivalentes; lo importante es usar el mismo en los dos extremos. Un cable con T568A en un extremo y T568B en el otro es un cable cruzado, innecesario en equipos modernos gracias a Auto-MDI-X.</p>
     <div class="tw"><table>
-      <tr><th>Estándar</th><th>Pines usados</th><th>Función</th></tr>
-      <tr><td>10/100BASE-T</td><td>1, 2, 3, 6</td><td>Un par transmite (1-2) y otro recibe (3-6). Quedan libres 4-5 y 7-8.</td></tr>
-      <tr><td>1000BASE-T y superiores</td><td>1-8</td><td>Los cuatro pares transmiten y reciben simultáneamente (full duplex bidireccional).</td></tr>
+      <thead>
+        <tr><th scope="col">Estándar</th><th scope="col">Pines usados</th><th scope="col">Función</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>10/100BASE-T</td><td>1, 2, 3, 6</td><td>Un par transmite (1-2) y otro recibe (3-6). Quedan libres 4-5 y 7-8.</td></tr>
+        <tr><td>1000BASE-T y superiores</td><td>1-8</td><td>Los cuatro pares transmiten y reciben simultáneamente (full duplex bidireccional).</td></tr>
+      </tbody>
     </table></div>
   </section>
 
   <!-- ============ POE ============ -->
-  <section id="poe" role="tabpanel" aria-labelledby="tab-poe" tabindex="0">
+  <section id="poe" role="tabpanel" aria-labelledby="tab-poe" tabindex="0" hidden>
     <h2>Power over Ethernet (PoE)</h2>
     <p class="sub">Datos y energía por el mismo cable, regulados por la familia IEEE 802.3af/at/bt.</p>
     <p>PoE permite alimentar dispositivos como cámaras IP, puntos de acceso Wi-Fi, teléfonos VoIP o microcontroladores con interfaz Ethernet sin una fuente de alimentación local. Dos actores participan: el <b>PSE</b> (Power Sourcing Equipment: switch o inyector) y el <b>PD</b> (Powered Device: el equipo alimentado).</p>
 
     <h3>Estándares</h3>
     <div class="tw"><table>
-      <tr><th>Norma</th><th>Nombre común</th><th>Potencia en PSE</th><th>Potencia útil en PD</th><th>Pares usados</th></tr>
-      <tr><td>802.3af (Tipo 1)</td><td>PoE</td><td>15,4 W</td><td>12,95 W</td><td>2</td></tr>
-      <tr><td>802.3at (Tipo 2)</td><td>PoE+</td><td>30 W</td><td>25,5 W</td><td>2</td></tr>
-      <tr><td>802.3bt (Tipo 3)</td><td>PoE++</td><td>60 W</td><td>51 W</td><td>4</td></tr>
-      <tr><td>802.3bt (Tipo 4)</td><td>PoE++</td><td>90 W</td><td>71,3 W</td><td>4</td></tr>
+      <thead>
+        <tr><th scope="col">Norma</th><th scope="col">Nombre común</th><th scope="col">Potencia en PSE</th><th scope="col">Potencia útil en PD</th><th scope="col">Pares usados</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>802.3af (Tipo 1)</td><td>PoE</td><td>15,4 W</td><td>12,95 W</td><td>2</td></tr>
+        <tr><td>802.3at (Tipo 2)</td><td>PoE+</td><td>30 W</td><td>25,5 W</td><td>2</td></tr>
+        <tr><td>802.3bt (Tipo 3)</td><td>PoE++</td><td>60 W</td><td>51 W</td><td>4</td></tr>
+        <tr><td>802.3bt (Tipo 4)</td><td>PoE++</td><td>90 W</td><td>71,3 W</td><td>4</td></tr>
+      </tbody>
     </table></div>
     <p>La diferencia entre la potencia del PSE y la del PD corresponde a las pérdidas por resistencia del cable. La tensión nominal en el PSE es de 44 a 57 V de corriente continua.</p>
+
+    <h3>Estimador de caída de tensión y potencia en PD</h3>
+    <div class="calc-box" aria-live="polite">
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="poe-std">Estándar IEEE</label>
+          <select id="poe-std">
+            <option value="af">802.3af (15,4 W · 2 pares)</option>
+            <option value="at" selected>802.3at (30 W · 2 pares)</option>
+            <option value="bt3">802.3bt T3 (60 W · 4 pares)</option>
+            <option value="bt4">802.3bt T4 (90 W · 4 pares)</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label for="poe-cable">Conductor</label>
+          <select id="poe-cable">
+            <option value="cat5e">Cat5e (24 AWG cobre)</option>
+            <option value="cat6" selected>Cat6 (23 AWG cobre)</option>
+            <option value="cat6a">Cat6A (23 AWG cobre)</option>
+            <option value="cca">CCA 24 AWG (aluminio)</option>
+          </select>
+        </div>
+        <div class="calc-field">
+          <label for="poe-len">Longitud (m)</label>
+          <input type="number" id="poe-len" min="1" max="150" value="50">
+        </div>
+      </div>
+
+      <div class="calc-results">
+        <div class="calc-stat">
+          <span>Potencia útil en PD</span>
+          <strong id="poe-out-p">27,82 W</strong>
+        </div>
+        <div class="calc-stat">
+          <span>Tensión en PD (ΔV)</span>
+          <strong id="poe-out-v">45,65 V (−4,35 V)</strong>
+        </div>
+        <div class="calc-stat">
+          <span>Pérdida en cable</span>
+          <strong id="poe-out-loss">2,18 W</strong>
+        </div>
+      </div>
+      <p id="poe-out-msg" class="calc-msg">Cálculo estimado a potencia máxima de puerto bajo tensión mínima garantizada del PSE.</p>
+    </div>
 
     <h3>Negociación: cómo evita dañar equipos</h3>
     <p>El PSE no aplica tensión de entrada. Primero envía una tensión baja (2,7 a 10 V) y busca una firma de resistencia de aproximadamente 25 kΩ en el PD. Solo si la detecta clasifica el equipo (clases 0 a 8, según su consumo) y recién después eleva la tensión a ~48 V. Un dispositivo sin PoE, como una laptop o un router común, nunca recibe la tensión de alimentación.</p>
@@ -298,7 +401,7 @@ li{margin-bottom:5px}
   </section>
 
   <!-- ============ RJ ============ -->
-  <section id="rj" role="tabpanel" aria-labelledby="tab-rj" tabindex="0">
+  <section id="rj" role="tabpanel" aria-labelledby="tab-rj" tabindex="0" hidden>
     <h2>Registered Jack (RJ)</h2>
     <p class="sub">Una nomenclatura de servicio telefónico estadounidense que terminó nombrando conectores físicos.</p>
     <p>«Registered Jack» designa interfaces estandarizadas de la red telefónica de Estados Unidos, registradas bajo el sistema USOC. Cada código RJ define no solo la forma del conector sino también la función de cada pin y el servicio al que se conecta. Con el tiempo, el uso coloquial confundió el código con el conector físico.</p>
@@ -306,14 +409,18 @@ li{margin-bottom:5px}
     <h3>Conector físico y nomenclatura</h3>
     <p>Los conectores modulares se describen por posiciones y contactos: <code>6P2C</code> significa seis posiciones y dos contactos cableados; <code>8P8C</code>, ocho posiciones y ocho contactos.</p>
     <div class="tw"><table>
-      <tr><th>Código</th><th>Conector</th><th>Uso</th></tr>
-      <tr><td>RJ11</td><td>6P2C</td><td>Una línea telefónica analógica (pines centrales 3-4).</td></tr>
-      <tr><td>RJ14</td><td>6P4C</td><td>Dos líneas telefónicas.</td></tr>
-      <tr><td>RJ25</td><td>6P6C</td><td>Tres líneas telefónicas.</td></tr>
-      <tr><td>RJ9 / RJ10 / RJ22</td><td>4P4C</td><td>Auriculares de teléfono.</td></tr>
-      <tr><td>RJ45</td><td>8P8C (uso común)</td><td>Ethernet de par trenzado. Ver aclaración abajo.</td></tr>
-      <tr><td>RJ48</td><td>8P8C</td><td>Líneas digitales T1/E1.</td></tr>
-      <tr><td>RJ21</td><td>50 pines Amphenol</td><td>Hasta 25 líneas; troncales y paneles de distribución.</td></tr>
+      <thead>
+        <tr><th scope="col">Código</th><th scope="col">Conector</th><th scope="col">Uso</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>RJ11</td><td>6P2C</td><td>Una línea telefónica analógica (pines centrales 3-4).</td></tr>
+        <tr><td>RJ14</td><td>6P4C</td><td>Dos líneas telefónicas.</td></tr>
+        <tr><td>RJ25</td><td>6P6C</td><td>Tres líneas telefónicas.</td></tr>
+        <tr><td>RJ9 / RJ10 / RJ22</td><td>4P4C</td><td>Auriculares de teléfono.</td></tr>
+        <tr><td>RJ45</td><td>8P8C (uso común)</td><td>Ethernet de par trenzado. Ver aclaración abajo.</td></tr>
+        <tr><td>RJ48</td><td>8P8C</td><td>Líneas digitales T1/E1.</td></tr>
+        <tr><td>RJ21</td><td>50 pines Amphenol</td><td>Hasta 25 líneas; troncales y paneles de distribución.</td></tr>
+      </tbody>
     </table></div>
 
     <div class="note"><b>«RJ45» es un nombre impropio para Ethernet.</b> El RJ45 original era una interfaz telefónica para módems que usaba un conector 8P2C con un tope mecánico (clave) distinto. El conector de Ethernet es técnicamente un <b>8P8C</b> con cableado T568A/B. Aun así, el término RJ45 es universal en la industria y se entiende sin ambigüedad en la práctica.</div>
@@ -336,7 +443,7 @@ li{margin-bottom:5px}
   'use strict';
 
   /* =========================================================
-     DATOS DE PINES
+     DATOS DE PINES Y PARES TIA-568
      ========================================================= */
   const PINOUT_T568B = [
     ['orange', 'white'], ['orange'], ['green', 'white'], ['blue'],
@@ -346,9 +453,10 @@ li{margin-bottom:5px}
     ['green', 'white'],  ['green'],  ['orange', 'white'], ['blue'],
     ['blue', 'white'],   ['orange'], ['brown', 'white'],  ['brown']
   ];
-  const COLORS = { orange: '#f28c28', green: '#2e9e4f', blue: '#2f6fd6', brown: '#7a4b2a' };
-  const NAMES  = { orange: 'naranja', green: 'verde', blue: 'azul', brown: 'marrón' };
-  const SIGNALS = ['TX+', 'TX−', 'RX+', '', '', 'RX−', '', ''];
+  const COLORS  = { orange: '#f28c28', green: '#2e9e4f', blue: '#2f6fd6', brown: '#7a4b2a' };
+  const NAMES   = { orange: 'naranja', green: 'verde', blue: 'azul', brown: 'marrón' };
+  const PAIR_NO = { blue: 'P1', orange: 'P2', green: 'P3', brown: 'P4' };
+  const SIGNALS = ['TX+', 'TX−', 'RX+', 'BI_DC+', 'BI_DC−', 'RX−', 'BI_DD+', 'BI_DD−'];
 
   /* =========================================================
      SVG DEL CONECTOR + LEYENDA
@@ -404,7 +512,6 @@ li{margin-bottom:5px}
     }
 
     svg += `</g>`;
-
     plugSvg.innerHTML = svg;
 
     let legend = '';
@@ -416,8 +523,8 @@ li{margin-bottom:5px}
       const bg = wire[1]
         ? `repeating-linear-gradient(135deg,${baseColor} 0 4px,#fff 4px 8px)`
         : baseColor;
-      const row = `<div><b>${i + 1}</b><span class="sw" style="background:${bg}"></span>${name}<small>${SIGNALS[i]}</small></div>`;
-      legend += row;
+      const tag = `${PAIR_NO[wire[0]]} · ${SIGNALS[i]}`;
+      legend += `<div><b>${i + 1}</b><span class="sw" style="background:${bg}"></span>${name}<small>${tag}</small></div>`;
     }
     legendEl.innerHTML = legend;
   }
@@ -438,10 +545,69 @@ li{margin-bottom:5px}
   btnA.addEventListener('click', () => setStandard(false));
 
   /* =========================================================
+     CALCULADORA POE
+     ========================================================= */
+  const POE_SPECS = {
+    af:  { pPse: 15.4, vPse: 44, pairs: 2 },
+    at:  { pPse: 30.0, vPse: 50, pairs: 2 },
+    bt3: { pPse: 60.0, vPse: 50, pairs: 4 },
+    bt4: { pPse: 90.0, vPse: 52, pairs: 4 }
+  };
+  // Resistencia de lazo por par cada 100 m (Ω / 100 m)
+  const LOOP_R_100M = {
+    cat5e: 18.8,
+    cat6:  14.5,
+    cat6a: 13.8,
+    cca:   29.5
+  };
+
+  const poeStd   = document.getElementById('poe-std');
+  const poeCable = document.getElementById('poe-cable');
+  const poeLen   = document.getElementById('poe-len');
+  const poeOutP  = document.getElementById('poe-out-p');
+  const poeOutV  = document.getElementById('poe-out-v');
+  const poeOutL  = document.getElementById('poe-out-loss');
+  const poeMsg   = document.getElementById('poe-out-msg');
+
+  function updatePoeCalc() {
+    const spec = POE_SPECS[poeStd.value] || POE_SPECS.at;
+    const cableKey = poeCable.value;
+    const r100 = LOOP_R_100M[cableKey] || 14.5;
+    const len = Math.max(0, Math.min(300, parseFloat(poeLen.value) || 0));
+
+    const rPair = r100 * (len / 100);
+    const rEff = spec.pairs === 4 ? rPair / 2 : rPair;
+
+    const current = spec.pPse / spec.vPse;
+    const vDrop = current * rEff;
+    const vPd = Math.max(0, spec.vPse - vDrop);
+    const pLoss = Math.min(spec.pPse, current * current * rEff);
+    const pPd = Math.max(0, spec.pPse - pLoss);
+
+    poeOutP.textContent = `${pPd.toFixed(2).replace('.', ',')} W`;
+    poeOutV.textContent = `${vPd.toFixed(2).replace('.', ',')} V (−${vDrop.toFixed(2).replace('.', ',')} V)`;
+    poeOutL.textContent = `${pLoss.toFixed(2).replace('.', ',')} W`;
+
+    if (cableKey === 'cca') {
+      poeMsg.className = 'calc-msg warn';
+      poeMsg.textContent = 'Advertencia: el cable CCA presenta alta resistencia óhmica, sobrecalentamiento y no cumple TIA-568.';
+    } else if (len > 100) {
+      poeMsg.className = 'calc-msg warn';
+      poeMsg.textContent = 'Advertencia: la longitud supera el límite normativo de 100 m por canal Ethernet.';
+    } else {
+      poeMsg.className = 'calc-msg';
+      poeMsg.textContent = `Cálculo estimado a potencia máxima de puerto (${spec.pPse.toString().replace('.', ',')} W) y tensión mínima garantizada del PSE (${spec.vPse} V).`;
+    }
+  }
+
+  [poeStd, poeCable, poeLen].forEach(el => el.addEventListener('input', updatePoeCalc));
+
+  /* =========================================================
      TABS + NAVEGACIÓN
      ========================================================= */
   const tabs = Array.from(document.querySelectorAll('nav [role="tab"]'));
   const panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
+  const reducedMotionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
   function activateTab(index, { focus = false, updateHash = true } = {}) {
     const clamped = Math.max(0, Math.min(tabs.length - 1, index));
@@ -451,7 +617,9 @@ li{margin-bottom:5px}
       tab.tabIndex = selected ? 0 : -1;
     });
     panels.forEach((panel, i) => {
-      panel.classList.toggle('on', i === clamped);
+      const selected = i === clamped;
+      panel.classList.toggle('on', selected);
+      panel.hidden = !selected;
     });
     if (focus) tabs[clamped].focus();
     if (updateHash) {
@@ -467,7 +635,12 @@ li{margin-bottom:5px}
     if (!btn) return;
     activateTab(tabs.indexOf(btn));
     const nav = document.querySelector('nav');
-    window.scrollTo({ top: nav.offsetTop, behavior: 'smooth' });
+    if (window.scrollY > nav.offsetTop) {
+      window.scrollTo({
+        top: nav.offsetTop,
+        behavior: reducedMotionQuery.matches ? 'auto' : 'smooth'
+      });
+    }
   });
 
   document.querySelector('nav [role="tablist"]').addEventListener('keydown', (e) => {
@@ -496,6 +669,7 @@ li{margin-bottom:5px}
      INIT
      ========================================================= */
   setStandard(true);
+  updatePoeCalc();
   activateFromHash();
 
 })();

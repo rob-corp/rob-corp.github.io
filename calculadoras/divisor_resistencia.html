@@ -34,12 +34,46 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-ESQB0M5W6R');
+</script>
+
 <style>
   *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 
   :focus { outline: none; }
-  :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-radius: 10px; }
+
+  /* Enlace de salto accesible */
+  .skip-link {
+    position: absolute;
+    top: -100px;
+    left: 12px;
+    z-index: 60;
+    padding: 10px 16px;
+    background: #3b82f6;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 0.875rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: top 0.2s ease;
+  }
+  .skip-link:focus {
+    top: 12px;
+    outline: 2px solid #f8fafc;
+    outline-offset: 2px;
+  }
 
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: #0f172a; }
@@ -48,29 +82,60 @@
   html { scrollbar-color: #334155 #0f172a; scrollbar-width: thin; }
 
   /* Ocultar flechas de inputs numéricos */
-  input[type="number"]::-webkit-inner-spin-button, 
+  input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
   input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
   .glow-svg { filter: drop-shadow(0 0 12px rgba(96,165,250,0.3)); }
   .glow-orange { filter: drop-shadow(0 0 12px rgba(240,160,112,0.4)); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media print {
+    .skip-link {
+      display: none !important;
+    }
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      padding: 0 !important;
+    }
+    header {
+      position: static !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+    header h1, h2, h3, label, span, p, input, button {
+      color: #0f172a !important;
+    }
+    .bg-\[\#0f172a\], .bg-\[\#1e293b\], .bg-\[\#334155\] {
+      background: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+    .glow-svg, .glow-orange {
+      filter: none !important;
+    }
+  }
 </style>
 </head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
 
-  gtag('config', 'G-ESQB0M5W6R');
-</script><body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
 
 <header class="bg-[#0f172a] border-b border-[#334155] sticky top-0 z-50 px-4 py-3.5 sm:px-8 shadow-lg shadow-black/30">
   <div class="max-w-7xl mx-auto flex items-center justify-between">
     <a href="/index.html" class="inline-flex items-center gap-3.5 group">
       <div class="w-10 h-10 flex items-center justify-center bg-[#1e293b] border border-[#3b82f6]/60 rounded-xl p-1.5 transition-colors group-hover:border-[#3b82f6]">
-        <img src="/iconos/union.svg" alt="" class="w-full h-full object-contain" aria-hidden="true" width="40" height="40">
+        <img src="/iconos/union.svg" alt="" class="w-full h-full object-contain" aria-hidden="true" width="40" height="40" onerror="this.style.display='none'">
       </div>
       <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white group-hover:text-[#60a5fa] transition-colors">
         Divisor Resistivo
@@ -79,20 +144,20 @@
   </div>
 </header>
 
-<main class="flex-grow w-full max-w-[1400px] mx-auto px-4 py-8 sm:px-8 flex flex-col items-center">
+<main id="main" class="flex-grow w-full max-w-[1400px] mx-auto px-4 py-8 sm:px-8 flex flex-col items-center">
 
   <div class="w-full bg-[#1e293b] border border-[#334155] rounded-3xl p-6 sm:p-10 shadow-2xl shadow-black/40 relative">
-    
+
     <!-- ==================== BLOQUE SUPERIOR CENTRAL (VIN) ==================== -->
     <div class="flex justify-center mb-8 lg:absolute lg:top-10 lg:left-1/2 lg:-translate-x-1/2 z-20">
-      <div class="bg-[#0f172a] border border-[#3b82f6] rounded-xl p-4 shadow-[0_0_25px_rgba(59,130,246,0.15)] flex flex-col items-center w-full max-w-[220px]">
+      <div class="bg-[#0f172a] border border-[#3b82f6] rounded-2xl p-4 shadow-[0_0_25px_rgba(59,130,246,0.15)] flex flex-col items-center w-full max-w-[220px]">
         <label for="vin-val" class="text-xs font-bold text-[#60a5fa] uppercase tracking-widest mb-2 flex items-center gap-1.5">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
           Voltaje Entrada (Vin)
         </label>
         <div class="flex items-center gap-2 w-full">
-          <input type="number" id="vin-val" value="12" min="0" step="any" class="w-full bg-[#1e293b] border border-[#334155] rounded-lg px-2 py-2 text-white text-center font-mono font-bold text-xl focus:border-[#3b82f6] transition-colors">
-          <span class="text-slate-400 font-bold font-mono text-xl">V</span>
+          <input type="number" id="vin-val" inputmode="decimal" value="12" min="0" step="any" class="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-2 py-2 text-white text-center font-mono font-bold text-xl focus:border-[#3b82f6] transition-colors">
+          <span class="text-slate-400 font-bold font-mono text-xl" aria-hidden="true">V</span>
         </div>
       </div>
     </div>
@@ -102,41 +167,73 @@
 
       <!-- COLUMNA IZQUIERDA: RESISTENCIAS DEL DIVISOR -->
       <div class="flex flex-col gap-16 lg:py-10">
-        
+
         <!-- R1 (Superior) -->
-        <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-5 shadow-lg relative group">
+        <div class="bg-[#0f172a] border border-[#334155] rounded-2xl p-5 shadow-lg relative group">
           <div class="absolute -right-4 top-1/2 -translate-y-1/2 w-4 h-0.5 bg-[#334155] hidden lg:block group-hover:bg-[#60a5fa] transition-colors"></div>
-          <span class="font-mono font-bold text-white text-lg flex items-center gap-2 mb-3">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa]"></span> Resistencia 1
-          </span>
+          <label for="r1-val" class="font-mono font-bold text-white text-lg flex items-center gap-2 mb-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa]" aria-hidden="true"></span> Resistencia 1
+          </label>
           <div class="flex items-center gap-2">
-            <input type="number" id="r1-val" value="10" min="0" step="any" class="w-full bg-[#1e293b] border border-[#334155] rounded px-3 py-2.5 text-white font-mono text-lg focus:border-[#3b82f6] transition-colors">
-            <select id="r1-unit" class="bg-[#334155] border border-[#334155] rounded px-2 py-2.5 text-white font-bold cursor-pointer focus:border-[#3b82f6] transition-colors">
-              <option value="1">Ω</option>
-              <option value="1000" selected>kΩ</option>
-              <option value="1000000">MΩ</option>
-            </select>
+            <input type="number" id="r1-val" inputmode="decimal" value="10" min="0" step="any" class="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-3 py-2.5 text-white font-mono text-lg focus:border-[#3b82f6] transition-colors">
+            <div class="relative shrink-0">
+              <label for="dd-r1-btn" class="sr-only">Unidad de Resistencia 1</label>
+              <select id="r1-unit" class="hidden" aria-hidden="true" tabindex="-1">
+                <option value="1">Ω</option>
+                <option value="1000" selected>kΩ</option>
+                <option value="1000000">MΩ</option>
+              </select>
+              <button type="button" id="dd-r1-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="dd-r1-menu"
+                      class="bg-[#334155] hover:bg-[#475569] border border-[#475569]/60 hover:border-[#3b82f6] rounded-xl px-3 py-2.5 text-white font-bold text-sm flex items-center justify-between gap-1.5 min-w-[74px] transition-colors cursor-pointer">
+                <span id="dd-r1-label">kΩ</span>
+                <svg class="w-3.5 h-3.5 text-slate-300 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <div id="dd-r1-menu" role="listbox" aria-label="Unidad de Resistencia 1"
+                   class="hidden absolute top-full right-0 mt-1.5 z-50 bg-[#1e293b] border border-[#475569] rounded-2xl p-1.5 shadow-2xl shadow-black/60 space-y-1 min-w-[84px]">
+                <button type="button" role="option" aria-selected="false" data-dd-opt data-value="1"       class="dd-opt w-full text-center px-3 py-1.5 text-sm font-medium text-slate-100 hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap">Ω</button>
+                <button type="button" role="option" aria-selected="true"  data-dd-opt data-value="1000"    class="dd-opt w-full text-center px-3 py-1.5 text-sm font-bold text-white bg-[#3b82f6] rounded-xl transition-colors whitespace-nowrap shadow-sm">kΩ</button>
+                <button type="button" role="option" aria-selected="false" data-dd-opt data-value="1000000" class="dd-opt w-full text-center px-3 py-1.5 text-sm font-medium text-slate-100 hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap">MΩ</button>
+              </div>
+            </div>
           </div>
-          <div class="text-xs text-slate-400 mt-2 flex justify-between items-center">
+          <div class="text-xs text-slate-300 mt-2 flex justify-between items-center">
             Comercial E12: <span id="r1-e12" class="text-[#f0a070] font-mono font-bold">10 kΩ</span>
           </div>
         </div>
 
         <!-- R2 (Inferior) -->
-        <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-5 shadow-lg relative group">
+        <div class="bg-[#0f172a] border border-[#334155] rounded-2xl p-5 shadow-lg relative group">
           <div class="absolute -right-4 top-1/2 -translate-y-1/2 w-4 h-0.5 bg-[#334155] hidden lg:block group-hover:bg-[#60a5fa] transition-colors"></div>
-          <span class="font-mono font-bold text-white text-lg flex items-center gap-2 mb-3">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa]"></span> Resistencia 2
-          </span>
+          <label for="r2-val" class="font-mono font-bold text-white text-lg flex items-center gap-2 mb-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa]" aria-hidden="true"></span> Resistencia 2
+          </label>
           <div class="flex items-center gap-2">
-            <input type="number" id="r2-val" value="10" min="0" step="any" class="w-full bg-[#1e293b] border border-[#334155] rounded px-3 py-2.5 text-white font-mono text-lg focus:border-[#3b82f6] transition-colors">
-            <select id="r2-unit" class="bg-[#334155] border border-[#334155] rounded px-2 py-2.5 text-white font-bold cursor-pointer focus:border-[#3b82f6] transition-colors">
-              <option value="1">Ω</option>
-              <option value="1000" selected>kΩ</option>
-              <option value="1000000">MΩ</option>
-            </select>
+            <input type="number" id="r2-val" inputmode="decimal" value="10" min="0" step="any" class="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-3 py-2.5 text-white font-mono text-lg focus:border-[#3b82f6] transition-colors">
+            <div class="relative shrink-0">
+              <label for="dd-r2-btn" class="sr-only">Unidad de Resistencia 2</label>
+              <select id="r2-unit" class="hidden" aria-hidden="true" tabindex="-1">
+                <option value="1">Ω</option>
+                <option value="1000" selected>kΩ</option>
+                <option value="1000000">MΩ</option>
+              </select>
+              <button type="button" id="dd-r2-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="dd-r2-menu"
+                      class="bg-[#334155] hover:bg-[#475569] border border-[#475569]/60 hover:border-[#3b82f6] rounded-xl px-3 py-2.5 text-white font-bold text-sm flex items-center justify-between gap-1.5 min-w-[74px] transition-colors cursor-pointer">
+                <span id="dd-r2-label">kΩ</span>
+                <svg class="w-3.5 h-3.5 text-slate-300 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <div id="dd-r2-menu" role="listbox" aria-label="Unidad de Resistencia 2"
+                   class="hidden absolute top-full right-0 mt-1.5 z-50 bg-[#1e293b] border border-[#475569] rounded-2xl p-1.5 shadow-2xl shadow-black/60 space-y-1 min-w-[84px]">
+                <button type="button" role="option" aria-selected="false" data-dd-opt data-value="1"       class="dd-opt w-full text-center px-3 py-1.5 text-sm font-medium text-slate-100 hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap">Ω</button>
+                <button type="button" role="option" aria-selected="true"  data-dd-opt data-value="1000"    class="dd-opt w-full text-center px-3 py-1.5 text-sm font-bold text-white bg-[#3b82f6] rounded-xl transition-colors whitespace-nowrap shadow-sm">kΩ</button>
+                <button type="button" role="option" aria-selected="false" data-dd-opt data-value="1000000" class="dd-opt w-full text-center px-3 py-1.5 text-sm font-medium text-slate-100 hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap">MΩ</button>
+              </div>
+            </div>
           </div>
-          <div class="text-xs text-slate-400 mt-2 flex justify-between items-center">
+          <div class="text-xs text-slate-300 mt-2 flex justify-between items-center">
             Comercial E12: <span id="r2-e12" class="text-[#f0a070] font-mono font-bold">10 kΩ</span>
           </div>
         </div>
@@ -145,35 +242,35 @@
 
       <!-- COLUMNA CENTRAL: ESQUEMA VECTORIAL -->
       <div class="flex justify-center pointer-events-none">
-        <svg viewBox="0 0 400 600" class="h-[500px] sm:h-[650px] w-auto text-[#60a5fa] glow-svg">
+        <svg id="svg-divider" role="img" aria-label="Esquema del divisor resistivo con entrada Vin, resistencias R1 y R2, salida Vout y resistencia de carga RL conectada" viewBox="0 0 400 600" class="h-[500px] sm:h-[650px] w-auto text-[#60a5fa] glow-svg">
           <!-- Vin Top -->
           <path d="M200,80 L200,30 M185,50 L200,30 L215,50" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
           <text x="200" y="100" fill="currentColor" font-size="24" font-family="monospace" text-anchor="middle">Vin</text>
-          
+
           <!-- Line to R1 -->
           <path d="M200,120 L200,160" fill="none" stroke="currentColor" stroke-width="5"/>
-          
+
           <!-- R1 -->
           <rect x="160" y="160" width="80" height="110" rx="4" fill="#0f172a" stroke="currentColor" stroke-width="5"/>
           <text x="200" y="222" fill="currentColor" font-size="28" font-family="monospace" font-weight="bold" text-anchor="middle" dominant-baseline="middle">R1</text>
-          
+
           <!-- Line to Center Node -->
           <path d="M200,270 L200,340" fill="none" stroke="currentColor" stroke-width="5"/>
           <circle cx="200" cy="340" r="10" fill="currentColor"/>
-          
+
           <!-- Line to R2 (Down) -->
           <path d="M200,340 L200,410" fill="none" stroke="currentColor" stroke-width="5"/>
-          
+
           <!-- R2 -->
           <rect x="160" y="410" width="80" height="110" rx="4" fill="#0f172a" stroke="currentColor" stroke-width="5"/>
           <text x="200" y="472" fill="currentColor" font-size="28" font-family="monospace" font-weight="bold" text-anchor="middle" dominant-baseline="middle">R2</text>
-          
+
           <!-- Line R2 to GND -->
           <path d="M200,520 L200,560" fill="none" stroke="currentColor" stroke-width="5"/>
 
           <!-- Line Right to Vout Node -->
           <path d="M200,340 L320,340" fill="none" stroke="currentColor" stroke-width="5"/>
-          
+
           <!-- Line Down to RL (Se dibuja antes que el nodo para quedar por debajo) -->
           <g id="svg-rl" class="transition-opacity duration-300">
             <path d="M320,340 L320,410" fill="none" stroke="currentColor" stroke-width="5"/>
@@ -196,61 +293,77 @@
 
       <!-- COLUMNA DERECHA: INTERACCIÓN Y CARGA -->
       <div class="flex flex-col gap-8 lg:py-4">
-        
+
         <!-- VOUT CONTROL (CALCULADORA INVERSA) -->
-        <div class="bg-[#0f172a] border border-[#f0a070]/60 rounded-xl p-5 shadow-[0_0_20px_rgba(240,160,112,0.1)] relative">
+        <div class="bg-[#0f172a] border border-[#f0a070]/60 rounded-2xl p-5 shadow-[0_0_20px_rgba(240,160,112,0.1)] relative">
           <div class="absolute -left-4 top-1/2 -translate-y-1/2 w-4 h-0.5 bg-[#f0a070] hidden lg:block"></div>
-          
-          <h3 class="text-sm font-bold text-[#f0a070] uppercase tracking-widest mb-3 flex items-center justify-between">
+
+          <h2 class="text-sm font-bold text-[#f0a070] uppercase tracking-widest mb-3 flex items-center justify-between">
             Salida (Vout)
-          </h3>
-          
+          </h2>
+
           <div class="flex flex-col gap-4">
             <!-- Vout Real -->
-            <div class="bg-[#1e293b] border border-[#334155] rounded-lg p-3 flex flex-col items-center">
-              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Vout Real Actual</span>
-              <span id="vout-real" class="text-3xl font-mono font-bold text-white mt-1">5.00 V</span>
+            <div class="bg-[#1e293b] border border-[#334155] rounded-xl p-3 flex flex-col items-center" aria-live="polite">
+              <span class="text-[10px] text-slate-300 font-bold uppercase tracking-wider">Vout Real Actual</span>
+              <span id="vout-real" class="text-3xl font-mono font-bold text-white mt-1">5.714 V</span>
             </div>
 
             <!-- Modificar Vout -->
             <div class="flex flex-col gap-1.5 mt-2 pt-4 border-t border-[#334155]">
-              <label class="text-[11px] text-slate-300 font-semibold uppercase">Establecer Vout Deseado:</label>
+              <label for="vout-target" class="text-[11px] text-slate-300 font-semibold uppercase">Establecer Vout Deseado:</label>
               <div class="flex items-center gap-2">
-                <input type="number" id="vout-target" value="5" min="0" step="any" class="w-full bg-[#1e293b] border border-[#334155] rounded px-3 py-2 text-[#f0a070] font-mono font-bold text-lg focus:border-[#f0a070] transition-colors">
-                <span class="text-slate-400 font-bold font-mono">V</span>
+                <input type="number" id="vout-target" inputmode="decimal" value="5" min="0" step="any" class="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-3 py-2 text-[#f0a070] font-mono font-bold text-lg focus:border-[#f0a070] transition-colors">
+                <span class="text-slate-400 font-bold font-mono" aria-hidden="true">V</span>
               </div>
-              <button id="btn-auto-adjust" class="w-full mt-2 py-2.5 bg-[#f0a070] text-[#0f172a] text-xs font-bold uppercase tracking-wider rounded flex items-center justify-center gap-2 hover:bg-[#fbbf24] transition-colors shadow-lg shadow-[#f0a070]/20">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-                Ajustar R1 y R2
+              <button type="button" id="btn-auto-adjust" class="w-full mt-2 py-2.5 bg-[#f0a070] text-[#0f172a] text-xs font-bold uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 hover:bg-[#fbbf24] transition-colors shadow-lg shadow-[#f0a070]/20 cursor-pointer">
+                <svg id="btn-auto-icon" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                <span id="btn-auto-label">Ajustar R1 y R2</span>
               </button>
-              <span class="text-[10px] text-center text-slate-400 mt-1">Busca la combinación E12 exacta</span>
+              <span id="adjust-feedback" role="status" aria-live="polite" class="text-[10px] text-center text-slate-300 mt-1 min-h-[14px]">Busca la combinación E12 exacta</span>
             </div>
           </div>
         </div>
 
         <!-- RESISTENCIA DE CARGA (RL) -->
-        <div class="bg-[#0f172a] border border-[#334155] rounded-xl p-5 shadow-lg relative group">
+        <div class="bg-[#0f172a] border border-[#334155] rounded-2xl p-5 shadow-lg relative group">
           <div class="absolute -left-4 top-[70%] -translate-y-1/2 w-4 h-0.5 bg-[#334155] hidden lg:block group-hover:bg-[#60a5fa] transition-colors"></div>
-          
+
           <div class="flex justify-between items-center mb-4 border-b border-[#334155] pb-3">
-            <span class="font-mono font-bold text-white text-base">Carga (RL)</span>
-            <label class="inline-flex items-center cursor-pointer">
+            <label for="rl-val" class="font-mono font-bold text-white text-base">Carga (RL)</label>
+            <label for="rl-toggle" class="inline-flex items-center cursor-pointer">
               <input type="checkbox" id="rl-toggle" class="sr-only peer" checked>
-              <div class="relative w-9 h-5 bg-[#334155] rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-[#0f172a] after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-slate-300 after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#3b82f6] peer-checked:after:bg-white"></div>
+              <div class="relative w-9 h-5 bg-[#334155] rounded-full peer peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[#3b82f6] peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-[#0f172a] after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-slate-300 after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#3b82f6] peer-checked:after:bg-white"></div>
               <span class="ms-2 text-xs font-semibold text-slate-300 select-none">Conectada</span>
             </label>
           </div>
-          
+
           <div id="rl-inputs-container" class="transition-opacity duration-300 flex flex-col gap-2">
             <div class="flex items-center gap-2">
-              <input type="number" id="rl-val" value="100" min="0" step="any" class="w-full bg-[#1e293b] border border-[#334155] rounded px-3 py-2 text-white font-mono text-base focus:border-[#3b82f6] transition-colors">
-              <select id="rl-unit" class="bg-[#334155] border border-[#334155] rounded px-2 py-2 text-white font-bold cursor-pointer focus:border-[#3b82f6] transition-colors">
-                <option value="1">Ω</option>
-                <option value="1000" selected>kΩ</option>
-                <option value="1000000">MΩ</option>
-              </select>
+              <input type="number" id="rl-val" inputmode="decimal" value="100" min="0" step="any" class="w-full bg-[#1e293b] border border-[#334155] rounded-xl px-3 py-2 text-white font-mono text-base focus:border-[#3b82f6] transition-colors">
+              <div class="relative shrink-0">
+                <label for="dd-rl-btn" class="sr-only">Unidad de resistencia de carga RL</label>
+                <select id="rl-unit" class="hidden" aria-hidden="true" tabindex="-1">
+                  <option value="1">Ω</option>
+                  <option value="1000" selected>kΩ</option>
+                  <option value="1000000">MΩ</option>
+                </select>
+                <button type="button" id="dd-rl-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="dd-rl-menu"
+                        class="bg-[#334155] hover:bg-[#475569] border border-[#475569]/60 hover:border-[#3b82f6] rounded-xl px-3 py-2 text-white font-bold text-sm flex items-center justify-between gap-1.5 min-w-[74px] transition-colors cursor-pointer">
+                  <span id="dd-rl-label">kΩ</span>
+                  <svg class="w-3.5 h-3.5 text-slate-300 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+                <div id="dd-rl-menu" role="listbox" aria-label="Unidad de resistencia de carga RL"
+                     class="hidden absolute top-full right-0 mt-1.5 z-50 bg-[#1e293b] border border-[#475569] rounded-2xl p-1.5 shadow-2xl shadow-black/60 space-y-1 min-w-[84px]">
+                  <button type="button" role="option" aria-selected="false" data-dd-opt data-value="1"       class="dd-opt w-full text-center px-3 py-1.5 text-sm font-medium text-slate-100 hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap">Ω</button>
+                  <button type="button" role="option" aria-selected="true"  data-dd-opt data-value="1000"    class="dd-opt w-full text-center px-3 py-1.5 text-sm font-bold text-white bg-[#3b82f6] rounded-xl transition-colors whitespace-nowrap shadow-sm">kΩ</button>
+                  <button type="button" role="option" aria-selected="false" data-dd-opt data-value="1000000" class="dd-opt w-full text-center px-3 py-1.5 text-sm font-medium text-slate-100 hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap">MΩ</button>
+                </div>
+              </div>
             </div>
-            <div class="text-xs text-slate-400 mt-1 flex justify-between items-center">
+            <div class="text-xs text-slate-300 mt-1 flex justify-between items-center">
               Comercial E12: <span id="rl-e12" class="text-[#f0a070] font-mono font-bold">100 kΩ</span>
             </div>
           </div>
@@ -260,25 +373,35 @@
     </div>
 
     <!-- ==================== BANNER INFERIOR: ESTADÍSTICAS Y POTENCIA ==================== -->
-    <div class="w-full mt-10 bg-[#0f172a] border border-[#334155] rounded-xl p-4 shadow-lg">
-      <h3 class="text-xs font-bold text-[#60a5fa] uppercase tracking-widest border-b border-[#334155] pb-2 mb-3">Análisis de Potencia y Corriente</h3>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 divide-x divide-[#334155]">
-        <div class="flex flex-col items-center px-2">
-          <span class="text-[10px] text-slate-400 uppercase font-semibold">Corriente Total (Vin)</span>
+    <div class="w-full mt-10 bg-[#0f172a] border border-[#334155] rounded-2xl p-4 sm:p-5 shadow-lg" aria-live="polite">
+      <h2 class="text-xs font-bold text-[#60a5fa] uppercase tracking-widest border-b border-[#334155] pb-2 mb-4">Análisis de Potencia, Corriente e Impedancia</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="bg-[#1e293b]/70 border border-[#334155]/80 rounded-xl p-3 flex flex-col items-center text-center">
+          <span class="text-[10px] text-slate-300 uppercase font-semibold">Corriente Total (Vin)</span>
           <span id="stat-i" class="text-lg font-mono font-bold text-white mt-1">0.00 mA</span>
         </div>
-        <div class="flex flex-col items-center px-2">
-          <span class="text-[10px] text-slate-400 uppercase font-semibold">Potencia R1</span>
+        <div class="bg-[#1e293b]/70 border border-[#334155]/80 rounded-xl p-3 flex flex-col items-center text-center">
+          <span class="text-[10px] text-slate-300 uppercase font-semibold">Impedancia Thévenin</span>
+          <span id="stat-rth" class="text-lg font-mono font-bold text-[#60a5fa] mt-1">0.00 Ω</span>
+        </div>
+        <div class="bg-[#1e293b]/70 border border-[#334155]/80 rounded-xl p-3 flex flex-col items-center text-center">
+          <span class="text-[10px] text-slate-300 uppercase font-semibold">Potencia R1</span>
           <span id="stat-pr1" class="text-lg font-mono font-bold text-[#f0a070] mt-1">0.00 mW</span>
         </div>
-        <div class="flex flex-col items-center px-2">
-          <span class="text-[10px] text-slate-400 uppercase font-semibold">Potencia R2</span>
+        <div class="bg-[#1e293b]/70 border border-[#334155]/80 rounded-xl p-3 flex flex-col items-center text-center">
+          <span class="text-[10px] text-slate-300 uppercase font-semibold">Potencia R2</span>
           <span id="stat-pr2" class="text-lg font-mono font-bold text-[#f0a070] mt-1">0.00 mW</span>
         </div>
-        <div class="flex flex-col items-center px-2">
-          <span class="text-[10px] text-slate-400 uppercase font-semibold">Potencia RL</span>
+        <div class="col-span-2 sm:col-span-1 bg-[#1e293b]/70 border border-[#334155]/80 rounded-xl p-3 flex flex-col items-center text-center">
+          <span class="text-[10px] text-slate-300 uppercase font-semibold">Potencia RL</span>
           <span id="stat-prl" class="text-lg font-mono font-bold text-[#f0a070] mt-1">0.00 mW</span>
         </div>
+      </div>
+
+      <!-- Estado Térmico (Umbral estándar 1/4 W = 250 mW) -->
+      <div id="thermal-alert" class="mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
+        <span id="thermal-alert-text">Disipación térmica nominal: todas las resistencias operan dentro del límite estándar de 1/4 W (250 mW).</span>
       </div>
     </div>
 
@@ -295,14 +418,14 @@
   const multipliers = [1, 10, 100, 1000, 10000, 100000, 1000000];
   multipliers.forEach(m => {
     e12Base.forEach(b => {
-      let val = Math.round(b * m * 100) / 100;
+      const val = Math.round(b * m * 100) / 100;
       if (!stdValues.includes(val)) stdValues.push(val);
     });
   });
   stdValues.sort((a, b) => a - b);
 
   function getClosestE12(ohms) {
-    if (ohms === 0 || !isFinite(ohms)) return 0;
+    if (!ohms || ohms <= 1e-12 || !isFinite(ohms)) return 0;
     const magnitude = Math.pow(10, Math.floor(Math.log10(ohms)));
     const normalized = ohms / magnitude;
     let closest = e12Base[0];
@@ -318,7 +441,7 @@
   }
 
   function formatRes(val) {
-    if (val === 0 || !isFinite(val)) return '0.00 Ω';
+    if (!val || val <= 0 || !isFinite(val)) return '0.00 Ω';
     if (val < 1000) return val.toFixed(2).replace(/\.00$/, '') + ' Ω';
     if (val < 1000000) return (val / 1000).toFixed(2).replace(/\.00$/, '') + ' kΩ';
     return (val / 1000000).toFixed(2).replace(/\.00$/, '') + ' MΩ';
@@ -331,14 +454,14 @@
   }
 
   function formatCurrent(amp) {
-    if (amp === 0 || !isFinite(amp)) return '0.00 mA';
+    if (!amp || amp <= 0 || !isFinite(amp)) return '0.00 mA';
     if (amp < 0.001) return (amp * 1000000).toFixed(2) + ' µA';
     if (amp < 1) return (amp * 1000).toFixed(2) + ' mA';
     return amp.toFixed(3) + ' A';
   }
 
   function formatPower(watt) {
-    if (watt === 0 || !isFinite(watt)) return '0.00 mW';
+    if (!watt || watt <= 0 || !isFinite(watt)) return '0.00 mW';
     if (watt < 0.001) return (watt * 1000000).toFixed(2) + ' µW';
     if (watt < 1) return (watt * 1000).toFixed(2) + ' mW';
     return watt.toFixed(3) + ' W';
@@ -346,7 +469,7 @@
 
   // --- Elementos DOM ---
   const vinInput = document.getElementById('vin-val');
-  
+
   const r1ValInput = document.getElementById('r1-val');
   const r1UnitSelect = document.getElementById('r1-unit');
   const r1E12Label = document.getElementById('r1-e12');
@@ -358,6 +481,7 @@
   const rlToggle = document.getElementById('rl-toggle');
   const rlContainer = document.getElementById('rl-inputs-container');
   const svgRl = document.getElementById('svg-rl');
+  const svgDivider = document.getElementById('svg-divider');
   const rlValInput = document.getElementById('rl-val');
   const rlUnitSelect = document.getElementById('rl-unit');
   const rlE12Label = document.getElementById('rl-e12');
@@ -365,19 +489,183 @@
   const voutRealDisplay = document.getElementById('vout-real');
   const voutTargetInput = document.getElementById('vout-target');
   const btnAutoAdjust = document.getElementById('btn-auto-adjust');
+  const btnAutoLabel = document.getElementById('btn-auto-label');
+  const btnAutoIcon = document.getElementById('btn-auto-icon');
+  const adjustFeedback = document.getElementById('adjust-feedback');
 
   const statI = document.getElementById('stat-i');
+  const statRth = document.getElementById('stat-rth');
   const statPr1 = document.getElementById('stat-pr1');
   const statPr2 = document.getElementById('stat-pr2');
   const statPrl = document.getElementById('stat-prl');
 
+  const thermalAlert = document.getElementById('thermal-alert');
+  const thermalAlertText = document.getElementById('thermal-alert-text');
+
+  let adjustTimer = null;
+
+  // =========================================================
+  // DESPLEGABLES PERSONALIZADOS REDONDEADOS (ARIA + TECLADO)
+  // =========================================================
+  function closeAllCustomMenus(returnFocus = false) {
+    let focusTarget = null;
+    document.querySelectorAll('[id^="dd-"][id$="-btn"]').forEach(b => {
+      if (returnFocus && b.getAttribute('aria-expanded') === 'true') {
+        focusTarget = b;
+      }
+      b.setAttribute('aria-expanded', 'false');
+      b.querySelector('svg')?.classList.remove('rotate-180');
+    });
+    document.querySelectorAll('[id^="dd-"][id$="-menu"]').forEach(m => m.classList.add('hidden'));
+    if (focusTarget) focusTarget.focus();
+  }
+
+  function setupCustomDropdown({ selectId, btnId, menuId, labelId, activeClass, idleClass }) {
+    const select = document.getElementById(selectId);
+    const btn    = document.getElementById(btnId);
+    const menu   = document.getElementById(menuId);
+    const label  = document.getElementById(labelId);
+    if (!select || !btn || !menu || !label) return null;
+
+    const options = Array.from(menu.querySelectorAll('[data-dd-opt]'));
+
+    const sync = () => {
+      const currentVal = select.value;
+      const currentOption = Array.from(select.options).find(o => o.value === currentVal);
+      if (currentOption) label.textContent = currentOption.textContent.trim();
+      options.forEach(opt => {
+        const selected = opt.dataset.value === currentVal;
+        opt.className = selected ? activeClass : idleClass;
+        opt.setAttribute('aria-selected', String(selected));
+      });
+    };
+
+    const openMenu = (focusSelected = false) => {
+      closeAllCustomMenus(false);
+      menu.classList.remove('hidden');
+      btn.setAttribute('aria-expanded', 'true');
+      btn.querySelector('svg')?.classList.add('rotate-180');
+      if (focusSelected) {
+        const currentOpt = options.find(o => o.dataset.value === select.value) || options[0];
+        currentOpt?.focus();
+      }
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = !menu.classList.contains('hidden');
+      if (isOpen) closeAllCustomMenus(false);
+      else openMenu(false);
+    });
+
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        openMenu(true);
+      }
+    });
+
+    options.forEach((opt, idx) => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (select.value !== opt.dataset.value) {
+          select.value = opt.dataset.value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        sync();
+        closeAllCustomMenus(true);
+      });
+
+      opt.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          options[(idx + 1) % options.length].focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          options[(idx - 1 + options.length) % options.length].focus();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          options[0].focus();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          options[options.length - 1].focus();
+        }
+      });
+    });
+
+    sync();
+    return { sync };
+  }
+
+  const unitActiveClass = 'dd-opt w-full text-center px-3 py-1.5 text-sm font-bold text-white bg-[#3b82f6] rounded-xl transition-colors whitespace-nowrap shadow-sm';
+  const unitIdleClass = 'dd-opt w-full text-center px-3 py-1.5 text-sm font-medium text-slate-100 hover:bg-[#3b82f6] hover:text-white rounded-xl transition-colors whitespace-nowrap';
+
+  const ddR1 = setupCustomDropdown({
+    selectId: 'r1-unit',
+    btnId: 'dd-r1-btn',
+    menuId: 'dd-r1-menu',
+    labelId: 'dd-r1-label',
+    activeClass: unitActiveClass,
+    idleClass: unitIdleClass
+  });
+
+  const ddR2 = setupCustomDropdown({
+    selectId: 'r2-unit',
+    btnId: 'dd-r2-btn',
+    menuId: 'dd-r2-menu',
+    labelId: 'dd-r2-label',
+    activeClass: unitActiveClass,
+    idleClass: unitIdleClass
+  });
+
+  setupCustomDropdown({
+    selectId: 'rl-unit',
+    btnId: 'dd-rl-btn',
+    menuId: 'dd-rl-menu',
+    labelId: 'dd-rl-label',
+    activeClass: unitActiveClass,
+    idleClass: unitIdleClass
+  });
+
+  document.addEventListener('click', () => closeAllCustomMenus(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAllCustomMenus(true);
+  });
+
+  // --- Estado Térmico (1/4 W = 0.25 W) ---
+  function updateThermalStatus(pr1, pr2, prl, active) {
+    const dot = thermalAlert.querySelector('span');
+    if (!active) {
+      thermalAlert.className = 'mt-3 px-3.5 py-2.5 rounded-xl bg-slate-800/70 border border-[#334155] text-slate-300 text-xs font-medium flex items-center gap-2';
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+      thermalAlertText.textContent = 'Ingresá un voltaje de entrada y resistencias válidas para evaluar la disipación térmica.';
+      return;
+    }
+
+    const overLimit = [];
+    if (pr1 > 0.25) overLimit.push(`R1 (${formatPower(pr1)})`);
+    if (pr2 > 0.25) overLimit.push(`R2 (${formatPower(pr2)})`);
+    if (prl > 0.25) overLimit.push(`RL (${formatPower(prl)})`);
+
+    if (overLimit.length > 0) {
+      thermalAlert.className = 'mt-3 px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/50 text-amber-300 text-xs font-semibold flex items-center gap-2';
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+      thermalAlertText.textContent = `Alerta térmica (> 250 mW): ${overLimit.join(', ')} supera la potencia nominal de 1/4 W. Usá resistencias de 1/2 W o 1 W.`;
+    } else {
+      thermalAlert.className = 'mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium flex items-center gap-2';
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+      thermalAlertText.textContent = 'Disipación térmica nominal: todas las resistencias operan dentro del límite estándar de 1/4 W (250 mW).';
+    }
+  }
+
   // --- Lógica Principal ---
   function calculateCurrentCircuit() {
-    const vin = parseFloat(vinInput.value) || 0;
-    const r1 = (parseFloat(r1ValInput.value) || 0) * parseFloat(r1UnitSelect.value);
-    const r2 = (parseFloat(r2ValInput.value) || 0) * parseFloat(r2UnitSelect.value);
+    const vin = Math.max(0, parseFloat(vinInput.value) || 0);
+    const r1 = Math.max(0, parseFloat(r1ValInput.value) || 0) * parseFloat(r1UnitSelect.value);
+    const r2 = Math.max(0, parseFloat(r2ValInput.value) || 0) * parseFloat(r2UnitSelect.value);
     const rlEnabled = rlToggle.checked;
-    const rl = (parseFloat(rlValInput.value) || 0) * parseFloat(rlUnitSelect.value);
+    const rl = Math.max(0, parseFloat(rlValInput.value) || 0) * parseFloat(rlUnitSelect.value);
 
     // E12 Labels
     r1E12Label.textContent = r1 > 0 ? formatRes(getClosestE12(r1)) : '--';
@@ -388,30 +676,37 @@
     if (rlEnabled) {
       rlContainer.classList.remove('opacity-40', 'pointer-events-none');
       svgRl.classList.remove('opacity-20');
+      svgDivider.setAttribute('aria-label', 'Esquema del divisor resistivo con entrada Vin, resistencias R1 y R2, salida Vout y resistencia de carga RL conectada');
     } else {
       rlContainer.classList.add('opacity-40', 'pointer-events-none');
       svgRl.classList.add('opacity-20');
+      svgDivider.setAttribute('aria-label', 'Esquema del divisor resistivo sin carga con entrada Vin, resistencias R1 y R2, y salida Vout');
     }
 
-    // Matemáticas
+    // Impedancia equivalente de Thévenin (sin carga RL)
+    const rth = (r1 + r2 > 0) ? (r1 * r2) / (r1 + r2) : 0;
+    statRth.textContent = formatRes(rth);
+
+    // Paralelo R2 || RL
     const rp = (rlEnabled && rl > 0) ? (r2 * rl) / (r2 + rl) : r2;
     const totalR = r1 + rp;
 
     if (totalR <= 0 || vin <= 0) {
-      voutRealDisplay.textContent = '0.00 V';
+      voutRealDisplay.textContent = '0.000 V';
       statI.textContent = '0.00 mA';
       statPr1.textContent = '0.00 mW';
       statPr2.textContent = '0.00 mW';
       statPrl.textContent = '0.00 mW';
+      updateThermalStatus(0, 0, 0, false);
       return;
     }
 
     const vout = vin * (rp / totalR);
     const currentTotal = vin / totalR;
-    
-    // Potencias
-    const pr1 = Math.pow(vin - vout, 2) / r1;
-    const pr2 = Math.pow(vout, 2) / r2;
+
+    // Potencias (protegidas contra 0 / 0 = NaN)
+    const pr1 = r1 > 0 ? Math.pow(vin - vout, 2) / r1 : 0;
+    const pr2 = r2 > 0 ? Math.pow(vout, 2) / r2 : 0;
     const prl = (rlEnabled && rl > 0) ? Math.pow(vout, 2) / rl : 0;
 
     voutRealDisplay.textContent = vout.toFixed(3) + ' V';
@@ -419,37 +714,54 @@
     statPr1.textContent = formatPower(pr1);
     statPr2.textContent = formatPower(pr2);
     statPrl.textContent = formatPower(prl);
+    updateThermalStatus(pr1, pr2, prl, true);
   }
 
-  // --- Auto-Ajuste (Busqueda E12) ---
+  // --- Auto-Ajuste (Búsqueda E12 con desempate hacia consumo moderado ~10 kΩ) ---
   function autoAdjustDividers() {
     const vin = parseFloat(vinInput.value) || 0;
     const vtarget = parseFloat(voutTargetInput.value) || 0;
     const rlEnabled = rlToggle.checked;
-    const rl = (parseFloat(rlValInput.value) || 0) * parseFloat(rlUnitSelect.value);
+    const rl = Math.max(0, parseFloat(rlValInput.value) || 0) * parseFloat(rlUnitSelect.value);
 
-    if (vin <= 0 || vtarget <= 0 || vtarget >= vin) return;
+    if (vin <= 0) {
+      adjustFeedback.className = 'text-[10px] text-center text-amber-400 font-semibold mt-1 min-h-[14px]';
+      adjustFeedback.textContent = 'Ingresá un Vin mayor a 0 V antes de ajustar.';
+      return;
+    }
+
+    if (vtarget <= 0 || vtarget >= vin) {
+      adjustFeedback.className = 'text-[10px] text-center text-amber-400 font-semibold mt-1 min-h-[14px]';
+      adjustFeedback.textContent = 'El Vout deseado debe estar entre 0 V y Vin.';
+      return;
+    }
 
     let bestErr = Infinity;
+    let bestConsumptionPenalty = Infinity;
     let bestR1 = 10000;
     let bestR2 = 10000;
 
     for (let i = 0; i < stdValues.length; i++) {
-      let r2 = stdValues[i];
-      let rp = (rlEnabled && rl > 0) ? (r2 * rl) / (r2 + rl) : r2;
-      
-      for (let j = 0; j < stdValues.length; j++) {
-        let r1 = stdValues[j];
-        let total = r1 + rp;
-        
-        // Descartar combinaciones con consumo extremo o aislamientos inviables
-        if (total < 100 || total > 10000000) continue; 
+      const r2 = stdValues[i];
+      const rp = (rlEnabled && rl > 0) ? (r2 * rl) / (r2 + rl) : r2;
 
-        let vcalc = vin * (rp / total);
-        let err = Math.abs(vcalc - vtarget);
-        
-        if (err < bestErr) {
+      for (let j = 0; j < stdValues.length; j++) {
+        const r1 = stdValues[j];
+        const total = r1 + rp;
+
+        // Descartar combinaciones con consumo extremo o aislamientos inviables
+        if (total < 100 || total > 10000000) continue;
+
+        const vcalc = vin * (rp / total);
+        const err = Math.abs(vcalc - vtarget);
+        const consumptionPenalty = Math.abs(Math.log10(total) - 4);
+
+        const isStrictlyBetter = err < bestErr - 1e-6;
+        const isTieWithBetterPower = Math.abs(err - bestErr) <= 1e-6 && consumptionPenalty < bestConsumptionPenalty;
+
+        if (isStrictlyBetter || isTieWithBetterPower) {
           bestErr = err;
+          bestConsumptionPenalty = consumptionPenalty;
           bestR1 = r1;
           bestR2 = r2;
         }
@@ -458,27 +770,42 @@
 
     const formatR1 = formatBestUnit(bestR1);
     r1ValInput.value = parseFloat(formatR1.val.toFixed(3));
-    r1UnitSelect.value = formatR1.unit;
+    r1UnitSelect.value = String(formatR1.unit);
+    ddR1?.sync();
 
     const formatR2 = formatBestUnit(bestR2);
     r2ValInput.value = parseFloat(formatR2.val.toFixed(3));
-    r2UnitSelect.value = formatR2.unit;
+    r2UnitSelect.value = String(formatR2.unit);
+    ddR2?.sync();
 
     calculateCurrentCircuit();
-    
-    // Feedback visual boton
-    const originalText = btnAutoAdjust.innerHTML;
-    btnAutoAdjust.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Ajustado!`;
-    setTimeout(() => { btnAutoAdjust.innerHTML = originalText; }, 1500);
+
+    const relErrPct = ((bestErr / vtarget) * 100).toFixed(2);
+    adjustFeedback.className = 'text-[10px] text-center text-emerald-400 font-semibold mt-1 min-h-[14px]';
+    adjustFeedback.textContent = `Combinación E12 aplicada (desviación: ${relErrPct}%)`;
+
+    // Feedback visual seguro en el botón (sin sobrescribir el estado base)
+    if (adjustTimer) clearTimeout(adjustTimer);
+    btnAutoLabel.textContent = 'Ajustado!';
+    btnAutoIcon.classList.add('hidden');
+    adjustTimer = setTimeout(() => {
+      btnAutoLabel.textContent = 'Ajustar R1 y R2';
+      btnAutoIcon.classList.remove('hidden');
+      adjustTimer = null;
+    }, 1500);
   }
 
   // --- Listeners ---
-  [vinInput, r1ValInput, r1UnitSelect, r2ValInput, r2UnitSelect, rlValInput, rlUnitSelect, rlToggle]
-    .forEach(el => el.addEventListener('input', calculateCurrentCircuit));
-  
+  [vinInput, r1ValInput, r2ValInput, rlValInput].forEach(el => {
+    el.addEventListener('input', calculateCurrentCircuit);
+  });
+  [r1UnitSelect, r2UnitSelect, rlUnitSelect, rlToggle].forEach(el => {
+    el.addEventListener('change', calculateCurrentCircuit);
+  });
+
   btnAutoAdjust.addEventListener('click', autoAdjustDividers);
 
-  // Trigger automático si apreta ENTER en Vout Deseado
+  // Trigger automático al pulsar ENTER en Vout Deseado
   voutTargetInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();

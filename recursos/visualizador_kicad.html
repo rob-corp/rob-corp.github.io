@@ -1,310 +1,425 @@
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0f172a">
-<title>Lector KiCad</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visor KiCad Web — Esquemas y PCB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Registro en memoria para servir archivos locales con extensión real (.kicad_sch / .kicad_pcb)
+    window.__kicanvasVirtualFiles = new Map();
 
-<!-- Favicon apuntando a tu archivo de icono -->
-<link id="favicon" rel="icon" type="image/svg+xml" href="/iconos/kicad.svg">
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const rawUrl = typeof input === "string" ? input : input?.url || "";
+      const marker = "/__kicanvas_virtual__/";
+      const idx = rawUrl.indexOf(marker);
 
-<!-- Tailwind CSS -->
-<script src="https://cdn.tailwindcss.com"></script>
-<!-- FontAwesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<!-- Motor KiCanvas (Ruta Oficial Correcta) -->
-<script type="module" src="https://kicanvas.org/kicanvas/kicanvas.js"></script>
+      if (idx !== -1) {
+        const virtualKey = decodeURIComponent(rawUrl.slice(idx + marker.length).split("?")[0]);
+        const content = window.__kicanvasVirtualFiles.get(virtualKey);
 
-<script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: {
-      extend: {
-        colors: {
-          slate: { 950: '#0f172a', 900: '#1e293b', 800: '#334155', 700: '#475569' },
-          cyan: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb' },
+        if (typeof content === "string") {
+          return new Response(content, {
+            status: 200,
+            headers: { "Content-Type": "text/plain; charset=utf-8" }
+          });
         }
+        return new Response("Archivo virtual no encontrado", { status: 404 });
       }
+
+      return originalFetch(input, init);
+    };
+  </script>
+  <script type="module" src="./kicanvas.js"></script>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      background-color: #0f131a;
+      color: #e2e8f0;
     }
-  };
-</script>
-
-<style>
-  *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
-  html { scrollbar-color: #334155 #0f172a; scrollbar-width: thin; }
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: #0f172a; }
-  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-  ::-webkit-scrollbar-thumb:hover { background: #475569; }
-
-  kicanvas-embed {
-    width: 100%;
-    height: 100%;
-    outline: none;
-  }
-</style>
+    kicanvas-embed {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col overflow-hidden">
+<body class="flex flex-col lg:flex-row h-screen overflow-hidden font-sans antialiased selection:bg-sky-500/30">
 
-<!-- HEADER -->
-<header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30 flex-shrink-0">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+  <!-- Barra lateral -->
+  <aside class="w-full lg:w-80 xl:w-96 bg-[#161b22] border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-4 overflow-y-auto shrink-0 z-10">
     
-    <!-- Título y Logo dependiente del archivo -->
-    <a href="/index.html" class="flex items-center space-x-3 group rounded-xl p-1 transition-all" title="Ir a inicio">
-      <img src="/iconos/kicad.svg" alt="" class="w-8 h-8 group-hover:scale-105 transition-transform duration-200" aria-hidden="true">
-      <h1 class="text-xl font-extrabold text-white tracking-tight group-hover:text-cyan-300 transition-colors">Lector KiCad</h1>
-    </a>
-
-    <div class="hidden sm:flex items-center space-x-4">
-      <button id="btn-close-file" class="hidden items-center space-x-2 text-xs font-semibold text-rose-400 hover:text-white hover:bg-rose-500/20 px-3 py-1.5 rounded-lg transition-colors border border-rose-500/30">
-        <i class="fa-solid fa-xmark"></i>
-        <span>Cerrar Archivo</span>
-      </button>
+    <!-- Tarjeta: Cargar archivo -->
+    <section class="bg-[#1c222b] border border-slate-800 rounded-xl p-4 shadow-sm">
+      <h2 class="text-xs font-semibold tracking-wider text-slate-400 uppercase mb-3">
+        Cargar archivo
+      </h2>
       
-      <div class="flex items-center space-x-2 text-xs text-slate-400 bg-slate-950/60 px-3 py-1.5 rounded-full border border-slate-800">
-        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-        <span class="font-medium text-slate-300">Motor WebGL Activo</span>
+      <div
+        id="drop-zone"
+        role="button"
+        tabindex="0"
+        aria-label="Seleccionar o arrastrar archivo .kicad_sch o .kicad_pcb"
+        class="border-2 border-dashed border-slate-700 hover:border-sky-400 focus:border-sky-400 focus:outline-none rounded-lg p-6 text-center cursor-pointer transition-colors bg-[#161b22]/60 min-h-[120px] flex flex-col items-center justify-center gap-2"
+      >
+        <svg class="w-7 h-7 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m6.75 12-3-3m0 0-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+        </svg>
+        <span class="text-sm font-medium text-slate-200">
+          Selecciona o arrastra tu archivo
+        </span>
+        <span class="text-xs text-slate-400">
+          .kicad_sch o .kicad_pcb (máx. 25 MB)
+        </span>
+        <input
+          id="file-input"
+          type="file"
+          accept=".kicad_sch,.kicad_pcb"
+          class="hidden"
+        />
       </div>
-    </div>
-  </div>
-</header>
+    </section>
 
-<!-- LAYOUT PRINCIPAL -->
-<main class="flex-1 flex flex-col md:flex-row w-full h-[calc(100vh-4rem)] overflow-hidden">
-  
-  <!-- PANEL LATERAL -->
-  <aside class="w-full md:w-80 bg-slate-900 border-r border-slate-800 flex flex-col flex-shrink-0 z-10 overflow-y-auto">
-    <div class="p-4 space-y-4">
-      
-      <!-- ZONA DE CARGA -->
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 shadow-inner">
-        <h2 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Cargar Archivo</h2>
-        <label id="drop-zone" class="border-2 border-dashed border-slate-700 hover:border-cyan-500 bg-slate-900 hover:bg-slate-800 transition-all rounded-lg min-h-[100px] flex flex-col items-center justify-center p-4 cursor-pointer group relative overflow-hidden">
-          <i class="fa-solid fa-file-import text-2xl text-slate-500 group-hover:text-cyan-400 mb-2 transition-colors"></i>
-          <span class="text-xs font-semibold text-slate-300 text-center">Selecciona o arrastra tu archivo</span>
-          <span class="text-[10px] text-slate-500 mt-1">.kicad_sch o .kicad_pcb</span>
-          <input type="file" id="file-input" accept=".kicad_sch,.kicad_pcb" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-        </label>
-      </div>
+    <!-- Tarjeta: Detalles del proyecto -->
+    <section class="bg-[#1c222b] border border-slate-800 rounded-xl p-4 shadow-sm">
+      <h2 class="text-xs font-semibold tracking-wider text-slate-400 uppercase mb-3">
+        Detalles del proyecto
+      </h2>
+      <dl class="divide-y divide-slate-800 text-xs">
+        <div class="py-2.5 flex justify-between items-center gap-3">
+          <dt class="text-slate-400 shrink-0">Nombre:</dt>
+          <dd id="meta-nombre" class="font-mono text-slate-200 truncate text-right">—</dd>
+        </div>
+        <div class="py-2.5 flex justify-between items-center gap-3">
+          <dt class="text-slate-400 shrink-0">Tipo:</dt>
+          <dd id="meta-tipo" class="font-mono text-sky-400 font-semibold text-right">—</dd>
+        </div>
+        <div class="py-2.5 flex justify-between items-center gap-3">
+          <dt class="text-slate-400 shrink-0">Versión KiCad:</dt>
+          <dd id="meta-version" class="font-mono text-slate-200 text-right">—</dd>
+        </div>
+        <div class="py-2.5 flex justify-between items-center gap-3">
+          <dt class="text-slate-400 shrink-0">Tamaño:</dt>
+          <dd id="meta-tamano" class="font-mono text-slate-200 text-right">—</dd>
+        </div>
+      </dl>
+    </section>
 
-      <!-- INFORMACIÓN DEL ARCHIVO -->
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 shadow-inner space-y-2 relative">
-        <h2 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 ml-1">Detalles del Proyecto</h2>
-        
-        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
-          <span class="text-[11px] text-slate-500">Nombre:</span>
-          <span id="info-name" class="text-[11px] font-mono font-bold text-slate-200 truncate max-w-[150px]">—</span>
-        </div>
-        
-        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
-          <span class="text-[11px] text-slate-500">Tipo:</span>
-          <span id="info-type" class="text-[11px] font-mono font-bold text-cyan-400">—</span>
-        </div>
-        
-        <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
-          <span class="text-[11px] text-slate-500">Versión KiCad:</span>
-          <span id="info-version" class="text-[11px] font-mono font-bold text-slate-300">—</span>
-        </div>
-        
-        <div class="flex justify-between items-center pb-1">
-          <span class="text-[11px] text-slate-500">Tamaño:</span>
-          <span id="info-size" class="text-[11px] font-mono font-bold text-slate-200">—</span>
-        </div>
-      </div>
+    <!-- Tarjeta: Controles -->
+    <section class="bg-[#1c222b] border border-slate-800 rounded-xl p-4 shadow-sm">
+      <h2 class="text-xs font-semibold tracking-wider text-slate-400 uppercase mb-3 flex items-center gap-2">
+        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h12A2.25 2.25 0 0 1 20.25 6v12A2.25 2.25 0 0 1 18 20.25H6A2.25 2.25 0 0 1 3.75 18V6ZM6.75 7.5h.008v.008H6.75V7.5Zm3 0h.008v.008H9.75V7.5Zm3 0h.008v.008h-.008V7.5Zm3 0h.008v.008h-.008V7.5Zm-9 3h.008v.008H6.75V10.5Zm3 0h.008v.008H9.75V10.5Zm3 0h.008v.008h-.008V10.5Zm3 0h.008v.008h-.008V10.5ZM7.5 15h9" />
+        </svg>
+        Controles
+      </h2>
+      <ul class="text-xs text-slate-300 space-y-2.5 list-disc list-inside marker:text-slate-500">
+        <li class="hidden md:list-item"><strong class="text-slate-100">Rueda del ratón:</strong> Zoom In/Out</li>
+        <li class="hidden md:list-item"><strong class="text-slate-100">Clic Izquierdo + Arrastrar:</strong> Desplazar</li>
+        <li class="md:hidden"><strong class="text-slate-100">Pellizcar con dos dedos:</strong> Zoom In/Out</li>
+        <li class="md:hidden"><strong class="text-slate-100">Arrastrar con un dedo:</strong> Desplazar</li>
+        <li><strong class="text-slate-100">Panel inferior:</strong> Gestión de Capas</li>
+      </ul>
+    </section>
 
-      <!-- CONTROLES EXTRA (Guía) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
-        <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2"><i class="fa-solid fa-keyboard mr-1.5"></i>Controles</h3>
-        <ul class="text-[10px] text-slate-400 space-y-1.5 ml-1">
-          <li>• <strong class="text-slate-300">Rueda del ratón:</strong> Zoom In/Out</li>
-          <li>• <strong class="text-slate-300">Clic Izquierdo + Arrastrar:</strong> Desplazar</li>
-          <li>• <strong class="text-slate-300">Panel inferior:</strong> Gestión de Capas</li>
-        </ul>
-      </div>
-
-    </div>
   </aside>
 
-  <!-- CONTENEDOR DEL VISOR (KiCanvas) -->
-  <div class="flex-1 relative bg-[#0f172a] shadow-inner overflow-hidden flex items-center justify-center" id="viewer-container">
+  <!-- Área principal de renderizado -->
+  <main class="relative flex-1 bg-[#0f131a] h-full overflow-hidden flex items-center justify-center">
     
-    <!-- Estado vacío -->
-    <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 transition-opacity">
-      <div class="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center mb-3 shadow-xl">
-        <i class="fa-solid fa-route text-3xl text-slate-600"></i>
-      </div>
-      <p class="text-sm font-bold text-slate-400">Esperando archivo KiCad...</p>
+    <!-- Estado vacío inicial -->
+    <div id="state-empty" class="text-center p-6 max-w-md">
+      <p class="text-sm text-slate-400">
+        Carga un archivo <code class="text-sky-400">.kicad_sch</code> o <code class="text-sky-400">.kicad_pcb</code> desde el panel lateral para iniciar la visualización.
+      </p>
     </div>
 
-    <!-- Indicador de Carga -->
-    <div id="loading-state" class="absolute inset-0 flex flex-col items-center justify-center z-20 bg-[#0f172a]/80 backdrop-blur-sm hidden">
-      <i class="fa-solid fa-circle-notch fa-spin text-4xl text-cyan-500 mb-3"></i>
-      <p class="text-xs font-bold text-slate-300 uppercase tracking-widest">Renderizando Diseño...</p>
+    <!-- Estado de carga -->
+    <div id="state-loading" role="status" aria-live="polite" class="hidden text-center p-6">
+      <div class="w-8 h-8 border-2 border-sky-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-sm text-slate-300">Procesando estructura KiCad...</p>
     </div>
-    
-  </div>
 
-</main>
+    <!-- Estado de error controlado -->
+    <div id="state-error" role="alert" class="hidden max-w-lg mx-4 bg-red-950/70 border border-red-800/80 rounded-xl p-5 text-left">
+      <h3 class="text-sm font-semibold text-red-300 mb-1">No se pudo renderizar el archivo</h3>
+      <p id="error-message" class="text-xs text-red-200/90 leading-relaxed"></p>
+    </div>
 
-<script>
-(() => {
-  'use strict';
+    <!-- Contenedor donde se monta dinámicamente <kicanvas-embed> -->
+    <div id="viewer-container" class="w-full h-full hidden"></div>
 
-  const dom = {
-    fileInput: document.getElementById('file-input'),
-    dropZone: document.getElementById('drop-zone'),
-    viewerContainer: document.getElementById('viewer-container'),
-    emptyState: document.getElementById('empty-state'),
-    loadingState: document.getElementById('loading-state'),
-    infoName: document.getElementById('info-name'),
-    infoType: document.getElementById('info-type'),
-    infoSize: document.getElementById('info-size'),
-    infoVersion: document.getElementById('info-version'),
-    btnCloseFile: document.getElementById('btn-close-file')
-  };
+  </main>
 
-  let currentObjectUrl = null; // Almacena el Blob URL para poder revocarlo
+  <script type="module">
+    const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
+    const ALLOWED_EXTENSIONS = [".kicad_sch", ".kicad_pcb"];
 
-  const formatBytes = (bytes) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  };
+    const dropZone = document.getElementById("drop-zone");
+    const fileInput = document.getElementById("file-input");
+    const viewerContainer = document.getElementById("viewer-container");
 
-  // Función para extraer la versión leyendo solo el principio del archivo (muy rápido)
-  const extractKiCadVersion = (file) => {
-    return new Promise((resolve) => {
-        // Leemos solo los primeros 256 bytes para encontrar la etiqueta (version X)
-        const slice = file.slice(0, 256);
-        const reader = new FileReader();
-        
-        reader.onload = (e) => {
-            const text = e.target.result;
-            const match = text.match(/\(version\s+(\d+)\)/i);
-            if (match && match[1]) {
-                // Mapeo básico de formato interno a versión pública aproximada
-                const internalVersion = parseInt(match[1]);
-                let publicVersion = internalVersion;
-                if (internalVersion >= 20210000) publicVersion = "6.0+";
-                if (internalVersion >= 20220000) publicVersion = "7.0+";
-                if (internalVersion >= 20230000) publicVersion = "8.0+";
-                
-                resolve(`v${publicVersion} (Int: ${internalVersion})`);
-            } else {
-                resolve('Desconocida / Legacy');
+    const stateEmpty = document.getElementById("state-empty");
+    const stateLoading = document.getElementById("state-loading");
+    const stateError = document.getElementById("state-error");
+    const errorMessage = document.getElementById("error-message");
+
+    const metaNombre = document.getElementById("meta-nombre");
+    const metaTipo = document.getElementById("meta-tipo");
+    const metaVersion = document.getElementById("meta-version");
+    const metaTamano = document.getElementById("meta-tamano");
+
+    let activeVirtualKey = null;
+    let renderGeneration = 0;
+
+    function setViewState(state, message = "") {
+      stateEmpty.classList.toggle("hidden", state !== "empty");
+      stateLoading.classList.toggle("hidden", state !== "loading");
+      stateError.classList.toggle("hidden", state !== "error");
+      viewerContainer.classList.toggle("hidden", state !== "viewer");
+
+      if (state === "error") {
+        errorMessage.textContent = message;
+      }
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    // Elimina bloques S-expression completos respetando comillas y paréntesis anidados
+    function eliminarBloqueSExpr(texto, nombreBloque) {
+      const token = `(${nombreBloque}`;
+      let idx = 0;
+
+      while ((idx = texto.indexOf(token, idx)) !== -1) {
+        const charDespues = texto[idx + token.length];
+        if (charDespues && !/[\s)]/.test(charDespues)) {
+          idx += token.length;
+          continue;
+        }
+
+        let profundidad = 0;
+        let enComillas = false;
+        let escapado = false;
+        let fin = -1;
+
+        for (let i = idx; i < texto.length; i++) {
+          const ch = texto[i];
+          if (escapado) {
+            escapado = false;
+            continue;
+          }
+          if (ch === "\\" && enComillas) {
+            escapado = true;
+            continue;
+          }
+          if (ch === '"') {
+            enComillas = !enComillas;
+            continue;
+          }
+          if (!enComillas) {
+            if (ch === "(") profundidad++;
+            else if (ch === ")") {
+              profundidad--;
+              if (profundidad === 0) {
+                fin = i + 1;
+                break;
+              }
             }
-        };
-        
-        reader.onerror = () => resolve('Error al leer');
-        reader.readAsText(slice);
-    });
-  };
+          }
+        }
 
-  const cleanupCurrentViewer = () => {
-    const oldCanvas = document.getElementById('kicad-viewer');
-    if (oldCanvas) oldCanvas.remove();
-    
-    if (currentObjectUrl) {
-        URL.revokeObjectURL(currentObjectUrl);
-        currentObjectUrl = null;
-    }
-  };
+        if (fin !== -1) {
+          texto = texto.slice(0, idx) + texto.slice(fin);
+        } else {
+          break;
+        }
+      }
 
-  const resetUI = () => {
-    cleanupCurrentViewer();
-    
-    dom.infoName.textContent = '—';
-    dom.infoName.title = '';
-    dom.infoType.textContent = '—';
-    dom.infoSize.textContent = '—';
-    dom.infoVersion.textContent = '—';
-    dom.fileInput.value = '';
-    
-    dom.emptyState.classList.remove('hidden');
-    dom.btnCloseFile.classList.remove('flex');
-    dom.btnCloseFile.classList.add('hidden');
-  };
-
-  const loadFile = async (file) => {
-    if (!file) return;
-
-    const ext = file.name.split('.').pop().toLowerCase();
-    if (ext !== 'kicad_sch' && ext !== 'kicad_pcb') {
-      alert('Por favor, selecciona un archivo válido de KiCad (.kicad_sch o .kicad_pcb)');
-      return;
+      return texto;
     }
 
-    cleanupCurrentViewer();
+    function extraerMetadatos(contenido, file) {
+      const esEsquema = file.name.toLowerCase().endsWith(".kicad_sch");
+      const titleMatch = contenido.match(/\(title\s+"([^"]+)"\)/);
+      const versionMatch = contenido.match(/\(version\s+(\d+)\)/);
 
-    // Actualizar Textos
-    dom.infoName.textContent = file.name;
-    dom.infoName.title = file.name;
-    dom.infoType.textContent = ext === 'kicad_sch' ? 'Esquema (SCH)' : 'Placa (PCB)';
-    dom.infoSize.textContent = formatBytes(file.size);
-    dom.infoVersion.textContent = 'Analizando...';
+      const nombreMostrar = titleMatch ? titleMatch[1] : file.name;
+      const versionRaw = versionMatch ? versionMatch[1] : "Desconocida";
+      const versionEtiqueta =
+        versionRaw.startsWith("2026") || versionRaw.startsWith("2025")
+          ? `v8.0+ (Int: ${versionRaw})`
+          : versionRaw !== "Desconocida"
+            ? `Int: ${versionRaw}`
+            : "No especificada";
 
-    // Extraer versión en paralelo
-    extractKiCadVersion(file).then(version => {
-        dom.infoVersion.textContent = version;
+      metaNombre.textContent = nombreMostrar;
+      metaNombre.title = nombreMostrar;
+      metaTipo.textContent = esEsquema ? "Esquema (SCH)" : "Placa PCB (PCB)";
+      metaVersion.textContent = versionEtiqueta;
+      metaTamano.textContent = formatBytes(file.size);
+    }
+
+    async function prepararContenidoKiCad(file) {
+      const contenidoOriginal = await file.text();
+      extraerMetadatos(contenidoOriginal, file);
+
+      let contenido = contenidoOriginal;
+
+      // Compatibilizar versión y quitar bloques exclusivos de KiCad 9/10
+      contenido = contenido.replace(/\(version\s+202[56]\d{4}\)/, "(version 20231120)");
+
+      const bloquesIncompatibles = [
+        "embedded_fonts",
+        "embedded_files",
+        "generator_version",
+        "exclude_from_sim",
+        "dnp",
+        "fields_autoplaced"
+      ];
+
+      for (const bloque of bloquesIncompatibles) {
+        contenido = eliminarBloqueSExpr(contenido, bloque);
+      }
+
+      // Asegurar instancia raíz si es un esquema
+      if (file.name.toLowerCase().endsWith(".kicad_sch")) {
+        if (!/\(sheet_instances[\s\S]*?\(path\s+"\/"/.test(contenido)) {
+          if (contenido.includes("(sheet_instances")) {
+            contenido = contenido.replace(
+              /\(sheet_instances/,
+              '(sheet_instances\n\t\t(path "/"\n\t\t\t(page "1")\n\t\t)'
+            );
+          } else {
+            contenido = contenido.replace(
+              /\)\s*$/,
+              '\n\t(sheet_instances\n\t\t(path "/"\n\t\t\t(page "1")\n\t\t)\n\t)\n)'
+            );
+          }
+        }
+      }
+
+      return contenido;
+    }
+
+    function limpiarRecursosAnteriores() {
+      if (activeVirtualKey) {
+        window.__kicanvasVirtualFiles.delete(activeVirtualKey);
+        activeVirtualKey = null;
+      }
+      viewerContainer.replaceChildren();
+    }
+
+    async function procesarArchivo(file) {
+      if (!file) return;
+
+      const nombreLower = file.name.toLowerCase();
+      const extension = ALLOWED_EXTENSIONS.find((ext) => nombreLower.endsWith(ext));
+
+      if (!extension) {
+        setViewState("error", "Formato no compatible. Selecciona un archivo .kicad_sch o .kicad_pcb.");
+        return;
+      }
+
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        setViewState("error", "El archivo supera el límite permitido de 25 MB.");
+        return;
+      }
+
+      const currentGen = ++renderGeneration;
+      setViewState("loading");
+      limpiarRecursosAnteriores();
+
+      try {
+        await customElements.whenDefined("kicanvas-embed");
+        const contenidoPreparado = await prepararContenidoKiCad(file);
+
+        if (currentGen !== renderGeneration) return;
+
+        // Nombre limpio conservando la extensión exacta (.kicad_sch o .kicad_pcb)
+        const baseLimpia = file.name
+          .slice(0, -extension.length)
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-zA-Z0-9_-]/g, "_") || "proyecto";
+
+        activeVirtualKey = `${Date.now()}_${baseLimpia}${extension}`;
+        window.__kicanvasVirtualFiles.set(activeVirtualKey, contenidoPreparado);
+
+        const virtualUrl = new URL(`./__kicanvas_virtual__/${activeVirtualKey}`, window.location.href).href;
+
+        const embed = document.createElement("kicanvas-embed");
+        embed.setAttribute("controls", "full");
+
+        const source = document.createElement("kicanvas-source");
+        source.setAttribute("src", virtualUrl);
+        source.setAttribute("type", extension === ".kicad_sch" ? "schematic" : "pcb");
+
+        embed.appendChild(source);
+        viewerContainer.appendChild(embed);
+        setViewState("viewer");
+      } catch (err) {
+        limpiarRecursosAnteriores();
+        setViewState(
+          "error",
+          `Error al preparar el archivo: ${err?.message || "archivo inválido o dañado."}`
+        );
+      }
+    }
+
+    // Intercepta cualquier promesa rechazada asíncronamente dentro de KiCanvas
+    window.addEventListener("unhandledrejection", (event) => {
+      const msg = String(event.reason?.message || event.reason || "");
+      if (
+        msg.includes("set_active_page") ||
+        msg.includes("Unable to find undefined") ||
+        msg.includes("kicanvas")
+      ) {
+        event.preventDefault();
+        limpiarRecursosAnteriores();
+        setViewState(
+          "error",
+          `KiCanvas detuvo el renderizado (${msg}). Verifica que el esquema no dependa de librerías externas faltantes o sub-hojas no incluidas.`
+        );
+      }
     });
 
-    if (dom.emptyState) dom.emptyState.classList.add('hidden');
-    dom.loadingState.classList.remove('hidden');
-    dom.btnCloseFile.classList.remove('hidden');
-    dom.btnCloseFile.classList.add('flex');
-    
-    // CORRECCIÓN DE RENDIMIENTO: Usar Blob URL en lugar de inyectar el texto completo
-    currentObjectUrl = URL.createObjectURL(file);
-    const type = ext === 'kicad_pcb' ? 'board' : 'schematic';
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
 
-    const tpl = document.createElement('template');
-    tpl.innerHTML =
-      '<kicanvas-embed id="kicad-viewer" controls="full" controlslist="nooverlay" theme="kicad" ' +
-      'class="opacity-0 transition-opacity duration-700 z-0 w-full h-full">' +
-      '<kicanvas-source></kicanvas-source></kicanvas-embed>';
-    
-    const newViewer = tpl.content.firstElementChild;
-    const source = newViewer.querySelector('kicanvas-source');
-    
-    source.setAttribute('type', type);
-    source.setAttribute('src', currentObjectUrl); // Cargamos desde la URL temporal (muy rápido)
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      procesarArchivo(file);
+      fileInput.value = "";
+    });
 
-    dom.viewerContainer.appendChild(newViewer);
-    
-    // Le damos un respiro al Web Worker de KiCanvas
-    setTimeout(() => {
-      dom.loadingState.classList.add('hidden');
-      newViewer.classList.remove('opacity-0');
-      newViewer.classList.add('opacity-100');
-    }, 1500);
-  };
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("border-sky-400", "bg-slate-800/50");
+    });
 
-  /* =========================================================
-     EVENTOS DE INTERACCIÓN
-     ========================================================= */
-  dom.fileInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) loadFile(e.target.files[0]);
-  });
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("border-sky-400", "bg-slate-800/50");
+    });
 
-  dom.btnCloseFile.addEventListener('click', resetUI);
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("border-sky-400", "bg-slate-800/50");
+      const file = e.dataTransfer?.files?.[0];
+      procesarArchivo(file);
+    });
 
-  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-    document.body.addEventListener(eventName, (e) => e.preventDefault(), false);
-  });
-
-  dom.dropZone.addEventListener('dragover', () => dom.dropZone.classList.add('border-cyan-500', 'bg-slate-800'));
-  dom.dropZone.addEventListener('dragleave', () => dom.dropZone.classList.remove('border-cyan-500', 'bg-slate-800'));
-  dom.dropZone.addEventListener('drop', (e) => {
-    dom.dropZone.classList.remove('border-cyan-500', 'bg-slate-800');
-    if (e.dataTransfer.files.length > 0) loadFile(e.dataTransfer.files[0]);
-  });
-
-})();
-</script>
+    window.addEventListener("beforeunload", limpiarRecursosAnteriores);
+  </script>
 </body>
 </html>

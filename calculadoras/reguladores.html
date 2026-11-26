@@ -6,7 +6,16 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f172a">
 <title>Regulador de Voltaje</title>
-<link rel="icon" type="image/svg+xml" href="iconos/union.svg">
+<link rel="icon" type="image/svg+xml" href="/iconos/regulador.svg">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ESQB0M5W6R');
+</script>
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -34,6 +43,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
   *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
@@ -57,41 +67,37 @@
   }
   input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
-  select {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 1rem center;
-    background-size: 1rem;
-  }
-  select::-ms-expand { display: none; }
-
   .glow-svg { filter: drop-shadow(0 0 12px rgba(96,165,250,0.3)); }
   .glow-orange { filter: drop-shadow(0 0 12px rgba(240,160,112,0.4)); }
 
-  .tab-btn { transition: all 0.3s ease; }
+  .tab-btn { transition: all 0.25s ease; }
   .tab-active { background-color: #3b82f6; color: #0f172a; border-color: #3b82f6; box-shadow: 0 0 15px rgba(59,130,246,0.3); }
   .tab-inactive { background-color: #1e293b; color: #94a3b8; border-color: #334155; }
   .tab-inactive:hover { background-color: #334155; color: #f8fafc; }
+
+  .custom-dropdown-menu {
+    transform-origin: top;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .custom-dropdown-menu.is-closed {
+    opacity: 0;
+    transform: scaleY(0.95);
+    pointer-events: none;
+  }
+  .custom-dropdown-menu.is-open {
+    opacity: 1;
+    transform: scaleY(1);
+    pointer-events: auto;
+  }
 </style>
 </head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ESQB0M5W6R"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-ESQB0M5W6R');
-</script><body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-[#3b82f6] selection:text-[#0f172a]">
 
 <header class="bg-[#0f172a] border-b border-[#334155] sticky top-0 z-50 px-4 py-3.5 sm:px-8 shadow-lg shadow-black/30">
   <div class="max-w-7xl mx-auto flex items-center justify-between">
-    <a href="/index.html" class="inline-flex items-center gap-3.5 group">
+    <a href="/index.html#calculadoras" class="inline-flex items-center gap-3.5 group">
       <div class="w-10 h-10 flex items-center justify-center bg-[#1e293b] border border-[#3b82f6]/60 rounded-xl p-1.5 transition-colors group-hover:border-[#3b82f6]">
-        <img src="iconos/union.svg" alt="" class="w-full h-full object-contain" aria-hidden="true" width="40" height="40">
+        <img src="/iconos/regulador.svg" alt="" class="w-full h-full object-contain" aria-hidden="true" width="40" height="40">
       </div>
       <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white group-hover:text-[#60a5fa] transition-colors">
         Calculadora de Regulador de Voltaje
@@ -107,26 +113,18 @@
     <!-- Controles Superiores: Catálogo y Modo -->
     <div class="flex flex-col xl:flex-row gap-6 justify-between items-center mb-8 border-b border-[#334155] pb-8">
       
-      <!-- Catálogo de Reguladores -->
-      <div class="w-full xl:w-auto flex flex-col sm:flex-row items-center gap-3 bg-[#0f172a] p-2.5 rounded-2xl border border-[#334155]">
-        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-2">Regulador:</span>
-        <select id="reg-catalog" class="w-full sm:w-[400px] bg-[#1e293b] border border-[#334155] rounded-xl pl-4 pr-10 py-2 text-white font-bold focus:border-[#3b82f6] transition-colors outline-none text-sm">
-          <option value="LM317" data-vref="1.25" data-imax="1.5" data-pmax="20" data-drop="3" data-pins="3">LM317 (1.25V, 1.5A max, 3 pines)</option>
-          <option value="LM350" data-vref="1.25" data-imax="3.0" data-pmax="25" data-drop="3" data-pins="3">LM350 (1.25V, 3.0A max, 3 pines)</option>
-          <option value="LM338" data-vref="1.25" data-imax="5.0" data-pmax="25" data-drop="3" data-pins="3">LM338 (1.25V, 5.0A max, 3 pines)</option>
-          <option value="LM317L" data-vref="1.25" data-imax="0.1" data-pmax="0.6" data-drop="3" data-pins="3">LM317L (1.25V, 100mA max, 3 pines)</option>
-          <option value="LM1117" data-vref="1.25" data-imax="0.8" data-pmax="1.2" data-drop="1.2" data-pins="3">LM1117-ADJ (LDO 1.25V, 800mA, 3 pines)</option>
-          <option value="MIC29302" data-vref="1.24" data-imax="3.0" data-pmax="20" data-drop="0.6" data-pins="5">MIC29302 (LDO 1.24V, 3.0A, 5 pines)</option>
-          <option value="L200" data-vref="2.77" data-imax="2.0" data-pmax="15" data-drop="2.5" data-pins="5">L200 (Precisión 2.77V, 2.0A, 5 pines)</option>
-        </select>
+      <!-- Catálogo de Reguladores (Dropdown Personalizado) -->
+      <div class="w-full xl:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-[#0f172a] p-2.5 rounded-2xl border border-[#334155]">
+        <span id="lbl-reg-catalog" class="text-xs font-bold text-slate-400 uppercase tracking-widest pl-2 self-start sm:self-center">Regulador:</span>
+        <div id="dropdown-catalog" class="relative w-full sm:w-[420px]"></div>
       </div>
 
       <!-- Modo de Operación -->
-      <div class="w-full xl:w-auto flex bg-[#0f172a] p-1.5 rounded-2xl border border-[#334155]">
-        <button id="btn-voltage" class="tab-btn tab-active flex-1 sm:w-48 py-2.5 rounded-xl text-sm font-bold tracking-wide uppercase">
+      <div class="w-full xl:w-auto flex bg-[#0f172a] p-1.5 rounded-2xl border border-[#334155]" role="tablist" aria-label="Modo de regulación">
+        <button type="button" id="btn-voltage" role="tab" aria-selected="true" class="tab-btn tab-active flex-1 sm:w-48 min-h-[42px] py-2.5 rounded-xl text-sm font-bold tracking-wide uppercase">
           Tensión (Voltaje)
         </button>
-        <button id="btn-current" class="tab-btn tab-inactive flex-1 sm:w-48 py-2.5 rounded-xl text-sm font-bold tracking-wide uppercase">
+        <button type="button" id="btn-current" role="tab" aria-selected="false" class="tab-btn tab-inactive flex-1 sm:w-48 min-h-[42px] py-2.5 rounded-xl text-sm font-bold tracking-wide uppercase">
           Corriente
         </button>
       </div>
@@ -142,57 +140,59 @@
         </div>
         
         <div class="space-y-1.5">
-          <label class="text-[11px] font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <label for="val-vin" class="text-[11px] font-bold text-white uppercase tracking-wider flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-[#3b82f6]"></span> Voltaje Entrada (Vin)
           </label>
           <div class="relative">
             <input type="number" id="val-vin" value="12" min="0" step="any" class="w-full bg-[#0f172a] border border-[#334155] rounded-xl pl-3.5 pr-10 py-2.5 text-white font-mono text-base focus:border-[#3b82f6] transition-colors outline-none">
             <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">V</span>
           </div>
-          <p class="text-[9.5px] text-slate-500 leading-tight">Valor de fuente, permanece fijo.</p>
+          <p id="lbl-min-vin" class="text-[10px] text-slate-400 leading-tight">Mínimo recomendado sin dropout: <span class="text-[#60a5fa] font-mono">8.00 V</span></p>
         </div>
 
         <!-- MODO VOLTAJE -->
         <div id="inputs-voltage" class="flex flex-col gap-5 transition-opacity">
           
           <div class="space-y-1.5">
-            <label class="text-[11px] font-bold text-white uppercase tracking-wider flex items-center gap-2">
+            <label for="val-vout" class="text-[11px] font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-[#f0a070]"></span> Voltaje Salida (Vout)
             </label>
             <div class="relative group">
               <input type="number" id="val-vout" value="5" min="1.25" step="any" class="w-full bg-[#0f172a] border border-[#334155] rounded-xl pl-3.5 pr-10 py-2.5 text-white font-mono text-base focus:border-[#3b82f6] hover:border-[#60a5fa]/50 transition-colors outline-none">
               <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">V</span>
             </div>
-            <p id="lbl-min-vout" class="text-[9.5px] text-slate-500 leading-tight">Editá esto para calcular R2. Mínimo: 1.25V</p>
+            <p id="lbl-min-vout" class="text-[10px] text-slate-400 leading-tight">Editá esto para calcular R2. Mínimo: 1.25V</p>
           </div>
 
-          <div class="space-y-1">
-            <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+          <div class="space-y-1.5">
+            <label for="val-r1" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
               Resistencia Base (R1)
             </label>
             <div class="flex gap-2">
               <input type="number" id="val-r1" value="240" min="0" step="any" class="w-full bg-[#0f172a] border border-[#334155] rounded-xl pl-3.5 pr-3 py-2.5 text-slate-300 font-mono text-sm focus:border-[#3b82f6] transition-colors outline-none">
-              <select id="unit-r1" class="shrink-0 bg-[#334155] border border-[#334155] rounded-xl pl-3 pr-8 py-2.5 text-white font-bold focus:border-[#3b82f6] transition-colors outline-none">
-                <option value="1" selected>Ω</option>
-                <option value="1000">kΩ</option>
-              </select>
+              <div id="dropdown-unit-r1" class="relative shrink-0 w-[84px]"></div>
             </div>
-            <div class="text-[10px] text-slate-400 font-medium ml-1">E12 Comercial: <span id="e12-r1" class="text-[#f0a070] font-mono">--</span></div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400 font-medium ml-1 pt-0.5">
+              <span>Comercial:</span>
+              <button type="button" id="btn-e12-r1" title="Aplicar valor E12" class="px-1.5 py-0.5 rounded bg-[#0f172a] border border-[#334155] hover:border-[#f0a070] text-[#f0a070] font-mono transition-colors">E12: --</button>
+              <button type="button" id="btn-e24-r1" title="Aplicar valor E24" class="px-1.5 py-0.5 rounded bg-[#0f172a] border border-[#334155] hover:border-[#60a5fa] text-[#60a5fa] font-mono transition-colors">E24: --</button>
+            </div>
           </div>
 
-          <div class="space-y-1 p-3 bg-[#1e293b] border border-[#3b82f6]/30 rounded-xl">
-            <label class="text-[11px] font-bold text-[#60a5fa] uppercase tracking-wider flex items-center gap-2">
+          <div class="space-y-1.5 p-3 bg-[#1e293b] border border-[#3b82f6]/30 rounded-xl">
+            <label for="val-r2" class="text-[11px] font-bold text-[#60a5fa] uppercase tracking-wider flex items-center gap-2">
               Resistencia Ajuste (R2)
             </label>
             <div class="flex gap-2 mb-1">
               <input type="number" id="val-r2" value="720" min="0" step="any" class="w-full bg-[#0f172a] border border-[#3b82f6]/50 rounded-xl pl-3.5 pr-3 py-2.5 text-white font-mono text-base focus:border-[#3b82f6] focus:bg-[#1e293b] hover:border-[#60a5fa]/80 transition-colors outline-none">
-              <select id="unit-r2" class="shrink-0 bg-[#334155] border border-[#334155] rounded-xl pl-3 pr-8 py-2.5 text-white font-bold focus:border-[#3b82f6] transition-colors outline-none">
-                <option value="1" selected>Ω</option>
-                <option value="1000">kΩ</option>
-              </select>
+              <div id="dropdown-unit-r2" class="relative shrink-0 w-[84px]"></div>
             </div>
-            <div class="text-[10px] text-slate-300 font-medium ml-1">E12 Comercial: <span id="e12-r2" class="text-emerald-400 font-mono">--</span></div>
-            <p class="text-[9.5px] text-slate-500 leading-tight mt-1">Si escribís tu propia resistencia, Vout se recalculará.</p>
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-300 font-medium ml-1">
+              <span>Comercial:</span>
+              <button type="button" id="btn-e12-r2" title="Aplicar valor E12 y recalcular Vout" class="px-1.5 py-0.5 rounded bg-[#0f172a] border border-[#334155] hover:border-emerald-400 text-emerald-400 font-mono transition-colors">E12: --</button>
+              <button type="button" id="btn-e24-r2" title="Aplicar valor E24 y recalcular Vout" class="px-1.5 py-0.5 rounded bg-[#0f172a] border border-[#334155] hover:border-[#60a5fa] text-[#60a5fa] font-mono transition-colors">E24: --</button>
+            </div>
+            <p class="text-[9.5px] text-slate-500 leading-tight mt-1">Tocá E12/E24 o escribí tu resistencia para recalcular Vout.</p>
           </div>
         </div>
 
@@ -200,33 +200,34 @@
         <div id="inputs-current" class="hidden flex-col gap-5 transition-opacity">
           
           <div class="space-y-1.5">
-            <label class="text-[11px] font-bold text-white uppercase tracking-wider flex items-center gap-2">
+            <label for="val-iout" class="text-[11px] font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-[#f0a070]"></span> Corriente (Iout)
             </label>
             <div class="relative">
               <input type="number" id="val-iout" value="500" min="0" step="any" class="w-full bg-[#0f172a] border border-[#334155] rounded-xl pl-3.5 pr-12 py-2.5 text-white font-mono text-base focus:border-[#3b82f6] hover:border-[#60a5fa]/50 transition-colors outline-none">
               <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">mA</span>
             </div>
-            <p class="text-[9.5px] text-slate-500 leading-tight">Editá esto para calcular R automáticamente.</p>
+            <p id="lbl-vsense-info" class="text-[10px] text-slate-400 leading-tight">Referencia de sensado: <span class="text-[#60a5fa] font-mono">1.25 V</span></p>
           </div>
           
-          <div class="space-y-1 p-3 bg-[#1e293b] border border-[#3b82f6]/30 rounded-xl">
-            <label class="text-[11px] font-bold text-[#60a5fa] uppercase tracking-wider flex items-center gap-2">
-              Resistencia (R)
+          <div class="space-y-1.5 p-3 bg-[#1e293b] border border-[#3b82f6]/30 rounded-xl">
+            <label for="val-r" class="text-[11px] font-bold text-[#60a5fa] uppercase tracking-wider flex items-center gap-2">
+              Resistencia Sensora (R)
             </label>
             <div class="flex gap-2 mb-1">
               <input type="number" id="val-r" value="2.5" min="0" step="any" class="w-full bg-[#0f172a] border border-[#3b82f6]/50 rounded-xl pl-3.5 pr-3 py-2.5 text-white font-mono text-base focus:border-[#3b82f6] focus:bg-[#1e293b] hover:border-[#60a5fa]/80 transition-colors outline-none">
-              <select id="unit-r" class="shrink-0 bg-[#334155] border border-[#334155] rounded-xl pl-3 pr-8 py-2.5 text-white font-bold focus:border-[#3b82f6] transition-colors outline-none">
-                <option value="1" selected>Ω</option>
-                <option value="1000">kΩ</option>
-              </select>
+              <div id="dropdown-unit-r" class="relative shrink-0 w-[84px]"></div>
             </div>
-            <div class="text-[10px] text-slate-300 font-medium ml-1">E12 Comercial: <span id="e12-r" class="text-emerald-400 font-mono">--</span></div>
-            <p class="text-[9.5px] text-slate-500 leading-tight mt-1">Escribí el valor de tu R para recalcular Iout.</p>
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-300 font-medium ml-1">
+              <span>Comercial:</span>
+              <button type="button" id="btn-e12-r" title="Aplicar valor E12 y recalcular Iout" class="px-1.5 py-0.5 rounded bg-[#0f172a] border border-[#334155] hover:border-emerald-400 text-emerald-400 font-mono transition-colors">E12: --</button>
+              <button type="button" id="btn-e24-r" title="Aplicar valor E24 y recalcular Iout" class="px-1.5 py-0.5 rounded bg-[#0f172a] border border-[#334155] hover:border-[#60a5fa] text-[#60a5fa] font-mono transition-colors">E24: --</button>
+            </div>
+            <p class="text-[9.5px] text-slate-500 leading-tight mt-1">Tocá E12/E24 o escribí tu resistencia para recalcular Iout.</p>
           </div>
 
           <div class="space-y-1.5">
-            <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+            <label for="val-vload" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
               Tensión de la Carga (V_load)
             </label>
             <div class="relative">
@@ -238,14 +239,14 @@
 
         <!-- Corriente de Carga (Para calcular Potencia en Voltaje) -->
         <div id="wrapper-iload" class="space-y-1.5 mt-2 pt-5 border-t border-[#334155]">
-          <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+          <label for="val-iload" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
             Consumo de la Carga (IL)
           </label>
           <div class="relative">
             <input type="number" id="val-iload" value="500" min="0" step="any" class="w-full bg-[#0f172a] border border-[#334155] rounded-xl pl-3.5 pr-12 py-2.5 text-slate-300 font-mono text-sm focus:border-[#3b82f6] transition-colors outline-none">
             <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-sm">mA</span>
           </div>
-          <p class="text-[9.5px] text-slate-500 leading-tight">Obligatorio para calcular calentamiento térmico.</p>
+          <p class="text-[9.5px] text-slate-500 leading-tight">Obligatorio para calcular disipación térmica del integrado.</p>
         </div>
 
       </div>
@@ -253,12 +254,13 @@
       <!-- ================= COL 2: ESQUEMA CENTRAL ================= -->
       <div class="lg:col-span-6 flex flex-col justify-center bg-[#0f172a] rounded-2xl border border-[#334155] p-6 shadow-inner h-full min-h-[420px] relative overflow-hidden">
         
-        <div class="absolute top-4 left-6 z-10">
+        <div class="absolute top-4 left-6 right-6 z-10 flex items-center justify-between gap-2">
           <span id="chip-badge" class="bg-[#1e293b] border border-[#60a5fa]/40 text-[#60a5fa] px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">LM317</span>
+          <span id="chip-pkg-badge" class="bg-[#1e293b] border border-[#334155] text-slate-400 px-2.5 py-1 rounded-full text-[10px] font-mono">TO-220 · Vref 1.25V</span>
         </div>
 
         <!-- SVG MODO VOLTAJE -->
-        <svg id="svg-voltage" viewBox="-20 0 580 320" class="w-full h-auto max-h-[350px] mx-auto text-[#60a5fa] transition-opacity duration-300 mt-6">
+        <svg id="svg-voltage" viewBox="-20 0 580 320" class="w-full h-auto max-h-[350px] mx-auto text-[#60a5fa] transition-opacity duration-300 mt-8" role="img" aria-label="Esquema de regulador de tensión">
           <!-- Vin Rail -->
           <circle cx="40" cy="60" r="5" fill="#3b82f6" class="glow-svg"/>
           <text x="30" y="50" fill="#60a5fa" font-size="16" font-family="monospace" font-weight="bold" text-anchor="end">Vin</text>
@@ -275,15 +277,13 @@
           
           <text x="175" y="45" fill="#94a3b8" font-size="12" font-family="monospace">IN</text>
           <text x="245" y="45" fill="#94a3b8" font-size="12" font-family="monospace">OUT</text>
-          <text x="205" y="90" fill="#94a3b8" font-size="12" font-family="monospace">ADJ</text>
+          <text id="svg-vol-pin-adj" x="205" y="90" fill="#94a3b8" font-size="12" font-family="monospace">ADJ</text>
 
-          <!-- Pines Extra 5-Pin (Conectados a la placa) -->
+          <!-- Pines Extra 5-Pin -->
           <g class="extra-pins hidden" stroke="currentColor" stroke-width="3">
-            <!-- EN pin a Vin -->
             <path d="M 180,100 L 180,120 L 130,120 L 130,60" fill="none" />
             <circle cx="130" cy="60" r="4" fill="#3b82f6" stroke="none" />
-            <text x="185" y="115" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="start" stroke="none">EN</text>
-            <!-- GND pin a GND -->
+            <text id="svg-vol-pin-aux1" x="185" y="115" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="start" stroke="none">EN</text>
             <path d="M 260,100 L 260,280" fill="none" />
             <circle cx="260" cy="280" r="4" fill="#4ade80" stroke="none" />
             <text x="265" y="115" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="start" stroke="none">GND</text>
@@ -316,7 +316,7 @@
         </svg>
 
         <!-- SVG MODO CORRIENTE -->
-        <svg id="svg-current" viewBox="-20 0 580 320" class="w-full h-auto max-h-[350px] mx-auto text-[#60a5fa] hidden transition-opacity duration-300 mt-6">
+        <svg id="svg-current" viewBox="-20 0 580 320" class="w-full h-auto max-h-[350px] mx-auto text-[#60a5fa] hidden transition-opacity duration-300 mt-8" role="img" aria-label="Esquema de regulador de corriente">
           <!-- Vin Rail -->
           <circle cx="40" cy="120" r="5" fill="#3b82f6" class="glow-svg"/>
           <text x="30" y="110" fill="#60a5fa" font-size="16" font-family="monospace" font-weight="bold" text-anchor="end">Vin</text>
@@ -333,13 +333,13 @@
           
           <text x="175" y="105" fill="#94a3b8" font-size="12" font-family="monospace">IN</text>
           <text x="245" y="105" fill="#94a3b8" font-size="12" font-family="monospace">OUT</text>
-          <text x="205" y="150" fill="#94a3b8" font-size="12" font-family="monospace">ADJ</text>
+          <text id="svg-cur-pin-sense" x="205" y="150" fill="#94a3b8" font-size="12" font-family="monospace">ADJ</text>
 
           <!-- Pines Extra 5-Pin -->
           <g class="extra-pins hidden" stroke="currentColor" stroke-width="3">
             <path d="M 180,160 L 180,180 L 130,180 L 130,120" fill="none" />
             <circle cx="130" cy="120" r="4" fill="#3b82f6" stroke="none" />
-            <text x="185" y="175" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="start" stroke="none">EN</text>
+            <text id="svg-cur-pin-aux1" x="185" y="175" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="start" stroke="none">EN</text>
 
             <path d="M 260,160 L 260,280" fill="none" />
             <circle cx="260" cy="280" r="4" fill="#4ade80" stroke="none" />
@@ -373,25 +373,46 @@
         <h2 class="text-xs font-bold text-[#60a5fa] uppercase tracking-widest border-b border-[#334155] pb-2">Análisis y Límites</h2>
 
         <!-- Panel de Estado (Corriente y Voltaje) -->
-        <div id="panel-status" class="bg-[#1e293b] border border-emerald-500/30 rounded-2xl p-4 flex flex-col transition-colors">
+        <div id="panel-status" class="bg-[#1e293b] border border-emerald-500/30 rounded-2xl p-4 flex flex-col transition-colors" aria-live="polite">
           <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5 mb-2">
-            <i id="icon-status" class="fa-solid fa-circle-check text-emerald-500"></i> Estado del Circuito
+            <i id="icon-status" class="fa-solid fa-circle-check text-emerald-500" aria-hidden="true"></i> Estado del Circuito
           </span>
           <p id="txt-status" class="text-xs font-medium text-emerald-400 leading-snug">
             Operando dentro de los parámetros seguros del regulador.
           </p>
+          <div class="mt-2.5 pt-2 border-t border-[#334155]/70 flex items-center justify-between text-[10px] text-slate-400">
+            <span>Margen Dropout:</span>
+            <span id="out-headroom" class="font-mono font-bold text-slate-200">+4.00 V</span>
+          </div>
         </div>
 
-        <!-- Potencia Disipada -->
+        <!-- Potencia Disipada y Disipador -->
         <div id="panel-power" class="bg-[#0f172a] border border-[#334155] rounded-2xl p-4 flex flex-col transition-colors relative overflow-hidden">
           <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5 mb-1 relative z-10">
-            <i class="fa-solid fa-temperature-arrow-up text-[#f0a070]"></i> Disipación de Calor (Pd)
+            <i class="fa-solid fa-temperature-arrow-up text-[#f0a070]" aria-hidden="true"></i> Disipación en Regulador (Pd)
           </span>
-          <div class="flex items-baseline gap-2 relative z-10">
+          <div class="flex items-baseline justify-between gap-2 relative z-10">
             <span id="out-pd" class="text-xl font-mono font-bold text-white">-- W</span>
+            <span id="out-tj" class="text-[10px] font-mono text-slate-400">Tj sin disp: -- °C</span>
           </div>
-          <p id="alert-pd" class="text-[9.5px] font-bold text-[#f0a070] leading-tight mt-1.5 relative z-10">
+          <p id="alert-pd" class="text-[10px] font-bold text-[#f0a070] leading-tight mt-1.5 relative z-10">
             Sin requerimientos térmicos especiales.
+          </p>
+          <p id="out-heatsink" class="text-[10px] text-slate-400 font-mono leading-tight mt-1 relative z-10">
+            Disipador: No requerido (Ta=25°C)
+          </p>
+        </div>
+
+        <!-- Potencia en Resistencias -->
+        <div id="panel-res-power" class="bg-[#0f172a] border border-[#334155] rounded-2xl p-4 flex flex-col transition-colors">
+          <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5 mb-1">
+            <i class="fa-solid fa-bolt text-[#60a5fa]" aria-hidden="true"></i> Potencia en Resistencias
+          </span>
+          <div id="out-res-power" class="text-xs font-mono font-bold text-slate-200">
+            R1: -- mW · R2: -- mW
+          </div>
+          <p id="alert-res-power" class="text-[10px] text-slate-400 leading-tight mt-1.5">
+            Resistencias estándar de 1/4 W (250 mW) adecuadas.
           </p>
         </div>
 
@@ -401,99 +422,371 @@
   </div>
 </main>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
 <script>
 (() => {
   'use strict';
 
-  // Lógica Serie E12
-  const e12Base = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
-  
-  function getClosestE12Val(val) {
+  // Catálogo técnico de reguladores
+  // L200: Vref = 2.77V (regulación de tensión, Pin 4) y Vsc = 0.45V (sensado de corriente entre Pin 5 y Pin 2)
+  const REGULATORS = [
+    { value: 'LM317',    label: 'LM317 (1.25V, 1.5A max, 3 pines)',            vref: 1.25, vsc: 1.25, imax: 1.5, pmax: 20,  drop: 3.0, pins: 3, pkg: 'TO-220',      rthJA: 50,  rthJC: 4.0 },
+    { value: 'LM350',    label: 'LM350 (1.25V, 3.0A max, 3 pines)',            vref: 1.25, vsc: 1.25, imax: 3.0, pmax: 25,  drop: 3.0, pins: 3, pkg: 'TO-220',      rthJA: 50,  rthJC: 3.0 },
+    { value: 'LM338',    label: 'LM338 (1.25V, 5.0A max, 3 pines)',            vref: 1.25, vsc: 1.25, imax: 5.0, pmax: 25,  drop: 3.0, pins: 3, pkg: 'TO-220',      rthJA: 50,  rthJC: 2.5 },
+    { value: 'LM317L',   label: 'LM317L (1.25V, 100mA max, 3 pines)',          vref: 1.25, vsc: 1.25, imax: 0.1, pmax: 0.6, drop: 3.0, pins: 3, pkg: 'TO-92',       rthJA: 160, rthJC: 60  },
+    { value: 'LM1117',   label: 'LM1117-ADJ (LDO 1.25V, 800mA, 3 pines)',      vref: 1.25, vsc: 1.25, imax: 0.8, pmax: 1.2, drop: 1.2, pins: 3, pkg: 'SOT-223',     rthJA: 62,  rthJC: 15  },
+    { value: 'MIC29302', label: 'MIC29302 (LDO 1.24V, 3.0A, 5 pines)',         vref: 1.24, vsc: 1.24, imax: 3.0, pmax: 20,  drop: 0.6, pins: 5, pkg: 'TO-263-5',    rthJA: 50,  rthJC: 2.0 },
+    { value: 'L200',     label: 'L200 (Vref 2.77V / Vsc 0.45V, 2.0A, 5 pines)', vref: 2.77, vsc: 0.45, imax: 2.0, pmax: 15, drop: 2.5, pins: 5, pkg: 'Pentawatt-5', rthJA: 50,  rthJC: 3.0 }
+  ];
+
+  const UNIT_OPTIONS = [
+    { value: '1',    label: 'Ω' },
+    { value: '1000', label: 'kΩ' }
+  ];
+
+  // Series comerciales E12 y E24
+  const E12_BASE = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+  const E24_BASE = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1];
+
+  function getClosestSeriesVal(val, series) {
     if (!val || val <= 0 || !isFinite(val)) return 0;
-    let mag = Math.pow(10, Math.floor(Math.log10(val)));
-    let norm = val / mag;
-    
-    let closest = e12Base[0];
+    const mag = Math.pow(10, Math.floor(Math.log10(val)));
+    const norm = val / mag;
+
+    let closest = series[0];
     let minDiff = Math.abs(norm - closest);
-    for (let i = 1; i < e12Base.length; i++) {
-        let diff = Math.abs(norm - e12Base[i]);
-        if (diff < minDiff) {
-            minDiff = diff;
-            closest = e12Base[i];
-        }
+    for (let i = 1; i < series.length; i++) {
+      const diff = Math.abs(norm - series[i]);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closest = series[i];
+      }
     }
     if (Math.abs(norm - 10.0) < minDiff) closest = 10.0;
-    return closest * mag;
+    return Number((closest * mag).toPrecision(4));
   }
 
   function formatRes(val) {
-    if (!val || isNaN(val)) return '-- Ω';
-    if (val >= 1e6) return (val / 1e6).toFixed(2).replace(/\.00$/, '') + ' MΩ';
-    if (val >= 1e3) return (val / 1e3).toFixed(2).replace(/\.00$/, '') + ' kΩ';
-    return val.toFixed(1).replace(/\.0$/, '') + ' Ω';
+    if (!val || isNaN(val) || val <= 0) return '-- Ω';
+    if (val >= 1e6) return (val / 1e6).toFixed(2).replace(/\.?0+$/, '') + ' MΩ';
+    if (val >= 1e3) return (val / 1e3).toFixed(2).replace(/\.?0+$/, '') + ' kΩ';
+    return val.toFixed(2).replace(/\.?0+$/, '') + ' Ω';
   }
 
-  // DOM 
-  const selCatalog = document.getElementById('reg-catalog');
+  function formatPower(watts) {
+    if (!isFinite(watts) || watts < 0) return '0 mW';
+    if (watts < 1) return (watts * 1000).toFixed(1) + ' mW';
+    return watts.toFixed(2) + ' W';
+  }
+
+  // Componente Desplegable Personalizado Accesible (ARIA Listbox)
+  const openDropdowns = new Set();
+
+  function createCustomDropdown(container, { options, initialValue, ariaLabel, buttonClass, onChange }) {
+    container.classList.add('relative');
+
+    let selectedValue = String(initialValue);
+    let highlightedIndex = Math.max(0, options.findIndex(o => String(o.value) === selectedValue));
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (ariaLabel) trigger.setAttribute('aria-label', ariaLabel);
+    trigger.className = buttonClass || 'w-full min-h-[42px] bg-[#1e293b] border border-[#334155] hover:border-[#60a5fa]/60 focus:border-[#3b82f6] rounded-xl px-3.5 py-2 text-white font-bold text-sm flex items-center justify-between gap-2 transition-colors';
+
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'truncate text-left';
+
+    const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chevron.setAttribute('viewBox', '0 0 24 24');
+    chevron.setAttribute('fill', 'none');
+    chevron.setAttribute('stroke', 'currentColor');
+    chevron.setAttribute('stroke-width', '2.2');
+    chevron.setAttribute('stroke-linecap', 'round');
+    chevron.setAttribute('stroke-linejoin', 'round');
+    chevron.setAttribute('aria-hidden', 'true');
+    chevron.classList.add('w-4', 'h-4', 'text-slate-400', 'shrink-0', 'transition-transform', 'duration-150');
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    poly.setAttribute('points', '6 9 12 15 18 9');
+    chevron.appendChild(poly);
+
+    trigger.appendChild(labelSpan);
+    trigger.appendChild(chevron);
+
+    const listbox = document.createElement('ul');
+    listbox.setAttribute('role', 'listbox');
+    listbox.tabIndex = -1;
+    listbox.className = 'custom-dropdown-menu is-closed absolute left-0 right-0 min-w-full mt-1.5 z-50 max-h-64 overflow-y-auto bg-[#0f172a] border border-[#334155] rounded-xl shadow-2xl shadow-black/70 py-1';
+
+    const optionEls = options.map((opt, idx) => {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.dataset.value = String(opt.value);
+      li.dataset.index = String(idx);
+      li.className = 'min-h-[38px] px-3.5 py-2 text-sm font-medium cursor-pointer flex items-center justify-between gap-2 transition-colors text-slate-200 hover:bg-[#1e293b]';
+
+      const textNode = document.createElement('span');
+      textNode.textContent = opt.label;
+      textNode.className = 'truncate';
+
+      const checkIcon = document.createElement('i');
+      checkIcon.className = 'fa-solid fa-check text-xs text-[#3b82f6] opacity-0 shrink-0';
+      checkIcon.setAttribute('aria-hidden', 'true');
+
+      li.appendChild(textNode);
+      li.appendChild(checkIcon);
+
+      li.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectIndex(idx, true);
+        close();
+        trigger.focus();
+      });
+
+      listbox.appendChild(li);
+      return li;
+    });
+
+    function syncVisuals() {
+      const currentOpt = options[highlightedIndex] || options[0];
+      labelSpan.textContent = currentOpt ? currentOpt.label : '';
+      optionEls.forEach((li, idx) => {
+        const isSel = String(options[idx].value) === selectedValue;
+        const isHi = idx === highlightedIndex;
+        li.setAttribute('aria-selected', isSel ? 'true' : 'false');
+        li.classList.toggle('bg-[#1e293b]', isHi || isSel);
+        li.classList.toggle('text-white', isSel);
+        li.classList.toggle('font-bold', isSel);
+        const icon = li.querySelector('i');
+        if (icon) icon.classList.toggle('opacity-0', !isSel);
+      });
+    }
+
+    function open() {
+      openDropdowns.forEach(fn => { if (fn !== close) fn(); });
+      openDropdowns.add(close);
+      highlightedIndex = Math.max(0, options.findIndex(o => String(o.value) === selectedValue));
+      syncVisuals();
+      listbox.classList.remove('is-closed');
+      listbox.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      chevron.classList.add('rotate-180');
+    }
+
+    function close() {
+      openDropdowns.delete(close);
+      listbox.classList.remove('is-open');
+      listbox.classList.add('is-closed');
+      trigger.setAttribute('aria-expanded', 'false');
+      chevron.classList.remove('rotate-180');
+    }
+
+    function selectIndex(idx, emitChange) {
+      if (idx < 0 || idx >= options.length) return;
+      highlightedIndex = idx;
+      const nextVal = String(options[idx].value);
+      const changed = nextVal !== selectedValue;
+      selectedValue = nextVal;
+      syncVisuals();
+      if (emitChange && changed && typeof onChange === 'function') {
+        onChange(selectedValue);
+      }
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      if (isOpen) close();
+      else open();
+    });
+
+    trigger.addEventListener('keydown', (e) => {
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!isOpen) { open(); return; }
+        highlightedIndex = (highlightedIndex + 1) % options.length;
+        syncVisuals();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!isOpen) { open(); return; }
+        highlightedIndex = (highlightedIndex - 1 + options.length) % options.length;
+        syncVisuals();
+      } else if (e.key === 'Home' && isOpen) {
+        e.preventDefault();
+        highlightedIndex = 0;
+        syncVisuals();
+      } else if (e.key === 'End' && isOpen) {
+        e.preventDefault();
+        highlightedIndex = options.length - 1;
+        syncVisuals();
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!isOpen) open();
+        else { selectIndex(highlightedIndex, true); close(); }
+      } else if (e.key === 'Escape' && isOpen) {
+        e.preventDefault();
+        close();
+      }
+    });
+
+    container.appendChild(trigger);
+    container.appendChild(listbox);
+    syncVisuals();
+
+    return {
+      getValue: () => selectedValue,
+      setValue: (val, emitChange = false) => {
+        const idx = options.findIndex(o => String(o.value) === String(val));
+        if (idx !== -1) selectIndex(idx, emitChange);
+      }
+    };
+  }
+
+  document.addEventListener('click', () => {
+    openDropdowns.forEach(closeFn => closeFn());
+  });
+
+  // Referencias DOM
   const btnVolt = document.getElementById('btn-voltage');
   const btnCurr = document.getElementById('btn-current');
-  
   const divInVolt = document.getElementById('inputs-voltage');
   const divInCurr = document.getElementById('inputs-current');
   const wrapperIload = document.getElementById('wrapper-iload');
-  
   const svgVolt = document.getElementById('svg-voltage');
   const svgCurr = document.getElementById('svg-current');
 
   const inVin = document.getElementById('val-vin');
-  
-  // Volt Mode Inputs
+  const lblMinVin = document.getElementById('lbl-min-vin');
+
+  // Entradas Modo Voltaje
   const inVout = document.getElementById('val-vout');
   const inR1 = document.getElementById('val-r1');
-  const unitR1 = document.getElementById('unit-r1');
   const inR2 = document.getElementById('val-r2');
-  const unitR2 = document.getElementById('unit-r2');
   const inIload = document.getElementById('val-iload');
-  
-  // E12 Labels
-  const lblE12R1 = document.getElementById('e12-r1');
-  const lblE12R2 = document.getElementById('e12-r2');
-  const lblE12R = document.getElementById('e12-r');
-  const lblMinVout = document.getElementById('lbl-min-vout');
 
-  // Curr Mode Inputs
+  // Botones E12 / E24
+  const btnE12R1 = document.getElementById('btn-e12-r1');
+  const btnE24R1 = document.getElementById('btn-e24-r1');
+  const btnE12R2 = document.getElementById('btn-e12-r2');
+  const btnE24R2 = document.getElementById('btn-e24-r2');
+  const btnE12R  = document.getElementById('btn-e12-r');
+  const btnE24R  = document.getElementById('btn-e24-r');
+  const lblMinVout = document.getElementById('lbl-min-vout');
+  const lblVsenseInfo = document.getElementById('lbl-vsense-info');
+
+  // Entradas Modo Corriente
   const inIout = document.getElementById('val-iout');
   const inR = document.getElementById('val-r');
-  const unitR = document.getElementById('unit-r');
   const inVload = document.getElementById('val-vload');
 
-  // Outputs
+  // Salidas Análisis
   const outPd = document.getElementById('out-pd');
+  const outTj = document.getElementById('out-tj');
   const alertPd = document.getElementById('alert-pd');
+  const outHeatsink = document.getElementById('out-heatsink');
+  const outHeadroom = document.getElementById('out-headroom');
   const panelStatus = document.getElementById('panel-status');
   const iconStatus = document.getElementById('icon-status');
   const txtStatus = document.getElementById('txt-status');
   const panelPower = document.getElementById('panel-power');
+  const panelResPower = document.getElementById('panel-res-power');
+  const outResPower = document.getElementById('out-res-power');
+  const alertResPower = document.getElementById('alert-res-power');
 
-  // SVG Texts
+  // Textos SVG
   const svgVolVout = document.getElementById('svg-vol-vout');
   const svgVolR1 = document.getElementById('svg-vol-r1');
   const svgVolR2 = document.getElementById('svg-vol-r2');
+  const svgVolPinAdj = document.getElementById('svg-vol-pin-adj');
+  const svgVolPinAux1 = document.getElementById('svg-vol-pin-aux1');
   const svgCurR = document.getElementById('svg-cur-r');
   const svgCurIout = document.getElementById('svg-cur-iout');
+  const svgCurPinSense = document.getElementById('svg-cur-pin-sense');
+  const svgCurPinAux1 = document.getElementById('svg-cur-pin-aux1');
   const chipBadge = document.getElementById('chip-badge');
+  const chipPkgBadge = document.getElementById('chip-pkg-badge');
   const svgChipV = document.getElementById('svg-chip-name-v');
   const svgChipC = document.getElementById('svg-chip-name-c');
   const extraPins = document.querySelectorAll('.extra-pins');
 
   let mode = 'voltage';
-  let isUpdating = false; 
+  let isUpdating = false;
   let lastVoltSource = 'vout';
-  let lastCurrSource = 'iout'; 
+  let lastCurrSource = 'iout';
+  let suggested = { e12R1: 0, e24R1: 0, e12R2: 0, e24R2: 0, e12R: 0, e24R: 0 };
 
-  function updateStatus(isError, msg) {
+  // Instanciar desplegables personalizados
+  const ddCatalog = createCustomDropdown(document.getElementById('dropdown-catalog'), {
+    options: REGULATORS,
+    initialValue: 'LM317',
+    ariaLabel: 'Seleccionar regulador de voltaje',
+    onChange: () => {
+      lastVoltSource = 'vout';
+      lastCurrSource = 'iout';
+      solver();
+    }
+  });
+
+  const unitBtnClass = 'w-full min-h-[42px] bg-[#334155] border border-[#334155] hover:border-[#60a5fa]/60 focus:border-[#3b82f6] rounded-xl px-3 py-2 text-white font-bold text-sm flex items-center justify-between gap-1 transition-colors';
+
+  const ddUnitR1 = createCustomDropdown(document.getElementById('dropdown-unit-r1'), {
+    options: UNIT_OPTIONS,
+    initialValue: '1',
+    ariaLabel: 'Unidad de resistencia R1',
+    buttonClass: unitBtnClass,
+    onChange: () => { lastVoltSource = 'r1'; solver(); }
+  });
+
+  const ddUnitR2 = createCustomDropdown(document.getElementById('dropdown-unit-r2'), {
+    options: UNIT_OPTIONS,
+    initialValue: '1',
+    ariaLabel: 'Unidad de resistencia R2',
+    buttonClass: unitBtnClass,
+    onChange: () => { lastVoltSource = 'r2'; solver(); }
+  });
+
+  const ddUnitR = createCustomDropdown(document.getElementById('dropdown-unit-r'), {
+    options: UNIT_OPTIONS,
+    initialValue: '1',
+    ariaLabel: 'Unidad de resistencia sensora R',
+    buttonClass: unitBtnClass,
+    onChange: () => { lastCurrSource = 'r'; solver(); }
+  });
+
+  function applyStandardResistor(ohms, inputEl, unitDropdown, sourceTag) {
+    if (!ohms || ohms <= 0) return;
+    if (ohms >= 1000) {
+      unitDropdown.setValue('1000', false);
+      inputEl.value = Number((ohms / 1000).toPrecision(4));
+    } else {
+      unitDropdown.setValue('1', false);
+      inputEl.value = Number(ohms.toPrecision(4));
+    }
+    if (mode === 'voltage') lastVoltSource = sourceTag;
+    else lastCurrSource = sourceTag;
+    solver();
+  }
+
+  btnE12R1.addEventListener('click', () => applyStandardResistor(suggested.e12R1, inR1, ddUnitR1, 'r1'));
+  btnE24R1.addEventListener('click', () => applyStandardResistor(suggested.e24R1, inR1, ddUnitR1, 'r1'));
+  btnE12R2.addEventListener('click', () => applyStandardResistor(suggested.e12R2, inR2, ddUnitR2, 'r2'));
+  btnE24R2.addEventListener('click', () => applyStandardResistor(suggested.e24R2, inR2, ddUnitR2, 'r2'));
+  btnE12R.addEventListener('click',  () => applyStandardResistor(suggested.e12R,  inR,  ddUnitR,  'r'));
+  btnE24R.addEventListener('click',  () => applyStandardResistor(suggested.e24R,  inR,  ddUnitR,  'r'));
+
+  function getSelectedRegulator() {
+    const val = ddCatalog.getValue();
+    return REGULATORS.find(r => r.value === val) || REGULATORS[0];
+  }
+
+  function updateStatus(isError, msg, headroom) {
+    const sign = headroom >= 0 ? '+' : '';
+    outHeadroom.textContent = `${sign}${headroom.toFixed(2)} V`;
+    outHeadroom.className = headroom >= 0
+      ? 'font-mono font-bold text-emerald-400'
+      : 'font-mono font-bold text-rose-400';
+
     if (isError) {
       panelStatus.className = 'bg-[#1e293b] border border-rose-500/50 rounded-2xl p-4 flex flex-col transition-colors';
       iconStatus.className = 'fa-solid fa-triangle-exclamation text-rose-500';
@@ -507,31 +800,46 @@
     }
   }
 
-  function getLimits() {
-    const opt = selCatalog.options[selCatalog.selectedIndex];
-    return {
-      name: opt.value,
-      vref: parseFloat(opt.getAttribute('data-vref') || 1.25),
-      drop: parseFloat(opt.getAttribute('data-drop') || 3.0),
-      imax: parseFloat(opt.getAttribute('data-imax')),
-      pmax: parseFloat(opt.getAttribute('data-pmax')),
-      pins: parseInt(opt.getAttribute('data-pins') || 3)
-    };
+  function updateResistorPowerCard(lines, maxSingleWatt) {
+    outResPower.textContent = lines;
+    if (maxSingleWatt > 0.25) {
+      panelResPower.className = 'bg-[#1e293b] border border-amber-500/50 rounded-2xl p-4 flex flex-col transition-colors';
+      alertResPower.className = 'text-[10px] font-bold text-amber-400 leading-tight mt-1.5';
+      const recWatt = maxSingleWatt <= 0.5 ? '1 W' : (maxSingleWatt <= 1.2 ? '2 W' : '5 W');
+      alertResPower.textContent = `Supera 1/4 W (250 mW). Usá resistencia de al menos ${recWatt}.`;
+    } else {
+      panelResPower.className = 'bg-[#0f172a] border border-[#334155] rounded-2xl p-4 flex flex-col transition-colors';
+      alertResPower.className = 'text-[10px] text-slate-400 leading-tight mt-1.5';
+      alertResPower.textContent = 'Resistencias estándar de 1/4 W (250 mW) adecuadas.';
+    }
   }
 
   function solver() {
     if (isUpdating) return;
     isUpdating = true;
 
-    const limits = getLimits();
-    chipBadge.textContent = limits.name;
-    svgChipV.textContent = limits.name;
-    svgChipC.textContent = limits.name;
-    lblMinVout.textContent = `Editá esto para calcular R2. Mínimo: ${limits.vref}V`;
+    const reg = getSelectedRegulator();
+    const isL200 = reg.value === 'L200';
 
-    // Activar pines extra en SVGs si el chip tiene 5 pines
+    chipBadge.textContent = reg.value;
+    chipPkgBadge.textContent = isL200
+      ? `${reg.pkg} · Vref ${reg.vref}V / Vsc ${reg.vsc}V`
+      : `${reg.pkg} · Vref ${reg.vref}V`;
+    svgChipV.textContent = reg.value;
+    svgChipC.textContent = reg.value;
+    lblMinVout.textContent = `Editá esto para calcular R2. Mínimo: ${reg.vref} V`;
+    lblVsenseInfo.textContent = isL200
+      ? `Umbral sensado L200 (P5-P2): ${reg.vsc} V`
+      : `Referencia de sensado: ${reg.vsc} V`;
+
+    // Etiquetas de pines en SVG según familia de regulador
+    svgVolPinAdj.textContent = isL200 ? 'REG' : 'ADJ';
+    svgVolPinAux1.textContent = isL200 ? 'LIM' : 'EN';
+    svgCurPinSense.textContent = isL200 ? 'SC(5)' : 'ADJ';
+    svgCurPinAux1.textContent = isL200 ? 'REG' : 'EN';
+
     extraPins.forEach(el => {
-      if (limits.pins === 5) el.classList.remove('hidden');
+      if (reg.pins === 5) el.classList.remove('hidden');
       else el.classList.add('hidden');
     });
 
@@ -541,146 +849,203 @@
     let isError = false;
     let errMsg = '';
     let pd = 0;
-    
-    // Obtener y renderizar valores E12 actuales
-    const readR1 = parseFloat(inR1.value) * parseFloat(unitR1.value);
-    const readR2 = parseFloat(inR2.value) * parseFloat(unitR2.value);
-    const readR  = parseFloat(inR.value) * parseFloat(unitR.value);
-    
-    lblE12R1.textContent = formatRes(getClosestE12Val(readR1));
+    let headroom = 0;
+
+    const readR1 = parseFloat(inR1.value) * parseFloat(ddUnitR1.getValue());
+    const readR2 = parseFloat(inR2.value) * parseFloat(ddUnitR2.getValue());
+    const readR  = parseFloat(inR.value)  * parseFloat(ddUnitR.getValue());
+
+    suggested.e12R1 = getClosestSeriesVal(readR1, E12_BASE);
+    suggested.e24R1 = getClosestSeriesVal(readR1, E24_BASE);
+    btnE12R1.textContent = `E12: ${formatRes(suggested.e12R1)}`;
+    btnE24R1.textContent = `E24: ${formatRes(suggested.e24R1)}`;
 
     if (mode === 'voltage') {
       let vout = parseFloat(inVout.value);
-      let r1 = readR1;
+      const r1 = readR1;
       let r2 = readR2;
-      let iload = parseFloat(inIload.value) / 1000;
+      const iload = parseFloat(inIload.value) / 1000;
 
-      if (isNaN(vout) || isNaN(r1) || isNaN(r2) || isNaN(iload) || r1 <= 0) { isUpdating = false; return; }
+      if (isNaN(vout) || isNaN(r1) || isNaN(r2) || isNaN(iload) || r1 <= 0) {
+        isUpdating = false;
+        return;
+      }
 
-      // Resolver ecuación bidireccional
       if (lastVoltSource === 'vout' || lastVoltSource === 'r1') {
-        if (vout < limits.vref) { vout = limits.vref; inVout.value = vout; }
-        r2 = r1 * ((vout / limits.vref) - 1);
-        inR2.value = (r2 / parseFloat(unitR2.value)).toFixed(1);
+        if (vout < reg.vref) { vout = reg.vref; inVout.value = vout; }
+        r2 = r1 * ((vout / reg.vref) - 1);
+        inR2.value = (r2 / parseFloat(ddUnitR2.getValue())).toFixed(1);
       } else if (lastVoltSource === 'r2') {
         if (r2 < 0) r2 = 0;
-        vout = limits.vref * (1 + (r2 / r1));
+        vout = reg.vref * (1 + (r2 / r1));
         inVout.value = vout.toFixed(2);
       }
 
-      lblE12R2.textContent = formatRes(getClosestE12Val(r2));
-      pd = (vin - vout) * iload;
+      suggested.e12R2 = getClosestSeriesVal(r2, E12_BASE);
+      suggested.e24R2 = getClosestSeriesVal(r2, E24_BASE);
+      btnE12R2.textContent = `E12: ${formatRes(suggested.e12R2)}`;
+      btnE24R2.textContent = `E24: ${formatRes(suggested.e24R2)}`;
 
-      // Actualizar SVG
+      const vinMin = vout + reg.drop;
+      headroom = vin - vinMin;
+      lblMinVin.textContent = `Mínimo sin dropout: ${vinMin.toFixed(2)} V (drop ${reg.drop} V)`;
+
+      const iDiv = reg.vref / r1;
+      const pR1 = (reg.vref * reg.vref) / r1;
+      const pR2 = iDiv * iDiv * r2;
+      updateResistorPowerCard(
+        `R1: ${formatPower(pR1)} · R2: ${formatPower(pR2)}`,
+        Math.max(pR1, pR2)
+      );
+
+      pd = (vin - vout) * (iload + iDiv);
+
       svgVolVout.textContent = vout.toFixed(2) + ' V';
       svgVolR1.textContent = formatRes(r1);
       svgVolR2.textContent = formatRes(r2);
 
-      // Chequeos Lógicos
-      if (vin - vout < limits.drop) { isError = true; errMsg = `DropOut: Vin debe ser al menos ${limits.drop}V mayor que Vout para operar.`; }
-      else if (vin - vout > 40) { isError = true; errMsg = 'Diferencia Vin-Vout excede el límite del regulador.'; }
-      else if (iload > limits.imax) { isError = true; errMsg = `La carga (${(iload*1000).toFixed(0)}mA) excede el máximo del ${limits.name} (${limits.imax*1000}mA).`; }
+      if (vin - vout < reg.drop) {
+        isError = true;
+        errMsg = `DropOut: Vin debe ser al menos ${vinMin.toFixed(2)} V (${reg.drop} V sobre Vout) para regular.`;
+      } else if (vin - vout > 40) {
+        isError = true;
+        errMsg = 'Diferencia Vin - Vout excede el límite máximo del regulador.';
+      } else if (iload > reg.imax) {
+        isError = true;
+        errMsg = `La carga (${(iload * 1000).toFixed(0)} mA) excede el máximo del ${reg.value} (${reg.imax * 1000} mA).`;
+      }
 
     } else {
-      // Modo Corriente
+      // Modo Corriente (usa reg.vsc: 0.45V para L200, Vref para el resto)
       let iout = parseFloat(inIout.value) / 1000;
       let r = readR;
-      let vload = parseFloat(inVload.value);
+      const vload = parseFloat(inVload.value);
 
-      if (isNaN(iout) || isNaN(r) || isNaN(vload)) { isUpdating = false; return; }
+      if (isNaN(iout) || isNaN(r) || isNaN(vload)) {
+        isUpdating = false;
+        return;
+      }
 
-      // Resolver ecuación bidireccional
       if (lastCurrSource === 'iout') {
         if (iout <= 0) iout = 0.001;
-        r = limits.vref / iout;
-        inR.value = (r / parseFloat(unitR.value)).toFixed(2);
+        r = reg.vsc / iout;
+        inR.value = (r / parseFloat(ddUnitR.getValue())).toFixed(2);
       } else if (lastCurrSource === 'r') {
         if (r <= 0) r = 1;
-        iout = limits.vref / r;
+        iout = reg.vsc / r;
         inIout.value = (iout * 1000).toFixed(0);
       }
-      
-      lblE12R.textContent = formatRes(getClosestE12Val(r));
 
-      let vdrop = vin - vload - limits.vref;
+      suggested.e12R = getClosestSeriesVal(r, E12_BASE);
+      suggested.e24R = getClosestSeriesVal(r, E24_BASE);
+      btnE12R.textContent = `E12: ${formatRes(suggested.e12R)}`;
+      btnE24R.textContent = `E24: ${formatRes(suggested.e24R)}`;
+
+      const pSense = reg.vsc * iout;
+      updateResistorPowerCard(`R sensora: ${formatPower(pSense)}`, pSense);
+
+      const vinMin = vload + reg.vsc + reg.drop;
+      headroom = vin - vinMin;
+      lblMinVin.textContent = `Mínimo sin dropout: ${vinMin.toFixed(2)} V (Vload + ${reg.vsc}V + ${reg.drop}V)`;
+
+      const vdrop = vin - vload - reg.vsc;
       pd = vdrop * iout;
 
-      // Actualizar SVG
       svgCurR.textContent = formatRes(r);
       svgCurIout.textContent = (iout * 1000).toFixed(1) + ' mA';
 
-      // Chequeos Lógicos
-      if (vdrop < limits.drop) { isError = true; errMsg = `Caída insuficiente. Necesitás Vin de al menos ${(vload + limits.vref + limits.drop).toFixed(1)}V.`; }
-      else if (vdrop > 40) { isError = true; errMsg = 'Diferencia de voltaje excede límite del regulador.'; }
-      else if (iout > limits.imax) { isError = true; errMsg = `Corriente (${(iout*1000).toFixed(0)}mA) excede máximo de ${limits.name}.`; }
+      if (vdrop < reg.drop) {
+        isError = true;
+        errMsg = `Caída insuficiente. Necesitás Vin de al menos ${vinMin.toFixed(2)} V para mantener regulación.`;
+      } else if (vdrop > 40) {
+        isError = true;
+        errMsg = 'Diferencia de voltaje excede el límite máximo del regulador.';
+      } else if (iout > reg.imax) {
+        isError = true;
+        errMsg = `Corriente (${(iout * 1000).toFixed(0)} mA) excede el máximo del ${reg.value} (${reg.imax * 1000} mA).`;
+      }
     }
 
-    // Análisis de Potencia
-    outPd.textContent = (pd < 0 ? 0 : pd).toFixed(2) + ' W';
-    if (pd > limits.pmax) {
-      isError = true; errMsg = `Potencia destructiva (${pd.toFixed(1)}W). El ${limits.name} soporta máx ${limits.pmax}W.`;
+    // Análisis Térmico y Cálculo de Disipador (Ta = 25 °C, Tj max diseño = 125 °C)
+    const pdSafe = pd < 0 ? 0 : pd;
+    const tAmb = 25;
+    const tJMax = 125;
+    const tjNoHeatsink = tAmb + pdSafe * reg.rthJA;
+
+    outPd.textContent = pdSafe.toFixed(2) + ' W';
+    outTj.textContent = `Tj sin disp: ${Math.round(tjNoHeatsink)} °C`;
+
+    if (pdSafe > reg.pmax) {
+      isError = true;
+      errMsg = `Potencia destructiva (${pdSafe.toFixed(2)} W). El ${reg.value} soporta máx ${reg.pmax} W.`;
       panelPower.className = 'bg-[#1e293b] border border-rose-500/50 rounded-2xl p-4 flex flex-col relative overflow-hidden';
-      alertPd.className = 'text-[9.5px] font-bold text-rose-400 leading-tight mt-1.5 relative z-10';
+      alertPd.className = 'text-[10px] font-bold text-rose-400 leading-tight mt-1.5 relative z-10';
       alertPd.textContent = '¡Riesgo de destrucción térmica!';
       outPd.className = 'text-xl font-mono font-bold text-rose-400';
-    } else if (pd > 1.5) {
+      outHeatsink.textContent = 'Disipador: Excede límite absoluto del encapsulado';
+    } else if (tjNoHeatsink > 110) {
+      const rthCS = 0.5;
+      const rthSAMax = ((tJMax - tAmb) / pdSafe) - reg.rthJC - rthCS;
       panelPower.className = 'bg-[#1e293b] border border-amber-500/50 rounded-2xl p-4 flex flex-col relative overflow-hidden';
-      alertPd.className = 'text-[9.5px] font-bold text-amber-400 leading-tight mt-1.5 relative z-10';
+      alertPd.className = 'text-[10px] font-bold text-amber-400 leading-tight mt-1.5 relative z-10';
       alertPd.textContent = 'Requiere disipador térmico obligatorio.';
       outPd.className = 'text-xl font-mono font-bold text-amber-400';
+      outHeatsink.textContent = rthSAMax > 0
+        ? `Disipador máx: ≤ ${rthSAMax.toFixed(1)} °C/W (Tj≤125°C)`
+        : 'Disipador: Requiere refrigeración forzada';
     } else {
       panelPower.className = 'bg-[#0f172a] border border-[#334155] rounded-2xl p-4 flex flex-col relative overflow-hidden';
-      alertPd.className = 'text-[9.5px] font-bold text-[#f0a070] leading-tight mt-1.5 relative z-10';
-      alertPd.textContent = 'Operación en frío o temperatura segura.';
+      alertPd.className = 'text-[10px] font-bold text-[#f0a070] leading-tight mt-1.5 relative z-10';
+      alertPd.textContent = 'Operación térmica segura al aire libre.';
       outPd.className = 'text-xl font-mono font-bold text-white';
+      outHeatsink.textContent = 'Disipador: No requerido (Ta=25°C)';
     }
 
-    updateStatus(isError, errMsg);
+    updateStatus(isError, errMsg, headroom);
     isUpdating = false;
   }
 
-  // Escuchas para cambiar la fuente direccional
+  // Escuchas de entrada
   inVout.addEventListener('input', () => { lastVoltSource = 'vout'; solver(); });
-  inR1.addEventListener('input', () => { lastVoltSource = 'r1'; solver(); });
-  unitR1.addEventListener('change', () => { lastVoltSource = 'r1'; solver(); });
-  inR2.addEventListener('input', () => { lastVoltSource = 'r2'; solver(); });
-  unitR2.addEventListener('change', () => { lastVoltSource = 'r2'; solver(); });
+  inR1.addEventListener('input',   () => { lastVoltSource = 'r1'; solver(); });
+  inR2.addEventListener('input',   () => { lastVoltSource = 'r2'; solver(); });
 
   inIout.addEventListener('input', () => { lastCurrSource = 'iout'; solver(); });
-  inR.addEventListener('input', () => { lastCurrSource = 'r'; solver(); });
-  unitR.addEventListener('change', () => { lastCurrSource = 'r'; solver(); });
+  inR.addEventListener('input',    () => { lastCurrSource = 'r'; solver(); });
 
   inVin.addEventListener('input', solver);
   inIload.addEventListener('input', solver);
   inVload.addEventListener('input', solver);
-  
-  selCatalog.addEventListener('change', () => {
-    lastVoltSource = 'vout'; 
-    lastCurrSource = 'iout';
-    solver();
-  });
 
-  // Tab Switching
+  // Cambio de pestaña (Tensión / Corriente)
   function switchMode(newMode) {
     mode = newMode;
     if (mode === 'voltage') {
       btnVolt.classList.replace('tab-inactive', 'tab-active');
       btnCurr.classList.replace('tab-active', 'tab-inactive');
-      
-      divInVolt.classList.remove('hidden'); divInVolt.classList.add('flex');
-      divInCurr.classList.add('hidden'); divInCurr.classList.remove('flex');
+      btnVolt.setAttribute('aria-selected', 'true');
+      btnCurr.setAttribute('aria-selected', 'false');
+
+      divInVolt.classList.remove('hidden');
+      divInVolt.classList.add('flex');
+      divInCurr.classList.add('hidden');
+      divInCurr.classList.remove('flex');
       wrapperIload.classList.remove('hidden');
-      
+
       svgVolt.classList.remove('hidden');
       svgCurr.classList.add('hidden');
     } else {
       btnCurr.classList.replace('tab-inactive', 'tab-active');
       btnVolt.classList.replace('tab-active', 'tab-inactive');
-      
-      divInCurr.classList.remove('hidden'); divInCurr.classList.add('flex');
-      divInVolt.classList.add('hidden'); divInVolt.classList.remove('flex');
+      btnCurr.setAttribute('aria-selected', 'true');
+      btnVolt.setAttribute('aria-selected', 'false');
+
+      divInCurr.classList.remove('hidden');
+      divInCurr.classList.add('flex');
+      divInVolt.classList.add('hidden');
+      divInVolt.classList.remove('flex');
       wrapperIload.classList.add('hidden');
-      
+
       svgCurr.classList.remove('hidden');
       svgVolt.classList.add('hidden');
     }
@@ -690,9 +1055,8 @@
   btnVolt.addEventListener('click', () => switchMode('voltage'));
   btnCurr.addEventListener('click', () => switchMode('current'));
 
-  // Init
+  // Inicialización
   solver();
-
 })();
 </script>
 </body>
