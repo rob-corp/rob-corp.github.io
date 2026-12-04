@@ -532,6 +532,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/3MFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
 
 <script>
 (() => {
@@ -713,6 +714,51 @@ function getOcctInstance() {
   return occtInstancePromise;
 }
 
+/* Elimina triángulos de área cero o con coordenadas no finitas */
+function quitarTriangulosInvalidos(geometry) {
+  const pos = geometry.attributes.position;
+  const idx = geometry.index ? geometry.index.array : null;
+  const total = idx ? idx.length / 3 : pos.count / 3;
+  const salida = [];
+
+  for (let t = 0; t < total; t++) {
+    const a = idx ? idx[t * 3] : t * 3;
+    const b = idx ? idx[t * 3 + 1] : t * 3 + 1;
+    const c = idx ? idx[t * 3 + 2] : t * 3 + 2;
+
+    const ax = pos.getX(a), ay = pos.getY(a), az = pos.getZ(a);
+    const bx = pos.getX(b), by = pos.getY(b), bz = pos.getZ(b);
+    const cx = pos.getX(c), cy = pos.getY(c), cz = pos.getZ(c);
+
+    const valores = [ax, ay, az, bx, by, bz, cx, cy, cz];
+    if (!valores.every(Number.isFinite)) continue;
+
+    const ux = bx - ax, uy = by - ay, uz = bz - az;
+    const vx = cx - ax, vy = cy - ay, vz = cz - az;
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    if (nx * nx + ny * ny + nz * nz <= 1e-18) continue;
+
+    salida.push(a, b, c);
+  }
+
+  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(salida), 1));
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+/* Une vértices duplicados sin suavizar aristas vivas (las normales del B-Rep se respetan) */
+function limpiarGeometriaCAD(geometry) {
+  let limpia = geometry;
+  if (THREE.BufferGeometryUtils && typeof THREE.BufferGeometryUtils.mergeVertices === 'function') {
+    limpia = THREE.BufferGeometryUtils.mergeVertices(geometry);
+  }
+  if (!limpia.attributes.normal) limpia.computeVertexNormals();
+  return quitarTriangulosInvalidos(limpia);
+}
+
 async function parseStepToThreeGroup(buffer, ext = 'step') {
   if (!buffer || buffer.byteLength < 16) {
     throw new Error('Archivo CAD vacío o corrupto.');
@@ -743,28 +789,29 @@ async function parseStepToThreeGroup(buffer, ext = 'step') {
     throw new Error(`No se encontraron sólidos o superficies válidas en el archivo ${ext.toUpperCase()}.`);
   }
 
-  // Convierte una malla del motor en un THREE.Mesh
+  setLoading(true, 'Limpiando malla (vértices duplicados y triángulos inválidos)…');
+  await new Promise((r) => setTimeout(r, 16));
+
+  // Convierte una malla del motor en un THREE.Mesh ya limpio
   const crearMalla = (meshData, idx) => {
     const posArr = meshData?.attributes?.position?.array;
-    if (!posArr || posArr.length === 0) return null;
+    if (!posArr || posArr.length < 9) return null;
 
-    const geometry = new THREE.BufferGeometry();
+    let geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
 
     const normArr = meshData?.attributes?.normal?.array;
     if (normArr && normArr.length === posArr.length) {
       geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normArr, 3));
-    } else {
-      geometry.computeVertexNormals();
     }
 
     const idxArr = meshData?.index?.array;
-    if (idxArr && idxArr.length > 0) {
+    if (idxArr && idxArr.length >= 3) {
       geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(idxArr), 1));
     }
 
-    geometry.computeBoundingBox();
-    geometry.computeBoundingSphere();
+    geometry = limpiarGeometriaCAD(geometry);
+    if (!geometry.index || geometry.index.count < 3) return null;
 
     let colorHex = CONFIG.ACCENT;
     if (Array.isArray(meshData.color) && meshData.color.length >= 3) {
@@ -1006,7 +1053,7 @@ function init() {
 
   camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 5000);
   camera.up.set(0, 0, 1);
-  camera.position.set(CONFIG.BED_SIZE / 2, -300, 240);
+  camera.position.set(0, -300, 240);
 
   renderer = new THREE.WebGLRenderer({ canvas: dom.canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(w, h);
@@ -1021,7 +1068,7 @@ function init() {
   }, false);
 
   controls = new THREE.OrbitControls(camera, renderer.domElement);
-  controls.target.set(CONFIG.BED_SIZE / 2, CONFIG.BED_SIZE / 2, 0);
+  controls.target.set(0, 0, 0);
   controls.enableDamping = true;
   controls.dampingFactor = 0.05;
   controls.screenSpacePanning = true;
@@ -1045,25 +1092,26 @@ function init() {
   renderer.setAnimationLoop(animate);
 }
 
+/* Cama de referencia centrada en el origen: no depende del modelo cargado */
 function buildBed() {
-  const half = CONFIG.BED_SIZE / 2;
+  const size = CONFIG.BED_SIZE;
+  const half = size / 2;
 
-  const gridPrimary = new THREE.GridHelper(CONFIG.BED_SIZE, 47, 0x334155, 0x1e293b);
+  const gridPrimary = new THREE.GridHelper(size, 47, 0x334155, 0x1e293b);
   gridPrimary.rotation.x = Math.PI / 2;
-  gridPrimary.position.set(half, half, 0);
   scene.add(gridPrimary);
 
-  const gridSecondary = new THREE.GridHelper(CONFIG.BED_SIZE, 235, 0x1e293b, 0x0f172a);
+  const gridSecondary = new THREE.GridHelper(size, 235, 0x1e293b, 0x0f172a);
   gridSecondary.rotation.x = Math.PI / 2;
-  gridSecondary.position.set(half, half, -0.1);
+  gridSecondary.position.z = -0.1;
   scene.add(gridSecondary);
 
   const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  shape.lineTo(CONFIG.BED_SIZE, 0);
-  shape.lineTo(CONFIG.BED_SIZE, CONFIG.BED_SIZE);
-  shape.lineTo(0, CONFIG.BED_SIZE);
-  shape.lineTo(0, 0);
+  shape.moveTo(-half, -half);
+  shape.lineTo(half, -half);
+  shape.lineTo(half, half);
+  shape.lineTo(-half, half);
+  shape.lineTo(-half, -half);
 
   const outline = new THREE.LineLoop(
     new THREE.BufferGeometry().setFromPoints(shape.getPoints()),
@@ -1316,6 +1364,7 @@ function getIdealCameraDistance() {
   return Math.max(maxDim * 1.9, 85);
 }
 
+/* Centra el modelo en el origen de la escena (X/Y) y apoya la base en Z = 0 */
 function centerAndGroundObject(object) {
   object.position.set(0, 0, 0);
   object.rotation.set(0, 0, 0);
@@ -1328,17 +1377,12 @@ function centerAndGroundObject(object) {
   }
 
   const center = box.getCenter(new THREE.Vector3());
-
-  object.position.set(
-    CONFIG.BED_SIZE / 2 - center.x,
-    CONFIG.BED_SIZE / 2 - center.y,
-    -box.min.z
-  );
+  object.position.set(-center.x, -center.y, -box.min.z);
   object.updateMatrixWorld(true);
 
   const updated = new THREE.Box3().setFromObject(object);
   const height = updated.max.z - updated.min.z;
-  controls.target.set(CONFIG.BED_SIZE / 2, CONFIG.BED_SIZE / 2, height / 2);
+  controls.target.set(0, 0, height / 2);
 }
 
 function calculateVolume(geometry) {
