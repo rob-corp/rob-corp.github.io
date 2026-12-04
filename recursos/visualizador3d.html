@@ -468,16 +468,16 @@
     <section class="card-section">
       <h2 class="card-title">Cargar modelo</h2>
       <div class="upload-box" id="drop-zone" role="button" tabindex="0"
-           aria-label="Cargar modelo: seleccionar o arrastrar archivo STL, OBJ, STEP o G-code">
+           aria-label="Cargar modelo: seleccionar o arrastrar un archivo 3D o CAD">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
              stroke="#3b82f6" stroke-width="2" aria-hidden="true">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="17 8 12 3 7 8"></polyline>
           <line x1="12" y1="3" x2="12" y2="15"></line>
         </svg>
-        <span>Seleccionar o arrastrar STL, OBJ, STEP o G-code</span>
-        <small class="upload-sub">Soporta .stl · .obj · .step · .stp · .gcode</small>
-        <input type="file" id="file-input" accept=".stl,.obj,.step,.stp,.gcode" hidden>
+        <span>Seleccionar o arrastrar un modelo 3D o CAD</span>
+        <small class="upload-sub">Soporta .stl · .obj (+ .mtl) · .step · .iges · .brep · .3mf · .ply · .glb · .gltf · .gcode</small>
+        <input type="file" id="file-input" accept=".stl,.obj,.mtl,.step,.stp,.iges,.igs,.brep,.3mf,.ply,.glb,.gltf,.gcode" multiple hidden>
       </div>
     </section>
 
@@ -526,7 +526,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/MTLLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GCodeLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/PLYLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/3MFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
 
 <script>
@@ -556,6 +560,13 @@ const EXT_TYPE_MAP = {
   obj:   'OBJ (Geometría 3D)',
   step:  'STEP (Modelo CAD B-Rep)',
   stp:   'STEP (Modelo CAD B-Rep)',
+  iges:  'IGES (Modelo CAD)',
+  igs:   'IGES (Modelo CAD)',
+  brep:  'BREP (Modelo CAD B-Rep)',
+  '3mf': '3MF (Impresión 3D)',
+  ply:   'PLY (Malla / Nube)',
+  glb:   'GLB (glTF binario)',
+  gltf:  'glTF (JSON)',
   gcode: 'G-Code (Trayectoria CNC/3D)',
 };
 
@@ -662,7 +673,7 @@ const resetInfo = () => {
 };
 
 /* ============================================================
-   MOTOR CAD STEP (LAZY-LOAD OCCT-IMPORT-JS WASM)
+   MOTOR CAD STEP / IGES / BREP (LAZY-LOAD OCCT-IMPORT-JS WASM)
    ============================================================ */
 function loadExternalScript(src) {
   return new Promise((resolve, reject) => {
@@ -677,7 +688,7 @@ function loadExternalScript(src) {
     script.src = src;
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error('No se pudo descargar el motor STEP (revisá tu conexión a internet).'));
+    script.onerror = () => reject(new Error('No se pudo descargar el motor CAD (revisá tu conexión a internet).'));
     document.head.appendChild(script);
   });
 }
@@ -702,33 +713,40 @@ function getOcctInstance() {
   return occtInstancePromise;
 }
 
-async function parseStepToThreeGroup(buffer) {
+async function parseStepToThreeGroup(buffer, ext = 'step') {
   if (!buffer || buffer.byteLength < 16) {
-    throw new Error('Archivo STEP vacío o corrupto.');
+    throw new Error('Archivo CAD vacío o corrupto.');
   }
 
-  setLoading(true, 'Inicializando motor CAD (STEP)…');
+  setLoading(true, 'Inicializando motor CAD…');
   const occt = await getOcctInstance();
 
-  setLoading(true, 'Teselando geometría B-Rep STEP…');
+  setLoading(true, 'Teselando geometría B-Rep…');
   // Permitir que el navegador pinte el mensaje antes de bloquear el hilo con WASM
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 16)));
 
   const fileBytes = new Uint8Array(buffer);
-  const result = typeof occt.ReadStepFile === 'function'
-    ? occt.ReadStepFile(fileBytes, null)
+  const metodo = { step: 'ReadStepFile', stp: 'ReadStepFile', iges: 'ReadIgesFile', igs: 'ReadIgesFile', brep: 'ReadBrepFile' }[ext];
+
+  // Teselado fino y unidades explícitas (parámetros documentados de occt-import-js)
+  const parametros = {
+    linearUnit: 'millimeter',
+    linearDeflectionType: 'bounding_box_ratio',
+    linearDeflection: 0.001,
+    angularDeflection: 0.5,
+  };
+  const result = typeof occt[metodo] === 'function'
+    ? occt[metodo](fileBytes, parametros)
     : null;
 
   if (!result || !result.success || !Array.isArray(result.meshes) || result.meshes.length === 0) {
-    throw new Error('No se encontraron sólidos o superficies válidas en el archivo STEP.');
+    throw new Error(`No se encontraron sólidos o superficies válidas en el archivo ${ext.toUpperCase()}.`);
   }
 
-  const group = new THREE.Group();
-  group.name = 'STEP_Assembly';
-
-  result.meshes.forEach((meshData, idx) => {
+  // Convierte una malla del motor en un THREE.Mesh
+  const crearMalla = (meshData, idx) => {
     const posArr = meshData?.attributes?.position?.array;
-    if (!posArr || posArr.length === 0) return;
+    if (!posArr || posArr.length === 0) return null;
 
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
@@ -742,7 +760,7 @@ async function parseStepToThreeGroup(buffer) {
 
     const idxArr = meshData?.index?.array;
     if (idxArr && idxArr.length > 0) {
-      geometry.setIndex(new THREE.BufferAttribute(idxArr, 1));
+      geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(idxArr), 1));
     }
 
     geometry.computeBoundingBox();
@@ -750,8 +768,7 @@ async function parseStepToThreeGroup(buffer) {
 
     let colorHex = CONFIG.ACCENT;
     if (Array.isArray(meshData.color) && meshData.color.length >= 3) {
-      const c = new THREE.Color(meshData.color[0], meshData.color[1], meshData.color[2]);
-      colorHex = c.getHex();
+      colorHex = new THREE.Color(meshData.color[0], meshData.color[1], meshData.color[2]).getHex();
     }
 
     const material = new THREE.MeshStandardMaterial({
@@ -763,11 +780,38 @@ async function parseStepToThreeGroup(buffer) {
 
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = meshData.name || `Pieza_${idx + 1}`;
-    group.add(mesh);
+    return mesh;
+  };
+
+  // Reconstruye la jerarquía de piezas y subconjuntos, con sus nombres
+  const usados = new Set();
+  const construirNodo = (nodo) => {
+    const grupo = new THREE.Group();
+    grupo.name = nodo.name || 'Nodo';
+    (nodo.meshes || []).forEach((idx) => {
+      usados.add(idx);
+      const malla = crearMalla(result.meshes[idx], idx);
+      if (malla) grupo.add(malla);
+    });
+    (nodo.children || []).forEach((hijo) => grupo.add(construirNodo(hijo)));
+    return grupo;
+  };
+
+  const group = new THREE.Group();
+  group.name = 'CAD_Assembly';
+  if (result.root) group.add(construirNodo(result.root));
+
+  // Mallas que no aparecen en la jerarquía: se añaden sueltas para no perderlas
+  result.meshes.forEach((meshData, idx) => {
+    if (usados.has(idx)) return;
+    const malla = crearMalla(meshData, idx);
+    if (malla) group.add(malla);
   });
 
-  if (group.children.length === 0) {
-    throw new Error('El modelo STEP no contiene mallas renderizables.');
+  let mallas = 0;
+  group.traverse((o) => { if (o.isMesh) mallas++; });
+  if (mallas === 0) {
+    throw new Error('El modelo CAD no contiene mallas renderizables.');
   }
 
   return group;
@@ -776,6 +820,26 @@ async function parseStepToThreeGroup(buffer) {
 /* ============================================================
    EXPORTACIÓN A GLB (Three.js r128: 3 argumentos)
    ============================================================ */
+
+/* Prepara el modelo para glTF: centrado en X/Y, base en Z=0 y Z-up -> Y-up */
+function prepararParaGLB(objeto) {
+  const copia = objeto.clone(true);
+  copia.position.set(0, 0, 0);
+  copia.rotation.set(0, 0, 0);
+  copia.updateMatrixWorld(true);
+
+  const box = new THREE.Box3().setFromObject(copia);
+  const centro = box.getCenter(new THREE.Vector3());
+  copia.position.set(-centro.x, -centro.y, -box.min.z);
+
+  const raiz = new THREE.Group();
+  raiz.name = 'Modelo';
+  raiz.rotation.x = -Math.PI / 2; // (x, y, z) -> (x, z, -y): Z-up a Y-up
+  raiz.add(copia);
+  raiz.updateMatrixWorld(true);
+  return raiz;
+}
+
 dom.btnExport.addEventListener('click', () => {
   if (!currentObject) return;
   setLoading(true, 'Generando archivo binario GLB…');
@@ -783,7 +847,7 @@ dom.btnExport.addEventListener('click', () => {
   try {
     const exporter = new THREE.GLTFExporter();
     exporter.parse(
-      currentObject,
+      prepararParaGLB(currentObject),
       (result) => {
         try {
           if (result instanceof ArrayBuffer) {
@@ -1390,12 +1454,44 @@ function removeCurrentObject() {
 /* ============================================================
    PROCESAMIENTO DE ARCHIVOS
    ============================================================ */
-async function processFile(file) {
+
+/* Acepta un modelo a la vez; el .mtl solo se admite junto a un .obj */
+async function processFiles(fileList) {
+  const files = [...(fileList || [])];
+  if (!files.length) return;
+
+  const extDe = (f) => f.name.split('.').pop().toLowerCase();
+  const mtls = files.filter((f) => extDe(f) === 'mtl');
+  const modelos = files.filter((f) => extDe(f) !== 'mtl');
+
+  if (modelos.length === 0) {
+    setStatusBanner('error', 'Falta el modelo. El .mtl solo se usa junto a un .obj.');
+    return;
+  }
+  if (modelos.length > 1) {
+    setStatusBanner('error', 'Carga un modelo a la vez. Para OBJ, selecciona también su .mtl.');
+    return;
+  }
+  if (mtls.length > 1) {
+    setStatusBanner('error', 'Solo se admite un .mtl por OBJ.');
+    return;
+  }
+
+  const modelo = modelos[0];
+  if (mtls.length && extDe(modelo) !== 'obj') {
+    setStatusBanner('error', 'El archivo .mtl solo se usa junto a un .obj.');
+    return;
+  }
+
+  return processFile(modelo, mtls[0] || null);
+}
+
+async function processFile(file, mtlFile = null) {
   if (!file) return;
 
   const ext = file.name.split('.').pop().toLowerCase();
   if (!EXT_TYPE_MAP[ext]) {
-    setStatusBanner('error', `Formato no soportado (.${ext}). Usá .stl, .obj, .step, .stp o .gcode.`);
+    setStatusBanner('error', `Formato no soportado (.${ext}). Usá .stl, .obj, .step, .iges, .brep, .3mf, .ply, .glb, .gltf o .gcode.`);
     return;
   }
   if (file.size > CONFIG.MAX_FILE_MB * 1024 * 1024) {
@@ -1420,18 +1516,50 @@ async function processFile(file) {
     else if (ext === 'obj') {
       const text = await readFileAsync(file, 'text');
       const loader = new THREE.OBJLoader();
+      if (mtlFile) {
+        // Se quitan las líneas de textura: esta versión no carga imágenes asociadas
+        const mtlText = (await readFileAsync(mtlFile, 'text')).replace(/^\s*map_\w+.*$/gm, '');
+        const materiales = new THREE.MTLLoader().parse(mtlText, '');
+        materiales.preload();
+        loader.setMaterials(materiales);
+      }
       currentObject = loader.parse(text);
-      currentObject.traverse((child) => {
-        if (child.isMesh) {
-          child.material = new THREE.MeshStandardMaterial({
-            color: CONFIG.ACCENT, roughness: 0.35, metalness: 0.1, side: THREE.DoubleSide,
-          });
-        }
-      });
+      if (!mtlFile) {
+        currentObject.traverse((child) => {
+          if (child.isMesh) {
+            child.material = new THREE.MeshStandardMaterial({
+              color: CONFIG.ACCENT, roughness: 0.35, metalness: 0.1, side: THREE.DoubleSide,
+            });
+          }
+        });
+      }
     }
-    else if (ext === 'step' || ext === 'stp') {
+    else if (['step', 'stp', 'iges', 'igs', 'brep'].includes(ext)) {
       const buffer = await readFileAsync(file, 'buffer');
-      currentObject = await parseStepToThreeGroup(buffer);
+      currentObject = await parseStepToThreeGroup(buffer, ext);
+    }
+    else if (ext === 'ply') {
+      const buffer = await readFileAsync(file, 'buffer');
+      const geometry = new THREE.PLYLoader().parse(buffer);
+      if (!geometry.attributes.normal) geometry.computeVertexNormals();
+      currentObject = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+        color: CONFIG.ACCENT, roughness: 0.35, metalness: 0.1, side: THREE.DoubleSide,
+        vertexColors: !!geometry.attributes.color,
+      }));
+    }
+    else if (ext === '3mf') {
+      const buffer = await readFileAsync(file, 'buffer');
+      currentObject = new THREE.ThreeMFLoader().parse(buffer);
+    }
+    else if (ext === 'glb' || ext === 'gltf') {
+      const data = await readFileAsync(file, ext === 'glb' ? 'buffer' : 'text');
+      const gltf = await new Promise((resolve, reject) =>
+        new THREE.GLTFLoader().parse(data, '', resolve, reject));
+      // glTF es Y-up; esta página trabaja en Z-up, así que se gira para que quede de pie
+      gltf.scene.rotation.x = Math.PI / 2;
+      const envoltura = new THREE.Group();
+      envoltura.add(gltf.scene);
+      currentObject = envoltura;
     }
     else if (ext === 'gcode') {
       const text = await readFileAsync(file, 'text');
@@ -1480,7 +1608,8 @@ function setupFileHandlers() {
   });
 
   fileInput.addEventListener('change', (e) => {
-    if (e.target.files.length) processFile(e.target.files[0]);
+    if (e.target.files.length) processFiles(e.target.files);
+    e.target.value = '';
   });
 
   const prevent = (e) => { e.preventDefault(); e.stopPropagation(); };
@@ -1504,7 +1633,7 @@ function setupFileHandlers() {
     dropZone.classList.remove('dragover');
     viewport.classList.remove('dragover');
     const files = e.dataTransfer?.files;
-    if (files && files.length) processFile(files[0]);
+    if (files && files.length) processFiles(files);
   };
 
   [dropZone, viewport].forEach((el) => {
