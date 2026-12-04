@@ -490,7 +490,6 @@
       <div class="info-row"><span class="info-label">Tamaño (X×Y×Z):</span><span class="info-value" id="info-size">—</span></div>
       <div class="info-row"><span class="info-label">Volumen / PLA:</span><span class="info-value" id="info-volume">—</span></div>
       <div class="info-row"><span class="info-label">Triángulos / Entidades:</span><span class="info-value" id="info-triangles">—</span></div>
-      <div class="info-row"><span class="info-label">Cama (235×235 mm):</span><span class="info-value" id="info-bed-fit">—</span></div>
       <div class="info-row"><span class="info-label">Asentamiento Base:</span><span class="info-value ok" id="info-z-ground">—</span></div>
       
       <button type="button" class="btn-export" id="btn-export" disabled aria-label="Exportar modelo cargado a formato GLB">
@@ -553,8 +552,11 @@ const CONFIG = {
   RESIZE_DEBOUNCE: 120,
   CAM_ANIM_SPEED: 0.08,
   PLA_DENSITY_G_CM3: 1.24,
-  OCCT_VERSION: '0.0.22',
+  OCCT_VERSION: '0.0.23',
 };
+
+/* Color para piezas que llegan sin color desde el archivo (no es el azul de acento) */
+const COLOR_SIN_DATOS = 0xd4d4d8;
 
 const EXT_TYPE_MAP = {
   stl:   'STL (Malla Poligonal)',
@@ -602,7 +604,6 @@ const dom = {
     size:      $('info-size'),
     volume:    $('info-volume'),
     triangles: $('info-triangles'),
-    bedFit:    $('info-bed-fit'),
     zGround:   $('info-z-ground'),
   },
 };
@@ -670,8 +671,40 @@ const setInfo = (key, value, stateClass = '') => {
 };
 
 const resetInfo = () => {
-  ['name', 'type', 'size', 'volume', 'triangles', 'bedFit', 'zGround'].forEach(k => setInfo(k, '—'));
+  ['name', 'type', 'size', 'volume', 'triangles', 'zGround'].forEach(k => setInfo(k, '—'));
 };
+
+/* ============================================================
+   DETECCIÓN DE FORMATO POR CONTENIDO
+   La extensión solo se usa como respaldo cuando el contenido no tiene firma reconocible.
+   ============================================================ */
+function detectarFormato(nombre, buffer) {
+  const declarada = (nombre.split('.').pop() || '').toLowerCase();
+  const b = new Uint8Array(buffer);
+  const cab = new TextDecoder().decode(b.subarray(0, Math.min(b.length, 4096)));
+  const primeraLinea = cab.split(/\r?\n/)[0] || '';
+
+  // Firmas binarias
+  if (b.length >= 4 && b[0] === 0x67 && b[1] === 0x6C && b[2] === 0x54 && b[3] === 0x46) return 'glb';  // "glTF"
+  if (b.length >= 4 && b[0] === 0x50 && b[1] === 0x4B && b[2] === 0x03 && b[3] === 0x04) return '3mf';  // ZIP
+  if (b.length >= 84) {
+    const triangulos = new DataView(buffer).getUint32(80, true);
+    if (triangulos > 0 && 84 + triangulos * 50 === b.length) return 'stl';                           // STL binario exacto
+  }
+
+  // Firmas de texto
+  if (cab.startsWith('ISO-10303-21')) return 'step';
+  if (cab.startsWith('DBRep_') || cab.includes('CASCADE Topology')) return 'brep';
+  if (cab.startsWith('ply')) return 'ply';
+  if (primeraLinea.length >= 80 && primeraLinea[72] === 'S' && primeraLinea.slice(73, 80).trim() === '1') return 'iges';
+  if (/^\s*solid\b/i.test(cab) && /facet\s+normal/i.test(cab)) return 'stl';
+  if (/^\s*\{/.test(cab) && /"asset"/.test(cab)) return 'gltf';
+  if (/\bG[01]\b/.test(cab) && /^\s*(;|G[0-9])/m.test(cab)) return 'gcode';
+  if (/^\s*v\s+-?\d/m.test(cab) && /^\s*f\s+/m.test(cab)) return 'obj';
+
+  // Sin firma reconocible: se usa la extensión si es compatible
+  return EXT_TYPE_MAP[declarada] ? declarada : null;
+}
 
 /* ============================================================
    MOTOR CAD STEP / IGES / BREP (LAZY-LOAD OCCT-IMPORT-JS WASM)
@@ -714,12 +747,178 @@ function getOcctInstance() {
   return occtInstancePromise;
 }
 
-/* Elimina triángulos de área cero o con coordenadas no finitas */
-function quitarTriangulosInvalidos(geometry) {
+/* ============================================================
+   COLORES DESDE EL TEXTO STEP
+   Cadena de estilo: STYLED_ITEM -> PRESENTATION_STYLE_ASSIGNMENT -> SURFACE_STYLE_USAGE
+   -> SURFACE_SIDE_STYLE -> SURFACE_STYLE_FILL_AREA -> FILL_AREA_STYLE -> FILL_AREA_STYLE_COLOUR
+   -> COLOUR_RGB (o DRAUGHTING_PRE_DEFINED_COLOUR con un nombre)
+   Topología: MANIFOLD_SOLID_BREP -> CLOSED_SHELL/OPEN_SHELL -> ADVANCED_FACE
+   ============================================================ */
+const COLORES_NOMBRADOS_STEP = {
+  red: 0xff0000, green: 0x00ff00, blue: 0x0000ff, yellow: 0xffff00,
+  white: 0xffffff, black: 0x000000, cyan: 0x00ffff, magenta: 0xff00ff,
+  grey: 0x808080, gray: 0x808080, orange: 0xffa500, brown: 0x8b4513,
+};
+
+const TIPOS_ESTILO_STEP = new Set([
+  'PRESENTATION_STYLE_ASSIGNMENT', 'SURFACE_STYLE_USAGE', 'SURFACE_SIDE_STYLE',
+  'SURFACE_STYLE_FILL_AREA', 'FILL_AREA_STYLE', 'FILL_AREA_STYLE_COLOUR',
+  'SURFACE_STYLE_RENDERING', 'SURFACE_STYLE_RENDERING_WITH_PROPERTIES',
+  'COLOUR_RGB', 'DRAUGHTING_PRE_DEFINED_COLOUR',
+]);
+
+const TIPOS_CARA_STEP = new Set(['ADVANCED_FACE', 'FACE_SURFACE']);
+const TIPOS_SOLIDO_STEP = new Set(['MANIFOLD_SOLID_BREP', 'BREP_WITH_VOIDS']);
+
+/* Separa argumentos de una entidad STEP respetando paréntesis y textos entre comillas */
+function separarArgumentosSTEP(s) {
+  const out = [];
+  let cur = '';
+  let prof = 0;
+  let enTexto = false;
+  for (const ch of s) {
+    if (ch === "'") enTexto = !enTexto;
+    if (!enTexto) {
+      if (ch === '(') prof++;
+      else if (ch === ')') prof--;
+      else if (ch === ',' && prof === 0) { out.push(cur.trim()); cur = ''; continue; }
+    }
+    cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
+const refsSTEP = (s) => [...String(s).matchAll(/#(\d+)/g)].map((m) => Number(m[1]));
+
+/* Mapa id -> { tipo, args } de las entidades simples del archivo */
+function parsearEntidadesSTEP(texto) {
+  const ents = new Map();
+  const re = /#(\d+)\s*=\s*([A-Z0-9_]+)\s*\(([\s\S]*?)\)\s*;/g;
+  let m;
+  while ((m = re.exec(texto))) {
+    ents.set(Number(m[1]), { tipo: m[2], args: separarArgumentosSTEP(m[3]) });
+  }
+  return ents;
+}
+
+/* Sigue la cadena de estilo hasta encontrar un color */
+function colorDeEntidadSTEP(ents, id, profundidad = 0) {
+  const e = ents.get(id);
+  if (!e || profundidad > 12) return null;
+
+  if (e.tipo === 'COLOUR_RGB') {
+    const [r, g, b] = e.args.slice(1, 4).map(Number);
+    if (![r, g, b].every(Number.isFinite)) return null;
+    return new THREE.Color(r, g, b).getHex();
+  }
+
+  if (e.tipo === 'DRAUGHTING_PRE_DEFINED_COLOUR') {
+    const nombre = (e.args[0] || '').replace(/'/g, '').trim().toLowerCase();
+    return COLORES_NOMBRADOS_STEP[nombre] ?? null;
+  }
+
+  if (!TIPOS_ESTILO_STEP.has(e.tipo)) return null;
+
+  for (const ref of e.args.flatMap(refsSTEP)) {
+    const sub = ents.get(ref);
+    if (sub && TIPOS_ESTILO_STEP.has(sub.tipo)) {
+      const c = colorDeEntidadSTEP(ents, ref, profundidad + 1);
+      if (c !== null) return c;
+    }
+  }
+  return null;
+}
+
+/* Color asignado a cada entidad objetivo (cara o sólido) */
+function extraerEstilosSTEP(ents) {
+  const porObjetivo = new Map();
+  for (const e of ents.values()) {
+    if (e.tipo !== 'STYLED_ITEM' || e.args.length < 3) continue;
+    const objetivo = refsSTEP(e.args[e.args.length - 1])[0];
+    if (objetivo === undefined || porObjetivo.has(objetivo)) continue;
+
+    for (const estilo of refsSTEP(e.args[1])) {
+      const c = colorDeEntidadSTEP(ents, estilo);
+      if (c !== null) { porObjetivo.set(objetivo, c); break; }
+    }
+  }
+  return porObjetivo;
+}
+
+/* Lista de sólidos con sus caras en el orden del archivo, y su color de sólido si lo tiene */
+function construirSolidosSTEP(ents, estilos) {
+  const solidos = [];
+  const ordenados = [...ents].sort((a, b) => a[0] - b[0]);
+  for (const [id, e] of ordenados) {
+    if (!TIPOS_SOLIDO_STEP.has(e.tipo)) continue;
+    const shellId = refsSTEP(e.args[1] ?? '')[0];
+    const shell = ents.get(shellId);
+    const caras = shell
+      ? refsSTEP(shell.args[1] ?? '').filter((r) => TIPOS_CARA_STEP.has(ents.get(r)?.tipo))
+      : [];
+    solidos.push({ id, caras, color: estilos.get(id) ?? null });
+  }
+  return solidos;
+}
+
+/* Prepara todos los datos de color del archivo STEP */
+function prepararColoresSTEP(buffer) {
+  const texto = new TextDecoder().decode(buffer);
+  const ents = parsearEntidadesSTEP(texto);
+  const estilos = extraerEstilosSTEP(ents);
+  const solidos = construirSolidosSTEP(ents, estilos);
+  return { solidos, estilos };
+}
+
+/* Empareja cada malla del motor con un sólido del STEP que tenga el mismo número de caras */
+function emparejarMallasSolidos(meshes, solidos) {
+  const usados = new Set();
+  return meshes.map((m) => {
+    const n = (m.brep_faces || []).length;
+    if (!n || solidos.length === 0) return null;
+    const k = solidos.findIndex((s, i) => !usados.has(i) && s.caras.length === n);
+    if (k === -1) return null;
+    usados.add(k);
+    return solidos[k];
+  });
+}
+
+/* Color por cara de una malla: cara STEP > color del sólido STEP > color de la malla del motor */
+function coloresDeMalla(meshData, solido, estilos) {
+  const colorSolido = solido?.color ?? null;
+  return (meshData.brep_faces || []).map((cara, j) => {
+    const idCara = solido ? solido.caras[j] : undefined;
+    const cStep = idCara !== undefined ? (estilos.get(idCara) ?? null) : null;
+    if (cStep !== null) return cStep;
+    if (colorSolido !== null) return colorSolido;
+    if (Array.isArray(cara.color) && cara.color.length >= 3) {
+      return new THREE.Color(cara.color[0], cara.color[1], cara.color[2]).getHex();
+    }
+    return null;
+  });
+}
+
+/* Color por triángulo a partir del color de cada cara */
+function colorPorTriangulo(meshData, coloresCara, totalTriangulos) {
+  const colores = new Array(totalTriangulos).fill(null);
+  (meshData.brep_faces || []).forEach((cara, j) => {
+    const hex = coloresCara[j] ?? null;
+    if (hex === null) return;
+    const ini = Math.max(0, cara.first | 0);
+    const fin = Math.min(totalTriangulos - 1, cara.last | 0);
+    for (let t = ini; t <= fin; t++) colores[t] = hex;
+  });
+  return colores;
+}
+
+/* Elimina triángulos de área cero o con coordenadas no finitas; conserva el color de cada triángulo válido */
+function quitarTriangulosInvalidos(geometry, colorTri = null) {
   const pos = geometry.attributes.position;
   const idx = geometry.index ? geometry.index.array : null;
   const total = idx ? idx.length / 3 : pos.count / 3;
   const salida = [];
+  const colores = colorTri ? [] : null;
 
   for (let t = 0; t < total; t++) {
     const a = idx ? idx[t * 3] : t * 3;
@@ -741,22 +940,23 @@ function quitarTriangulosInvalidos(geometry) {
     if (nx * nx + ny * ny + nz * nz <= 1e-18) continue;
 
     salida.push(a, b, c);
+    if (colores) colores.push(colorTri[t] ?? null);
   }
 
   geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(salida), 1));
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
-  return geometry;
+  return { geometry, colores };
 }
 
 /* Une vértices duplicados sin suavizar aristas vivas (las normales del B-Rep se respetan) */
-function limpiarGeometriaCAD(geometry) {
+function limpiarGeometriaCAD(geometry, colorTri = null) {
   let limpia = geometry;
   if (THREE.BufferGeometryUtils && typeof THREE.BufferGeometryUtils.mergeVertices === 'function') {
     limpia = THREE.BufferGeometryUtils.mergeVertices(geometry);
   }
   if (!limpia.attributes.normal) limpia.computeVertexNormals();
-  return quitarTriangulosInvalidos(limpia);
+  return quitarTriangulosInvalidos(limpia, colorTri);
 }
 
 async function parseStepToThreeGroup(buffer, ext = 'step') {
@@ -781,21 +981,56 @@ async function parseStepToThreeGroup(buffer, ext = 'step') {
     linearDeflection: 0.001,
     angularDeflection: 0.5,
   };
-  const result = typeof occt[metodo] === 'function'
-    ? occt[metodo](fileBytes, parametros)
-    : null;
 
-  if (!result || !result.success || !Array.isArray(result.meshes) || result.meshes.length === 0) {
+  // Primero con teselado fino; si no sale geometría, se reintenta con los valores por defecto
+  let result = null;
+  for (const opciones of [parametros, null]) {
+    try {
+      const r = typeof occt[metodo] === 'function' ? occt[metodo](fileBytes, opciones) : null;
+      if (r && r.success && Array.isArray(r.meshes) && r.meshes.length > 0) {
+        result = r;
+        break;
+      }
+    } catch (err) {
+      console.warn(`[occt ${ext}] intento fallido:`, err);
+    }
+  }
+
+  if (!result) {
     throw new Error(`No se encontraron sólidos o superficies válidas en el archivo ${ext.toUpperCase()}.`);
   }
 
-  setLoading(true, 'Limpiando malla (vértices duplicados y triángulos inválidos)…');
+  // Colores: se leen del texto STEP y se emparejan con las mallas del motor
+  setLoading(true, 'Leyendo colores del archivo…');
   await new Promise((r) => setTimeout(r, 16));
 
-  // Convierte una malla del motor en un THREE.Mesh ya limpio
+  const esStep = ext === 'step' || ext === 'stp';
+  const info = esStep ? prepararColoresSTEP(buffer) : { solidos: [], estilos: new Map() };
+  const emparejados = emparejarMallasSolidos(result.meshes, info.solidos);
+  const coloresPorMalla = result.meshes.map((m, i) => coloresDeMalla(m, emparejados[i], info.estilos));
+
+  console.table(result.meshes.map((m, i) => ({
+    malla: i,
+    nombre: m.name || '',
+    caras_motor: (m.brep_faces || []).length,
+    solido_step: emparejados[i] ? emparejados[i].id : 'sin pareja',
+    caras_step: emparejados[i] ? emparejados[i].caras.length : 0,
+    color_solido: emparejados[i] && emparejados[i].color !== null
+      ? '#' + emparejados[i].color.toString(16).padStart(6, '0') : '—',
+    caras_con_color: coloresPorMalla[i].filter((c) => c !== null).length,
+  })));
+  console.info(`[colores ${ext}] sólidos en STEP: ${info.solidos.length} | estilos: ${info.estilos.size} | mallas: ${result.meshes.length}`);
+
+  setLoading(true, 'Limpiando malla y aplicando colores…');
+  await new Promise((r) => setTimeout(r, 16));
+
+  // Convierte una malla del motor en un THREE.Mesh: un material por color
   const crearMalla = (meshData, idx) => {
     const posArr = meshData?.attributes?.position?.array;
     if (!posArr || posArr.length < 9) return null;
+
+    const idxArr = meshData?.index?.array;
+    const totalTriangulos = idxArr && idxArr.length >= 3 ? idxArr.length / 3 : posArr.length / 9;
 
     let geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
@@ -805,27 +1040,59 @@ async function parseStepToThreeGroup(buffer, ext = 'step') {
       geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normArr, 3));
     }
 
-    const idxArr = meshData?.index?.array;
     if (idxArr && idxArr.length >= 3) {
       geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(idxArr), 1));
     }
 
-    geometry = limpiarGeometriaCAD(geometry);
-    if (!geometry.index || geometry.index.count < 3) return null;
+    const colorTri = colorPorTriangulo(meshData, coloresPorMalla[idx] || [], totalTriangulos);
+    const { geometry: limpia, colores } = limpiarGeometriaCAD(geometry, colorTri);
+    if (!limpia.index || limpia.index.count < 3) return null;
 
-    let colorHex = CONFIG.ACCENT;
-    if (Array.isArray(meshData.color) && meshData.color.length >= 3) {
-      colorHex = new THREE.Color(meshData.color[0], meshData.color[1], meshData.color[2]).getHex();
-    }
+    const colorMalla = Array.isArray(meshData.color) && meshData.color.length >= 3
+      ? new THREE.Color(meshData.color[0], meshData.color[1], meshData.color[2]).getHex()
+      : COLOR_SIN_DATOS;
 
-    const material = new THREE.MeshStandardMaterial({
-      color: colorHex,
+    const crearMaterial = (color) => new THREE.MeshStandardMaterial({
+      color,
       roughness: 0.35,
       metalness: 0.12,
       side: THREE.DoubleSide,
     });
 
-    const mesh = new THREE.Mesh(geometry, material);
+    let mesh;
+    const hayColorPorCara = colores && colores.some((c) => c !== null);
+
+    if (!hayColorPorCara) {
+      mesh = new THREE.Mesh(limpia, crearMaterial(colorMalla));
+    } else {
+      // Agrupa los triángulos por color: cada grupo usa su propio material
+      const grupos = new Map();
+      colores.forEach((c, t) => {
+        const clave = c === null ? -1 : c;
+        if (!grupos.has(clave)) grupos.set(clave, []);
+        grupos.get(clave).push(t);
+      });
+
+      const indiceOriginal = limpia.index.array;
+      const nuevoIndice = new Uint32Array(indiceOriginal.length);
+      const materiales = [];
+      let p = 0;
+
+      for (const [clave, lista] of grupos) {
+        const inicio = p;
+        for (const t of lista) {
+          nuevoIndice[p++] = indiceOriginal[t * 3];
+          nuevoIndice[p++] = indiceOriginal[t * 3 + 1];
+          nuevoIndice[p++] = indiceOriginal[t * 3 + 2];
+        }
+        limpia.addGroup(inicio, p - inicio, materiales.length);
+        materiales.push(crearMaterial(clave === -1 ? colorMalla : clave));
+      }
+
+      limpia.setIndex(new THREE.BufferAttribute(nuevoIndice, 1));
+      mesh = new THREE.Mesh(limpia, materiales);
+    }
+
     mesh.name = meshData.name || `Pieza_${idx + 1}`;
     return mesh;
   };
@@ -1427,12 +1694,9 @@ function updateInfo(object, fileName, ext) {
   const dyNum = box.max.y - box.min.y;
   const dzNum = box.max.z - box.min.z;
 
-  const fitsBed = dxNum <= CONFIG.BED_SIZE + 0.01 && dyNum <= CONFIG.BED_SIZE + 0.01;
-
   setInfo('name', fileName);
   setInfo('type', EXT_TYPE_MAP[ext] || ext.toUpperCase());
   setInfo('size', `${dxNum.toFixed(2)} × ${dyNum.toFixed(2)} × ${dzNum.toFixed(2)} mm`);
-  setInfo('bedFit', fitsBed ? 'Cabe en cama' : 'Excede 235×235 mm', fitsBed ? 'ok' : 'warn');
   setInfo('zGround', '0.00 mm (Alineado)', 'ok');
 
   if (ext === 'gcode') {
@@ -1532,12 +1796,6 @@ async function processFiles(fileList) {
 
 async function processFile(file, mtlFile = null) {
   if (!file) return;
-
-  const ext = file.name.split('.').pop().toLowerCase();
-  if (!EXT_TYPE_MAP[ext]) {
-    setStatusBanner('error', `Formato no soportado (.${ext}). Usá .stl, .obj, .step, .iges, .brep, .3mf, .ply, .glb, .gltf o .gcode.`);
-    return;
-  }
   if (file.size > CONFIG.MAX_FILE_MB * 1024 * 1024) {
     setStatusBanner('error', `El archivo supera el límite de ${CONFIG.MAX_FILE_MB} MB.`);
     return;
@@ -1547,10 +1805,19 @@ async function processFile(file, mtlFile = null) {
   setLoading(true, `Cargando ${file.name}…`);
 
   try {
+    const buffer = await readFileAsync(file, 'buffer');
+    const declarada = (file.name.split('.').pop() || '').toLowerCase();
+    const ext = detectarFormato(file.name, buffer);
+    if (!ext) {
+      throw new Error(`No se reconoce el formato de "${file.name}". Formatos admitidos: .stl, .obj, .step, .iges, .brep, .3mf, .ply, .glb, .gltf, .gcode.`);
+    }
+    const aviso = ext !== declarada
+      ? ` Formato detectado por contenido: ${EXT_TYPE_MAP[ext]} (la extensión decía .${declarada}).`
+      : '';
+
     removeCurrentObject();
 
     if (ext === 'stl') {
-      const buffer = await readFileAsync(file, 'buffer');
       const geometry = parseSTLEmbedded(buffer);
       const material = new THREE.MeshStandardMaterial({
         color: CONFIG.ACCENT, roughness: 0.35, metalness: 0.1, side: THREE.DoubleSide,
@@ -1558,7 +1825,6 @@ async function processFile(file, mtlFile = null) {
       currentObject = new THREE.Mesh(geometry, material);
     }
     else if (ext === 'obj') {
-      const text = await readFileAsync(file, 'text');
       const loader = new THREE.OBJLoader();
       if (mtlFile) {
         // Se quitan las líneas de textura: esta versión no carga imágenes asociadas
@@ -1567,7 +1833,7 @@ async function processFile(file, mtlFile = null) {
         materiales.preload();
         loader.setMaterials(materiales);
       }
-      currentObject = loader.parse(text);
+      currentObject = loader.parse(new TextDecoder().decode(buffer));
       if (!mtlFile) {
         currentObject.traverse((child) => {
           if (child.isMesh) {
@@ -1579,11 +1845,9 @@ async function processFile(file, mtlFile = null) {
       }
     }
     else if (['step', 'stp', 'iges', 'igs', 'brep'].includes(ext)) {
-      const buffer = await readFileAsync(file, 'buffer');
       currentObject = await parseStepToThreeGroup(buffer, ext);
     }
     else if (ext === 'ply') {
-      const buffer = await readFileAsync(file, 'buffer');
       const geometry = new THREE.PLYLoader().parse(buffer);
       if (!geometry.attributes.normal) geometry.computeVertexNormals();
       currentObject = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
@@ -1592,11 +1856,10 @@ async function processFile(file, mtlFile = null) {
       }));
     }
     else if (ext === '3mf') {
-      const buffer = await readFileAsync(file, 'buffer');
       currentObject = new THREE.ThreeMFLoader().parse(buffer);
     }
     else if (ext === 'glb' || ext === 'gltf') {
-      const data = await readFileAsync(file, ext === 'glb' ? 'buffer' : 'text');
+      const data = ext === 'glb' ? buffer : new TextDecoder().decode(buffer);
       const gltf = await new Promise((resolve, reject) =>
         new THREE.GLTFLoader().parse(data, '', resolve, reject));
       // glTF es Y-up; esta página trabaja en Z-up, así que se gira para que quede de pie
@@ -1606,9 +1869,7 @@ async function processFile(file, mtlFile = null) {
       currentObject = envoltura;
     }
     else if (ext === 'gcode') {
-      const text = await readFileAsync(file, 'text');
-      const loader = new THREE.GCodeLoader();
-      currentObject = loader.parse(text);
+      currentObject = new THREE.GCodeLoader().parse(new TextDecoder().decode(buffer));
     }
 
     if (!currentObject) throw new Error('El parser no devolvió geometría.');
@@ -1619,14 +1880,7 @@ async function processFile(file, mtlFile = null) {
     refocusCamera();
     dom.btnExport.disabled = false;
 
-    const box = new THREE.Box3().setFromObject(currentObject);
-    const size = box.getSize(new THREE.Vector3());
-    if (size.x > CONFIG.BED_SIZE || size.y > CONFIG.BED_SIZE) {
-      setStatusBanner('warn', 'Modelo cargado. Atención: excede el área de cama de 235 × 235 mm.');
-    } else {
-      setStatusBanner('ok', `Modelo ${ext.toUpperCase()} listo para inspeccionar o exportar a GLB.`);
-    }
-
+    setStatusBanner('ok', `Modelo ${ext.toUpperCase()} listo para inspeccionar o exportar a GLB.${aviso}`);
   } catch (err) {
     console.error('[processFile]', err);
     setStatusBanner('error', 'Error procesando el archivo: ' + (err.message || err));
