@@ -10,7 +10,9 @@
 
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
 <script>
   tailwind.config = {
@@ -398,6 +400,7 @@
       <button type="button" id="btn-auth-submit" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-all shadow-md">
         Ingresar
       </button>
+      <button type="button" id="btn-google-login" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition-all flex items-center justify-center gap-2"><i class="fa-brands fa-google"></i> Continuar con Google</button>
       <button type="button" id="btn-auth-toggle" class="w-full py-2 rounded-xl text-xs text-slate-300 hover:text-cyan-300">
         ¿No tenés cuenta? Registrate gratis
       </button>
@@ -494,8 +497,6 @@
 (() => {
 'use strict';
 
-const SUPABASE_URL = 'https://btjgctebliydjyqopvjo.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ0amdjdGVibGl5ZGp5cW9wdmpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1Mzk2MDMsImV4cCI6MjEwNjExNTYwM30.MrJcVSAiWbxsKmeezRE76sAuwUjXVyugCUEKvXLCbnw';
 
 const CONFIG = {
   STORAGE_KEY: 'presupuestos_db',
@@ -506,16 +507,26 @@ const CONFIG = {
   DOLLAR_TIMEOUT_MS: 5000,
   DOLLAR_RETRIES: 3,
   DOLLAR_RETRY_DELAY: 800,
-  XLSX_CDN: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  EXCELJS_CDN: 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
   SEARCH_DEBOUNCE: 120,
   MIN_PWD_LEN: 6,
 };
 
-const _supabase = (SUPABASE_URL.startsWith('http') && !SUPABASE_URL.includes('tu-proyecto'))
-  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    })
-  : null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBQEegzMsvYrp8hKiHseNXVeYp7ySzAxxA",
+  authDomain: "rob-corp.firebaseapp.com",
+  projectId: "rob-corp",
+  storageBucket: "rob-corp.firebasestorage.app",
+  messagingSenderId: "380083353676",
+  appId: "1:380083353676:web:12472cf5e071ab00795ce9",
+};
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const _auth = firebase.auth();
+const _db = firebase.firestore();
+_db.settings({ ignoreUndefinedProperties: true });
+const _cloud = true;
+const PRESUPUESTOS = 'presupuestos';
 
 const getDollarFallback = () => {
   try {
@@ -597,15 +608,15 @@ const getSortKey = (q) => {
   return 0;
 };
 
-function loadXlsxLibrary() {
-  if (window.XLSX) return Promise.resolve(window.XLSX);
+function loadExcelJS() {
+  if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
   if (xlsxLoadPromise) return xlsxLoadPromise;
 
   xlsxLoadPromise = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = CONFIG.XLSX_CDN;
+    script.src = CONFIG.EXCELJS_CDN;
     script.async = true;
-    script.onload = () => resolve(window.XLSX);
+    script.onload = () => resolve(window.ExcelJS);
     script.onerror = () => {
       xlsxLoadPromise = null;
       reject(new Error('No se pudo cargar la librería de exportación Excel. Verificá tu conexión.'));
@@ -615,6 +626,305 @@ function loadXlsxLibrary() {
 
   return xlsxLoadPromise;
 }
+
+/* =========================================================
+   EXPORTACIÓN DE PRESUPUESTOS A EXCEL
+   Respeta la plantilla "Timesheet invoice" (presupuesto_1.xlsx):
+   misma geometría, colores y tabla InvoiceDetails de 9 filas.
+   Una hoja por presupuesto, todo en un mismo libro.
+   ========================================================= */
+
+const EMPRESA = {
+  nombre:      'Yago Samir Roberti',
+  telefono:    '+54 351 325 8772',
+  email:       'Yagosamir28@gmail.com',
+  alias:       'Yroberti.nx',
+  validezDias: 7,
+};
+
+const RECIBO = {
+  fuente:      'Malgun Gothic',
+  azul:        'FF156082',   // accent1 del tema de la plantilla
+  grisClaro:   'FFE7EAEC',   // dk2 con tint 0.9 (fondo del total)
+  filasTabla:  8,            // InvoiceDetails: encabezado en C16, datos en C17:G24
+};
+
+const FMT_ARS   = '"$"#,##0.00';
+const FMT_USD   = '"USD $"#,##0.00';
+const FMT_FECHA = 'dd/mm/yyyy';
+
+function fuente(extra) {
+  return Object.assign({ name: RECIBO.fuente, size: 11, color: { argb: 'FF000000' } }, extra);
+}
+
+// Acepta el formato de la nube (snake_case) y el local (camelCase)
+function parseFecha(valor) {
+  if (valor instanceof Date) return isNaN(valor) ? null : valor;
+  const s = String(valor || '').trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  return null;
+}
+
+function serieExcel(fecha) {
+  return Math.round((fecha - new Date(1899, 11, 30)) / 86400000);
+}
+
+function normalizarPresupuesto(q) {
+  const t = q.totals || {};
+  const totalARS = Number(t.totalARS) || 0;
+  const totalUSD = Number(t.totalUSD) || 0;
+  const cotizacion = Number(t.dollarRateUsed) || (totalUSD > 0 ? totalARS / totalUSD : 0);
+  return {
+    cliente:    (q.client || '').trim() || 'Sin cliente',
+    trabajo:    (q.jobDetail || q.job_detail || '').trim() || 'Servicio general',
+    telefono:   (q.phone || '').trim(),
+    fecha:      parseFecha(q.startDate || q.start_date || q.savedAt || q.saved_at),
+    notas:      (q.notes || '').trim(),
+    horas:      Number(t.hours) || 0,
+    tarifaUSD:  Number(t.hourlyRateUSD) || 0,
+    cotizacion,
+    insumosARS: Number(t.materialCostARS) || 0,
+    margenPct:  (Number(t.marginPercent) || 0) / 100,
+  };
+}
+
+function nombreHoja(base, usados) {
+  const limpio = String(base).replace(/[\[\]:*?\/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 31) || 'Presupuesto';
+  let nombre = limpio;
+  let n = 2;
+  while (usados.has(nombre.toLowerCase())) {
+    const sufijo = ` (${n++})`;
+    nombre = limpio.slice(0, 31 - sufijo.length) + sufijo;
+  }
+  usados.add(nombre.toLowerCase());
+  return nombre;
+}
+
+function pintarBanda(ws, desde, hasta, filaIni, filaFin) {
+  for (let r = filaIni; r <= filaFin; r++) {
+    for (let c = desde; c <= hasta; c++) {
+      ws.getRow(r).getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: RECIBO.azul } };
+    }
+  }
+}
+
+function dibujarRecibo(ws, p, numero) {
+  ws.views = [{ showGridLines: false }];
+  ws.pageSetup = {
+    paperSize: 9,
+    orientation: 'portrait',
+    fitToPage: true,
+    fitToWidth: 1,
+    fitToHeight: 1,
+    margins: { left: 0.7, right: 0.7, top: 0.75, bottom: 0.75, header: 0.3, footer: 0.3 },
+  };
+
+  // Geometría de la plantilla
+  ws.getColumn('A').width = 2.625;
+  ws.getColumn('B').width = 2.625;
+  ws.getColumn('C').width = 16;
+  ws.getColumn('D').width = 22.625;
+  ws.getColumn('E').width = 14.625;
+  ws.getColumn('F').width = 14.625;
+  ws.getColumn('G').width = 14.625;
+  ws.getColumn('H').width = 2.625;
+
+  // Bandas de color: encabezado (filas 1-7) y pie (filas 34-36)
+  pintarBanda(ws, 2, 8, 1, 7);
+  pintarBanda(ws, 2, 8, 34, 36);
+
+  // ---- Encabezado
+  ws.mergeCells('C2:D6');
+  const titulo = ws.getCell('C2');
+  titulo.value = 'PRESUPUESTO';
+  titulo.font = fuente({ size: 28, bold: true, color: { argb: 'FFFFFFFF' } });
+  titulo.alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(2).height = 26.1;
+
+  const datosEmpresa = [
+    ['G2', EMPRESA.nombre, true],
+    ['G3', EMPRESA.telefono, false],
+    ['G4', EMPRESA.email, false],
+    ['G5', 'Alias', false],
+    ['G6', EMPRESA.alias, false],
+  ];
+  datosEmpresa.forEach(([addr, texto, negrita]) => {
+    const c = ws.getCell(addr);
+    c.value = texto;
+    c.font = fuente({ bold: negrita, color: { argb: 'FFFFFFFF' } });
+    c.alignment = { horizontal: 'right' };
+  });
+
+  // ---- Cliente (derecha) y fechas (izquierda)
+  ws.getCell('G9').value = 'Presupuesto a';
+  ws.getCell('G9').font = fuente({ bold: true });
+  ws.getCell('G9').alignment = { horizontal: 'right' };
+  ws.getCell('G10').value = p.cliente;
+  ws.getCell('G10').alignment = { horizontal: 'right' };
+  ws.getCell('G11').value = p.telefono || '—';
+  ws.getCell('G11').alignment = { horizontal: 'right' };
+
+  ws.getCell('C11').value = 'Fecha de inicio';
+  ws.getCell('C12').value = 'Fecha final';
+  ws.getCell('C13').value = 'Cotización';
+  ['C11', 'C12', 'C13'].forEach(a => { ws.getCell(a).font = fuente({ bold: true }); });
+
+  if (p.fecha) {
+    ws.getCell('D11').value = p.fecha;
+    ws.getCell('D11').numFmt = FMT_FECHA;
+    ws.getCell('D12').value = { formula: `D11+${EMPRESA.validezDias}`, result: serieExcel(p.fecha) + EMPRESA.validezDias };
+    ws.getCell('D12').numFmt = FMT_FECHA;
+  } else {
+    ws.getCell('D11').value = '—';
+    ws.getCell('D12').value = '—';
+  }
+  ws.getCell('D13').value = p.cotizacion;
+  ws.getCell('D13').numFmt = '"$"#,##0.00" por USD"';
+  ['D11', 'D12', 'D13'].forEach(a => { ws.getCell(a).alignment = { horizontal: 'left' }; });
+
+  // ---- Tabla InvoiceDetails (C16:G24), 9 filas como en la plantilla
+  const manoObraARS = p.horas * p.tarifaUSD * p.cotizacion;
+  const filas = [];
+  for (let i = 0; i < RECIBO.filasTabla; i++) {
+    const n = i + 1;
+    if (i === 0) {
+      filas.push([
+        n,
+        `Mano de obra: ${p.trabajo}`,
+        p.horas,
+        p.tarifaUSD,
+        { formula: 'IF(ISBLANK(E17),"",IFERROR(E17*F17*$D$13,""))', result: manoObraARS },
+      ]);
+    } else if (i === 1) {
+      // Insumos: importe en ARS cargado directo (sin horas)
+      filas.push([n, 'Insumos / materiales', null, null, p.insumosARS]);
+    } else {
+      filas.push([
+        n,
+        null,
+        null,
+        null,
+        { formula: `IF(ISBLANK(E${17 + i}),"",IFERROR(E${17 + i}*F${17 + i}*$D$13,""))`, result: '' },
+      ]);
+    }
+  }
+
+  ws.addTable({
+    name: `InvoiceDetails_${numero}`,
+    ref: 'C16',
+    headerRow: true,
+    totalsRow: false,
+    style: { theme: 'TableStyleLight1', showRowStripes: false },
+    columns: [
+      { name: 'Item' },
+      { name: 'Descripción ' },
+      { name: 'Horas' },
+      { name: 'Tarifa/h (USD)' },
+      { name: 'Total (ARS)' },
+    ],
+    rows: filas,
+  });
+
+  for (let r = 16; r <= 24; r++) {
+    ws.getRow(r).height = 26.1;
+    ws.getCell(`G${r}`).numFmt = FMT_ARS;
+    ws.getCell(`F${r}`).numFmt = FMT_USD;
+    ws.getCell(`E${r}`).alignment = { horizontal: 'right' };
+    ws.getCell(`F${r}`).alignment = { horizontal: 'right' };
+    ws.getCell(`G${r}`).alignment = { horizontal: 'right' };
+    ws.getCell(`C${r}`).alignment = { horizontal: 'left', vertical: 'middle' };
+    ws.getCell(`D${r}`).alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
+    ['C', 'D', 'E', 'F', 'G'].forEach(col => {
+      ws.getCell(`${col}${r}`).border = {
+        bottom: r === 24 ? { style: 'medium', color: { argb: RECIBO.azul } } : { style: 'thin', color: { argb: 'FFBFCBD3' } },
+      };
+    });
+    ['E', 'F', 'G'].forEach(col => { ws.getCell(`${col}${r}`).alignment = { horizontal: 'right', vertical: 'middle' }; });
+    ws.getCell(`C${r}`).font = fuente();
+    ws.getCell(`D${r}`).font = fuente();
+  }
+  ['C', 'D', 'E', 'F', 'G'].forEach(col => {
+    ws.getCell(`${col}16`).border = { top: { style: 'medium', color: { argb: RECIBO.azul } }, bottom: { style: 'medium', color: { argb: RECIBO.azul } } };
+  });
+
+  // ---- Totales (corrige las fórmulas #REF! de la plantilla)
+  const subtotal = manoObraARS + p.insumosARS;
+  const margenARS = subtotal * p.margenPct;
+  const totalARS = subtotal + margenARS;
+
+  ws.getCell('D25').value = 'Margen de imprevistos';
+  ws.getCell('D25').font = fuente({ bold: true });
+  ws.getCell('D25').alignment = { horizontal: 'right' };
+  ws.getCell('E25').value = p.margenPct;
+  ws.getCell('E25').numFmt = '0%';
+  ws.getCell('E25').alignment = { horizontal: 'right' };
+  ws.getCell('G25').value = { formula: 'SUM(G17:G24)*E25', result: margenARS };
+  ws.getCell('G25').numFmt = FMT_ARS;
+  ws.getCell('G25').alignment = { horizontal: 'right' };
+
+  ws.getCell('C26').value = `Válido por ${EMPRESA.validezDias} días corridos`;
+  ws.getCell('C26').font = fuente({ bold: true });
+  ws.getCell('F26').value = 'Total';
+  ws.getCell('F26').font = fuente({ bold: true });
+  ws.getCell('F26').alignment = { horizontal: 'right' };
+  ws.getCell('G26').value = { formula: 'SUM(G17:G24)+G25', result: totalARS };
+  ws.getCell('G26').numFmt = FMT_ARS;
+  ws.getCell('G26').font = fuente({ bold: true });
+  ws.getCell('G26').alignment = { horizontal: 'right' };
+  ws.getCell('G26').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: RECIBO.grisClaro } };
+
+  ws.getCell('F27').value = 'Equivalente en USD';
+  ws.getCell('F27').alignment = { horizontal: 'right' };
+  ws.getCell('G27').value = { formula: 'IF($D$13>0,G26/$D$13,"")', result: p.cotizacion > 0 ? totalARS / p.cotizacion : '' };
+  ws.getCell('G27').numFmt = FMT_USD;
+  ws.getCell('G27').alignment = { horizontal: 'right' };
+
+  // ---- Notas (debajo de los totales)
+  if (p.notas) {
+    ws.getCell('C29').value = 'Notas:';
+    ws.getCell('C29').font = fuente({ bold: true });
+    ws.mergeCells('C30:G31');
+    ws.getCell('C30').value = p.notas;
+    ws.getCell('C30').alignment = { wrapText: true, vertical: 'top' };
+  }
+
+  // Área de impresión: toda la hoja, incluida la banda inferior
+  try { ws.pageSetup.printArea = 'A1:H36'; } catch (e) { /* algunas versiones no lo soportan */ }
+}
+
+function construirLibroRecibos(ExcelJS, presupuestos) {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = EMPRESA.nombre;
+  wb.created = new Date();
+  const usados = new Set();
+
+  presupuestos.forEach((q, i) => {
+    const p = normalizarPresupuesto(q);
+    const ws = wb.addWorksheet(nombreHoja(p.cliente || `Presupuesto ${i + 1}`, usados));
+    dibujarRecibo(ws, p, i + 1);
+  });
+
+  return wb;
+}
+
+async function descargarRecibos(ExcelJS, presupuestos) {
+  const wb = construirLibroRecibos(ExcelJS, presupuestos);
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `presupuestos_${new Date().toISOString().split('T')[0]}.xlsx`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return a.download;
+}
+
 
 function openModal(id) {
   const el = document.getElementById(id);
@@ -797,11 +1107,50 @@ function setupAllDropdowns() {
 
 document.addEventListener('click', () => closeAllCustomMenus(false));
 
+const _googleProvider = new firebase.auth.GoogleAuthProvider();
+const esDispositivoTactil = window.matchMedia('(pointer: coarse)').matches;
+
+function traducirErrorAuth(err) {
+  const mapa = {
+    'auth/invalid-email': 'El correo no es válido.',
+    'auth/email-already-in-use': 'Ya existe una cuenta con ese correo.',
+    'auth/weak-password': 'La contraseña es muy débil.',
+    'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+    'auth/wrong-password': 'Correo o contraseña incorrectos.',
+    'auth/user-not-found': 'Correo o contraseña incorrectos.',
+    'auth/too-many-requests': 'Demasiados intentos. Esperá un momento.',
+    'auth/popup-closed-by-user': 'Cerraste la ventana de Google antes de terminar.',
+    'auth/network-request-failed': 'Sin conexión. Revisá tu red.',
+  };
+  return mapa[err.code] || err.message || 'Error inesperado.';
+}
+
 async function initAuthSession() {
-  if (!_supabase) return;
-  const { data: { session } } = await _supabase.auth.getSession();
-  updateSessionState(session);
-  _supabase.auth.onAuthStateChange((_e, session) => updateSessionState(session));
+  if (!_cloud) return;
+  try {
+    await _auth.getRedirectResult();
+  } catch (err) {
+    console.error('[redirect]', err);
+    showAlertModal('Error de inicio de sesión', traducirErrorAuth(err));
+  }
+  _auth.onAuthStateChanged((user) => updateSessionState(user ? { user } : null));
+}
+
+async function iniciarConGoogle() {
+  try {
+    if (esDispositivoTactil) {
+      await _auth.signInWithRedirect(_googleProvider);
+    } else {
+      await _auth.signInWithPopup(_googleProvider);
+      closeModal('modal-auth');
+    }
+  } catch (err) {
+    if (err.code === 'auth/popup-blocked') {
+      await _auth.signInWithRedirect(_googleProvider);
+      return;
+    }
+    showAuthError(traducirErrorAuth(err));
+  }
 }
 
 function updateSessionState(session) {
@@ -931,7 +1280,7 @@ $('btn-logout').addEventListener('click', () => {
 
 $('btn-confirm-logout').addEventListener('click', async () => {
   closeModal('modal-confirm-logout');
-  if (_supabase) await _supabase.auth.signOut();
+  if (_cloud) await _auth.signOut();
   currentUser = null;
   userQuotes = [];
   resetForm();
@@ -995,18 +1344,20 @@ $('btn-confirm-save').addEventListener('click', async () => {
     const notes = $('modal-notes').value.trim();
     const calc = calculate();
 
-    if (_supabase && currentUser) {
+    if (_cloud && currentUser) {
       const payload = {
-        user_id: currentUser.id,
+        user_id: currentUser.uid,
         client, job_detail: jobDetail, phone, start_date: startDate, notes,
         difficulty: dom.difficulty.value,
         totals: calc,
         saved_at: new Date().toLocaleDateString('es-AR'),
       };
-      const { error } = editingId
-        ? await _supabase.from('presupuestos').update(payload).eq('id', editingId).eq('user_id', currentUser.id)
-        : await _supabase.from('presupuestos').insert([payload]);
-      if (error) throw error;
+      if (editingId) {
+        await _db.collection(PRESUPUESTOS).doc(String(editingId)).update(payload);
+      } else {
+        payload.created_at = new Date().toISOString();
+        await _db.collection(PRESUPUESTOS).add(payload);
+      }
       await fetchUserQuotes();
     } else {
       const quote = {
@@ -1039,7 +1390,7 @@ $('btn-confirm-save').addEventListener('click', async () => {
 });
 
 function renderHistory() {
-  const allQuotes = (_supabase && currentUser) ? userQuotes : getLocalQuotes();
+  const allQuotes = (_cloud && currentUser) ? userQuotes : getLocalQuotes();
 
   const uniqueClients = Array.from(new Set(
     allQuotes.map(q => q.client || q.job_detail).filter(Boolean)
@@ -1159,7 +1510,7 @@ dom.history.addEventListener('click', (e) => {
 });
 
 function duplicateQuote(id) {
-  const quotes = (_supabase && currentUser) ? userQuotes : getLocalQuotes();
+  const quotes = (_cloud && currentUser) ? userQuotes : getLocalQuotes();
   const q = quotes.find(item => String(item.id) === String(id));
   if (!q) return;
 
@@ -1195,7 +1546,7 @@ function duplicateQuote(id) {
 }
 
 function loadQuoteIntoForm(id) {
-  const quotes = (_supabase && currentUser) ? userQuotes : getLocalQuotes();
+  const quotes = (_cloud && currentUser) ? userQuotes : getLocalQuotes();
   const q = quotes.find(item => String(item.id) === String(id));
   if (!q) return;
 
@@ -1261,13 +1612,8 @@ dom.btnCancelEdit.addEventListener('click', resetForm);
 $('btn-confirm-delete').addEventListener('click', async () => {
   if (pendingDeleteId === null) return;
   try {
-    if (_supabase && currentUser) {
-      const { error } = await _supabase
-        .from('presupuestos')
-        .delete()
-        .eq('id', pendingDeleteId)
-        .eq('user_id', currentUser.id);
-      if (error) throw error;
+    if (_cloud && currentUser) {
+      await _db.collection(PRESUPUESTOS).doc(String(pendingDeleteId)).delete();
       await fetchUserQuotes();
     } else {
       const quotes = getLocalQuotes().filter(q => String(q.id) !== String(pendingDeleteId));
@@ -1294,7 +1640,7 @@ $('btn-confirm-clear-export').addEventListener('click', () => {
 });
 
 dom.btnExport.addEventListener('click', async () => {
-  const quotes = (_supabase && currentUser) ? userQuotes : getLocalQuotes();
+  const quotes = (_cloud && currentUser) ? userQuotes : getLocalQuotes();
   if (!quotes.length) {
     showAlertModal('Exportar', 'No hay presupuestos guardados para exportar a Excel.');
     return;
@@ -1304,61 +1650,13 @@ dom.btnExport.addEventListener('click', async () => {
   dom.btnExport.disabled = true;
 
   try {
-    const XLSXLib = await loadXlsxLibrary();
+    const ExcelJS = await loadExcelJS();
+    const nombre = await descargarRecibos(ExcelJS, quotes);
 
-    const headers = [
-      'CLIENTE', 'TELÉFONO', 'DETALLE DEL TRABAJO', 'FECHA',
-      'HORAS', 'TARIFA USD/h', 'COTIZACIÓN USD',
-      'INSUMOS (ARS)', 'MARGEN (%)', 'TOTAL (ARS)', 'TOTAL (USD)', 'NOTAS'
-    ];
-
-    const rows = quotes.map(q => {
-      const totalARS = Number(q.totals?.totalARS) || 0;
-      const totalUSD = Number(q.totals?.totalUSD) || 0;
-      const usedRate = Number(q.totals?.dollarRateUsed) || (totalUSD > 0 ? Math.round(totalARS / totalUSD) : dollarRate);
-      return [
-        q.client || '',
-        q.phone || '',
-        q.jobDetail || q.job_detail || '',
-        q.savedAt || q.saved_at || '',
-        Number(q.totals?.hours) || 0,
-        Number(q.totals?.hourlyRateUSD) || 0,
-        Number(usedRate) || 0,
-        Number(q.totals?.materialCostARS) || 0,
-        `${q.totals?.marginPercent || 0}%`,
-        totalARS,
-        totalUSD,
-        q.notes || '',
-      ];
-    });
-
-    const ws = XLSXLib.utils.aoa_to_sheet([headers, ...rows]);
-    ws['!cols'] = [
-      { wch: 20 }, { wch: 16 }, { wch: 30 }, { wch: 12 },
-      { wch: 8 },  { wch: 12 }, { wch: 15 },
-      { wch: 15 }, { wch: 12 }, { wch: 15 }, { wch: 12 }, { wch: 28 }
-    ];
-
-    const range = XLSXLib.utils.decode_range(ws['!ref']);
-    for (let R = 1; R <= range.e.r; R++) {
-      for (const C of [5, 6, 7, 9, 10]) {
-        const addr = XLSXLib.utils.encode_cell({ r: R, c: C });
-        if (ws[addr] && typeof ws[addr].v === 'number') {
-          ws[addr].z = '"$"#,##0.00';
-        }
-      }
-    }
-
-    const wb = XLSXLib.utils.book_new();
-    XLSXLib.utils.book_append_sheet(wb, ws, 'Presupuestos');
-
-    const filename = `presupuestos_${new Date().toISOString().split('T')[0]}.xlsx`;
-    XLSXLib.writeFile(wb, filename);
-
-    if (_supabase && currentUser) {
-      showAlertModal('Exportación Exitosa', `Se descargó "${filename}". Tus presupuestos en la nube se mantienen guardados.`);
+    if (_cloud && currentUser) {
+      showAlertModal('Exportación Exitosa', `Se descargó "${nombre}". Tus presupuestos en la nube se mantienen guardados.`);
     } else {
-      $('clear-export-modal-msg').textContent = `Se descargó "${filename}". ¿Querés vaciar el historial guardado localmente en este navegador?`;
+      $('clear-export-modal-msg').textContent = `Se descargó "${nombre}". ¿Querés vaciar el historial guardado localmente en este navegador?`;
       openModal('modal-confirm-clear-export');
     }
   } catch (err) {
@@ -1384,10 +1682,6 @@ function showAuthError(msg) {
 }
 
 $('btn-auth-submit').addEventListener('click', async () => {
-  if (!_supabase) {
-    showAlertModal('Configuración', 'Supabase no está configurado. La app funciona en modo local.');
-    return;
-  }
   const email = $('auth-email').value.trim();
   const password = $('auth-password').value;
   dom.authError.classList.add('hidden');
@@ -1401,29 +1695,22 @@ $('btn-auth-submit').addEventListener('click', async () => {
 
   try {
     if (isSignUpMode) {
-      const { error } = await _supabase.auth.signUp({ email, password });
-      if (error) return showAuthError(error.message);
-      showAlertModal('Éxito', 'Cuenta creada. Revisá tu correo para confirmar (si tu proyecto lo requiere) y luego iniciá sesión.');
-      isSignUpMode = false;
-      $('auth-modal-title').textContent = 'Iniciar Sesión';
-      $('btn-auth-submit').textContent = 'Ingresar';
-      $('btn-auth-toggle').textContent = '¿No tenés cuenta? Registrate gratis';
+      await _auth.createUserWithEmailAndPassword(email, password);
     } else {
-      const { error, data } = await _supabase.auth.signInWithPassword({ email, password });
-      if (error) return showAuthError(error.message);
-      currentUser = data.user;
-      closeModal('modal-auth');
-      $('auth-email').value = '';
-      $('auth-password').value = '';
-      await fetchUserQuotes();
+      await _auth.signInWithEmailAndPassword(email, password);
     }
+    closeModal('modal-auth');
+    $('auth-email').value = '';
+    $('auth-password').value = '';
   } catch (err) {
-    showAuthError(err.message || 'Error inesperado.');
+    showAuthError(traducirErrorAuth(err));
   } finally {
     btn.classList.remove('btn-loading');
     btn.disabled = false;
   }
 });
+
+$('btn-google-login').addEventListener('click', iniciarConGoogle);
 
 ['auth-email', 'auth-password'].forEach(id => {
   $(id).addEventListener('keydown', (e) => {
@@ -1432,15 +1719,10 @@ $('btn-auth-submit').addEventListener('click', async () => {
 });
 
 async function fetchUserQuotes() {
-  if (!_supabase || !currentUser) return;
+  if (!_cloud || !currentUser) return;
   try {
-    const { data, error } = await _supabase
-      .from('presupuestos')
-      .select('*')
-      .eq('user_id', currentUser.id)
-      .order('created_at', { ascending: false });
-    if (error) throw error;
-    userQuotes = data || [];
+    const snap = await _db.collection(PRESUPUESTOS).where('user_id', '==', currentUser.uid).get();
+    userQuotes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderHistory();
   } catch (err) {
     console.error('[fetchUserQuotes]', err);
